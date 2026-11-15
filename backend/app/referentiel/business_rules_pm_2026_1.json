@@ -22,26 +22,39 @@
         "label": "Salarié public et privé",
         "dti_max": "0.40",
         "pti_max": "0.33",
+        "taux_retenue_revenus_variables": "0.70",
+        "taux_retenue_independant": "0.70",
         "reste_a_vivre_min": {
           "base": 70000,
           "par_personne_a_charge": 30000
-        }
+        },
+        "hypothese": "hypothèse à valider par la banque"
       },
       "indépendant": {
         "label": "Indépendant (exercice à titre individuel)",
         "dti_max": "0.33",
         "pti_max": "0.25",
+        "taux_retenue_revenus_variables": "0.70",
+        "taux_retenue_independant": "0.70",
+        "reste_a_vivre_min": {
+          "base": 70000,
+          "par_personne_a_charge": 30000
+        },
         "revenu_base": "moyenne_12_mois_ht * 0.70",
-        "anciennete_min_mois": 36
+        "anciennete_min_mois": 36,
+        "hypothese": "hypothèse à valider par la banque"
       },
       "convention_employeur": {
         "label": "Salarié avec convention employeur",
         "dti_max": "0.45",
         "pti_max": "0.35",
+        "taux_retenue_revenus_variables": "0.70",
+        "taux_retenue_independant": "0.70",
         "reste_a_vivre_min": {
           "base": 70000,
           "par_personne_a_charge": 30000
-        }
+        },
+        "hypothese": "hypothèse à valider par la banque"
       }
     }
   },

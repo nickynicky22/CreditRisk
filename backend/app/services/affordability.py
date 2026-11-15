@@ -1,6 +1,23 @@
-"""Affordability Engine - deterministic, no AI"""
+"""Capacité de remboursement — moteur déterministe, sans IA.
+
+Tous les seuils viennent du référentiel versionné (``BusinessReferential``) :
+endettement maximal du segment, taux de retenue des revenus variables et des
+indépendants, reste à vivre de base et par personne à charge. Aucun seuil
+n'est écrit dans ce module.
+
+Une donnée nécessaire absente ne produit jamais une conformité par défaut :
+le résultat porte ``data_complete = False`` et la liste des manques.
+"""
+from __future__ import annotations
+
 from dataclasses import dataclass
-from decimal import Decimal, ROUND_HALF_UP
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+
+from app.services.business_referential import SegmentParameters
+
+_CENT = Decimal("0.01")
+_RATIO = Decimal("0.0001")
+
 
 @dataclass
 class AffordabilityResult:
@@ -20,10 +37,18 @@ class AffordabilityResult:
     max_financeable_duration_months: int
     safety_margin_fcfa: Decimal
     regle_revenu_appliquee: str
-    segment: str
+    segment: str | None
+    # LOT 2B — traçabilité du calcul et complétude du dossier.
+    revenu_retenu_fcfa: Decimal
+    taux_retenue_applique: Decimal | None
+    reste_a_vivre_minimum_fcfa: Decimal | None
+    dependents_count: int | None
+    data_complete: bool
+    missing_data: tuple[str, ...]
+
 
 def calculate_monthly_payment(principal: Decimal, annual_rate_percent: Decimal, duration_months: int) -> Decimal:
-    """Formula for constant annuity, no insurance."""
+    """Mensualité constante hors assurance."""
     if duration_months <= 0:
         raise ValueError("duration_months must be > 0")
     monthly_rate = (annual_rate_percent / Decimal(100)) / Decimal(12)
@@ -32,136 +57,163 @@ def calculate_monthly_payment(principal: Decimal, annual_rate_percent: Decimal, 
     else:
         factor = (1 + monthly_rate) ** duration_months
         payment = principal * monthly_rate * factor / (factor - 1)
-    return payment.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    return payment.quantize(_CENT, rounding=ROUND_HALF_UP)
 
-def _calcul_revenu_retrouve(
-    monthly_income_fcfa: Decimal,
-    client_type: str | None = None,
-    revenus_variables_bruts: Decimal | None = None,
-    releves_12_mois: list[Decimal] | None = None,
-    est_indépendant: bool = False,
-) -> dict:
-    """Calculate the retained income according to Lot 2B rule B."""
-    from decimal import Decimal
-    regle_appliquee = "non_applicable"
-    revenu_retrouve: Decimal
 
-    if est_indépendant:
-        # Independents: average of 12 months of statements x 70%
-        if releves_12_mois and len(releves_12_mois) > 0:
-            moyenne_12_mois = sum(releves_12_mois) / Decimal(len(releves_12_mois))
-            revenu_retrouve = (moyenne_12_mois * Decimal("0.70")).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-            regle_appliquee = "indépendant_moyenne_12_mois_70%"
-        else:
-            # No data: we use the provided income as is, but mark it
-            revenu_retrouve = monthly_income_fcfa
-            regle_appliquee = "indépendant_données_manquantes"
-    elif revenus_variables_bruts is not None and revenus_variables_bruts > 0:
-        # Variable revenues: we only retain 70%
-        revenu_retrouve = (revenus_variables_bruts * Decimal("0.70")).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-        regle_appliquee = "variables_70%"
-    else:
-        # Average of the last 3 months (already provided in monthly_income_fcfa)
-        revenu_retrouve = monthly_income_fcfa
-        regle_appliquee = "mois_3_derniers"
+def _decimal(value) -> Decimal:
+    try:
+        return Decimal(str(value))
+    except (InvalidOperation, TypeError, ValueError):
+        return Decimal(0)
 
-    return {"revenu_retrouve": revenu_retrouve, "regle_appliquee": regle_appliquee}
 
-def _calcul_foir_avec_seuil(
-    monthly_income_fcfa: Decimal,
-    fixed_charges_fcfa: Decimal,
-    reste_a_vivre_min: Decimal | None = None,
-) -> dict:
-    """Calculate the FOIR and check the minimum living amount according to Lot 2B."""
-    disposable_income = monthly_income_fcfa - fixed_charges_fcfa
-    foir = (fixed_charges_fcfa / monthly_income_fcfa).quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)
+def _quantize(value: Decimal, unit: Decimal = _CENT) -> Decimal:
+    return value.quantize(unit, rounding=ROUND_HALF_UP)
 
-    if reste_a_vivre_min is not None:
-        remaining_living = disposable_income - reste_a_vivre_min
-        meets_reste_a_vivre = remaining_living >= 0
-    else:
-        # Without minimum threshold: remaining_living = disposable_income - total_payments
-        # We use a default value based on existing calculations
-        remaining_living = disposable_income  # simplifié
-        meets_reste_a_vivre = True  # À vérifier plus tard
-
-    return {"disposable_income_fcfa": disposable_income, "foir_ratio": foir, "remaining_living_amount_fcfa": remaining_living, "meets_reste_a_vivre": meets_reste_a_vivre}
 
 def calculate_affordability(
-    monthly_income_fcfa: Decimal,
+    monthly_income_fcfa: Decimal | None,
     fixed_charges_fcfa: Decimal,
     existing_monthly_debt_fcfa: Decimal,
     requested_amount_fcfa: Decimal,
     proposed_rate_percent: Decimal,
     duration_months: int,
-    max_dti: Decimal = Decimal("0.33"),
+    *,
+    rules: SegmentParameters | None,
+    dependents_count: int | None,
     insurance_fcfa: Decimal = Decimal(0),
-    segment: str | None = None,
-    revenus_variables_bruts: Decimal | None = None,
-    est_indépendant: bool = False,
-    reste_a_vivre_min: Decimal | None = None,
+    variable_income_fcfa: Decimal | None = None,
+    fixed_income_fcfa: Decimal | None = None,
+    is_independent: bool = False,
+    average_income_12m_fcfa: Decimal | None = None,
 ) -> AffordabilityResult:
-    """Repayment capacity, with borrower insurance included."""
-    if monthly_income_fcfa <= 0:
-        raise ValueError("monthly_income_fcfa must be > 0")
+    """Capacité de remboursement, assurance comprise.
+
+    Le revenu retenu dépend du profil :
+    * salarié / convention : partie fixe + 70 % des revenus variables ;
+    * indépendant : moyenne des 12 derniers mois × 70 %.
+
+    Le reste à vivre déduit les charges fixes, les dettes existantes et la
+    nouvelle mensualité (assurance comprise), puis le compare au minimum du
+    segment majoré par personne à charge.
+    """
     if duration_months <= 0:
         raise ValueError("duration_months must be > 0")
-    if Decimal(insurance_fcfa or 0) < 0:
+    if _decimal(insurance_fcfa) < 0:
         raise ValueError("insurance_fcfa cannot be negative")
+    if _decimal(requested_amount_fcfa) < 0:
+        raise ValueError("requested_amount_fcfa cannot be negative")
 
-    # Determine the maximum DTI threshold according to the segment
-    segment_dti_max = {
-        "salarie": Decimal("0.40"),
-        "indépendant": Decimal("0.33"),
-        "convention_employeur": Decimal("0.45"),
-        None: max_dti,  # default value if segment unknown
-    }.get(segment, max_dti)
+    missing: list[str] = []
+    income = _decimal(monthly_income_fcfa)
+    if monthly_income_fcfa is None or income <= 0:
+        missing.append("income.monthly_income_fcfa")
+    if dependents_count is None:
+        missing.append("household.dependents_count")
+    if rules is None:
+        missing.append("employment.segment")
+    if is_independent and average_income_12m_fcfa is None:
+        missing.append("income.income_avg_12m_fcfa")
 
-    annual_income = monthly_income_fcfa * 12
-    insurance_monthly = (Decimal(insurance_fcfa or 0) / Decimal(duration_months)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-    new_installment = calculate_monthly_payment(requested_amount_fcfa, proposed_rate_percent, duration_months) + insurance_monthly
-    total_monthly_payments = existing_monthly_debt_fcfa + new_installment
+    # ------------------------------------------------------------------
+    # Revenu retenu
+    # ------------------------------------------------------------------
+    variable_used: Decimal | None = None
+    taux_retenue: Decimal | None = None
+    if is_independent:
+        base = _decimal(average_income_12m_fcfa) if average_income_12m_fcfa is not None else income
+        taux_retenue = rules.independent_income_retention if rules else None
+        retained_income = _quantize(base * taux_retenue) if taux_retenue is not None else base
+        regle = (
+            "independant_moyenne_12_mois_70%"
+            if average_income_12m_fcfa is not None
+            else "independant_donnees_manquantes"
+        )
+    else:
+        variable = _decimal(variable_income_fcfa)
+        if variable < 0:
+            variable = Decimal(0)
+        variable_used = variable
+        if fixed_income_fcfa is not None:
+            fixed_income = max(_decimal(fixed_income_fcfa), Decimal(0))
+        else:
+            fixed_income = max(income - variable, Decimal(0))
+        taux_retenue = rules.variable_income_retention if rules else None
+        retained_income = (
+            _quantize(fixed_income + variable * taux_retenue) if taux_retenue is not None else income
+        )
+        regle = "fixe_plus_70%_variables" if variable > 0 else "revenu_fixe"
 
-    dti = (total_monthly_payments / monthly_income_fcfa).quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)
-    pti = (new_installment / monthly_income_fcfa).quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)
-    lti = (requested_amount_fcfa / annual_income).quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)
-    foir_info = _calcul_foir_avec_seuil(monthly_income_fcfa, fixed_charges_fcfa, reste_a_vivre_min)
-    foir = foir_info.get("foir_ratio", Decimal("0.0001"))
-
-    # Calculate the retained income according to rule B
-    revenu_info = _calcul_revenu_retrouve(
-        monthly_income_fcfa,
-        segment,
-        revenus_variables_bruts,
-        est_indépendant=est_indépendant,
+    # ------------------------------------------------------------------
+    # Mensualité, ratios et capacité
+    # ------------------------------------------------------------------
+    insurance_monthly = _quantize(_decimal(insurance_fcfa) / Decimal(duration_months))
+    new_installment = (
+        calculate_monthly_payment(
+            _decimal(requested_amount_fcfa), _decimal(proposed_rate_percent), duration_months
+        )
+        + insurance_monthly
     )
-    revenu_retrouve = revenu_info["revenu_retrouve"]
-    regle_appliquee = revenu_info["regle_appliquee"]
+    total_monthly_payments = _decimal(existing_monthly_debt_fcfa) + new_installment
 
-    disposable_income = (monthly_income_fcfa - fixed_charges_fcfa).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-    repayment_capacity = (disposable_income - existing_monthly_debt_fcfa).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-    remaining_living = foir_info.get("remaining_living_amount_fcfa", disposable_income - total_monthly_payments).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    dti_raw = (
+        total_monthly_payments / retained_income if retained_income > 0 else None
+    )
+    dti = _quantize(dti_raw, _RATIO) if dti_raw is not None else Decimal("0.0000")
+    pti = (
+        _quantize(new_installment / retained_income, _RATIO)
+        if retained_income > 0
+        else Decimal("0.0000")
+    )
+    lti = (
+        _quantize(_decimal(requested_amount_fcfa) / (retained_income * 12), _RATIO)
+        if retained_income > 0
+        else Decimal("0.0000")
+    )
+    foir = (
+        _quantize(_decimal(fixed_charges_fcfa) / retained_income, _RATIO)
+        if retained_income > 0
+        else Decimal("0.0000")
+    )
 
-    max_total_debt_allowed = (monthly_income_fcfa * segment_dti_max).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-    max_acceptable_installment = max(max_total_debt_allowed - existing_monthly_debt_fcfa, Decimal(0))
+    disposable_income = _quantize(retained_income - _decimal(fixed_charges_fcfa))
+    repayment_capacity = _quantize(disposable_income - _decimal(existing_monthly_debt_fcfa))
+    remaining_living = _quantize(
+        retained_income
+        - _decimal(fixed_charges_fcfa)
+        - _decimal(existing_monthly_debt_fcfa)
+        - new_installment
+    )
+
+    minimum_living = (
+        rules.minimum_living_fcfa(dependents_count)
+        if rules is not None and dependents_count is not None
+        else None
+    )
+
+    threshold = rules.dti_max if rules is not None else None
+    meets_dti = threshold is not None and dti_raw is not None and dti_raw <= threshold
+    meets_living = minimum_living is not None and remaining_living >= minimum_living
+    data_complete = not missing
+
+    max_total_debt_allowed = (
+        _quantize(retained_income * threshold) if threshold is not None else Decimal(0)
+    )
+    max_acceptable_installment = max(
+        max_total_debt_allowed - _decimal(existing_monthly_debt_fcfa), Decimal(0)
+    )
     max_repayment_capacity = max(repayment_capacity, Decimal(0))
 
-    # Maximum financable amount at the requested duration,
-    # from the maximum acceptable installment (inverse of annuity formula)
-    monthly_rate = (proposed_rate_percent / Decimal(100)) / Decimal(12)
-    # The insurance part consumes some capacity: it does not finance any capital,
-    # so it must be removed before inverting the annuity.
+    monthly_rate = (_decimal(proposed_rate_percent) / Decimal(100)) / Decimal(12)
     financeable_installment = max(max_acceptable_installment - insurance_monthly, Decimal(0))
     if monthly_rate == 0:
         max_financeable = financeable_installment * duration_months
     else:
         factor = (1 + monthly_rate) ** duration_months
         max_financeable = financeable_installment * (factor - 1) / (monthly_rate * factor)
-    max_financeable = max_financeable.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    max_financeable = max(_quantize(max_financeable), Decimal(0))
 
-    safety_margin = (max_acceptable_installment - new_installment).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-    # Affordability condition: DTI <= segment threshold + minimum living verified
-    meets_condition = dti <= segment_dti_max and foir_info.get("meets_reste_a_vivre", False)
+    safety_margin = _quantize(max_acceptable_installment - new_installment)
 
     return AffordabilityResult(
         dti_ratio=dti,
@@ -172,64 +224,92 @@ def calculate_affordability(
         repayment_capacity_fcfa=repayment_capacity,
         remaining_living_amount_fcfa=remaining_living,
         new_installment_fcfa=new_installment,
-        total_monthly_payments_fcfa=total_monthly_payments,
-        meets_affordability_condition=meets_condition,
+        total_monthly_payments_fcfa=_quantize(total_monthly_payments),
+        meets_affordability_condition=data_complete and meets_dti and meets_living,
         max_repayment_capacity_fcfa=max_repayment_capacity,
-        max_acceptable_installment_fcfa=max_acceptable_installment,
-        max_financeable_amount_fcfa=max(max_financeable, Decimal(0)),
+        max_acceptable_installment_fcfa=_quantize(max_acceptable_installment),
+        max_financeable_amount_fcfa=max_financeable,
         max_financeable_duration_months=duration_months,
         safety_margin_fcfa=safety_margin,
-    # Lot 2B information
-        regle_revenu_appliquee=regle_appliquee,
-        segment=segment,
+        regle_revenu_appliquee=regle,
+        segment=rules.code if rules is not None else None,
+        revenu_retenu_fcfa=_quantize(retained_income),
+        taux_retenue_applique=taux_retenue,
+        reste_a_vivre_minimum_fcfa=minimum_living,
+        dependents_count=dependents_count,
+        data_complete=data_complete,
+        missing_data=tuple(missing),
     )
 
-# Lot 2B stress scenarios
-# Income decrease and charge increase factors specific to Lot 2B
+
+# Scénarios de choc du LOT 2B : information seulement, jamais intégrés à la
+# décision tant que la banque n'a pas fixé de règle.
 STRESS_SCENARIOS_LOT2B = [
     ("normal", Decimal("1.0"), Decimal("1.0")),
     ("baisse_revenu_10", Decimal("0.90"), Decimal("1.0")),
-    ("baisse_revenu_20", Decimal("0.80"), Decimal("1.0")),  # Added Decimal('1.0') for charges_factor
+    ("baisse_revenu_20", Decimal("0.80"), Decimal("1.0")),
     ("hausse_charges_10", Decimal("1.0"), Decimal("1.10")),
 ]
 
-def run_stress_scenarios_lot2b(
-    monthly_income_fcfa: Decimal,
+
+def run_stress_scenarios(
+    retained_income_fcfa: Decimal,
     fixed_charges_fcfa: Decimal,
     existing_monthly_debt_fcfa: Decimal,
     requested_amount_fcfa: Decimal,
     proposed_rate_percent: Decimal,
     duration_months: int,
-    max_dti: Decimal = Decimal("0.33"),
+    *,
+    insurance_fcfa: Decimal = Decimal(0),
+    rules: SegmentParameters | None,
+    dependents_count: int | None,
 ) -> list[dict]:
-    """Execute Lot 2B stress scenarios:
-    - normal: no constraint
-    - baisse_revenu_10: income reduced by 10%
-    - baisse_revenu_20: income reduced by 20%
-    - hausse_charges_10: charges increased by 10%
+    """Rejoue le dossier sous quatre chocs, à titre informatif.
 
-    Displays the result for information, without integrating it into the
-    decision until the bank has set a rule.
+    Le seuil de DTI et le reste à vivre minimum restent ceux du segment ; le
+    résultat ne modifie jamais la décision principale.
     """
-    results = []
+    insurance_monthly = _quantize(_decimal(insurance_fcfa) / Decimal(duration_months))
+    installment = (
+        calculate_monthly_payment(
+            _decimal(requested_amount_fcfa), _decimal(proposed_rate_percent), duration_months
+        )
+        + insurance_monthly
+    )
+    minimum_living = (
+        rules.minimum_living_fcfa(dependents_count)
+        if rules is not None and dependents_count is not None
+        else None
+    )
+
+    results: list[dict] = []
     for name, income_factor, charges_factor in STRESS_SCENARIOS_LOT2B:
-        stressed_income = monthly_income_fcfa * income_factor
-        stressed_charges = fixed_charges_fcfa * charges_factor
-        # For income decrease, we use the already calculated retained income
-        # For charge increase, we add 10% to fixed charges
-        stressed_rate = proposed_rate_percent  # No rate change for these scenarios
-        stressed_installment = calculate_monthly_payment(requested_amount_fcfa, stressed_rate, duration_months)
-        stressed_total_payments = existing_monthly_debt_fcfa + stressed_installment
+        stressed_income = _quantize(_decimal(retained_income_fcfa) * income_factor)
+        stressed_charges = _quantize(_decimal(fixed_charges_fcfa) * charges_factor)
+        stressed_disposable = _quantize(
+            stressed_income
+            - stressed_charges
+            - _decimal(existing_monthly_debt_fcfa)
+            - installment
+        )
         if stressed_income <= 0:
-            stressed_disposable = -stressed_charges - stressed_total_payments
-            stressed_dti = Decimal("9.9999")
+            stressed_dti_raw = Decimal("9.9999")
         else:
-            stressed_disposable = stressed_income - stressed_charges - stressed_total_payments
-            stressed_dti = (stressed_total_payments / stressed_income).quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)
-        results.append({
-            "scenario_type": name,
-            "stressed_disposable_income_fcfa": stressed_disposable.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP),
-            "stressed_dti_ratio": stressed_dti,
-            "passes_scenario": stressed_dti <= max_dti and stressed_disposable > 0,
-        })
+            stressed_dti_raw = (
+                _decimal(existing_monthly_debt_fcfa) + installment
+            ) / stressed_income
+        passes = (
+            rules is not None
+            and minimum_living is not None
+            and stressed_dti_raw <= rules.dti_max
+            and stressed_disposable >= minimum_living
+        )
+        results.append(
+            {
+                "scenario_type": name,
+                "stressed_disposable_income_fcfa": stressed_disposable,
+                "stressed_dti_ratio": _quantize(stressed_dti_raw, _RATIO),
+                "passes_scenario": passes,
+            }
+        )
     return results

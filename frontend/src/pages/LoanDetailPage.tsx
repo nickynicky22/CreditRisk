@@ -8,6 +8,7 @@ import type {
   AiLoanSummary, BusinessAnalysis, BusinessRatioValue, DecisionEngineResult, LoanHistory,
 } from '../types'
 import { RiskIndex } from '../components/RiskIndex'
+import { StressScenarios } from '../components/StressScenarios'
 import { AnnotationTag } from '../components/AnnotationTag'
 import {
   formatFcfa, formatPercent, formatDate, riskColorVar, decisionColorVar,
@@ -481,8 +482,26 @@ export function LoanDetailPage() {
               <div><p className="text-xs font-mono-num uppercase tracking-wide text-[var(--color-mineral)] mb-1">DTI</p><p className="font-mono-num text-lg">{formatPercent(a.dti_ratio)}</p></div>
               <div><p className="text-xs font-mono-num uppercase tracking-wide text-[var(--color-mineral)] mb-1">Reste à vivre</p><p className="font-mono-num text-lg">{formatFcfa(a.remaining_living_amount_fcfa)}</p></div>
               <div><p className="text-xs font-mono-num uppercase tracking-wide text-[var(--color-mineral)] mb-1">Mensualité</p><p className="font-mono-num text-lg">{formatFcfa(a.new_installment_fcfa)}</p></div>
+              {a.segment && (
+                <div><p className="text-xs font-mono-num uppercase tracking-wide text-[var(--color-mineral)] mb-1">Profil de revenu</p><p className="text-lg">{a.segment}</p></div>
+              )}
+              {a.minimum_living_fcfa != null && (
+                <div><p className="text-xs font-mono-num uppercase tracking-wide text-[var(--color-mineral)] mb-1">Reste à vivre minimum</p><p className="font-mono-num text-lg">{formatFcfa(a.minimum_living_fcfa)}</p></div>
+              )}
+              {a.dependents_count != null && (
+                <div><p className="text-xs font-mono-num uppercase tracking-wide text-[var(--color-mineral)] mb-1">Personnes à charge</p><p className="font-mono-num text-lg">{a.dependents_count}</p></div>
+              )}
             </div>
           )}
+
+          {a?.data_complete === false && (
+            <div role="status" className="border-l-2 pl-4 mb-10 text-sm" style={{ borderColor: 'var(--color-terracotta)', color: 'var(--color-terracotta)' }}>
+              Dossier incomplet : aucune conformité n'est prononcée.
+              {a.missing_data?.length ? ` Données manquantes : ${a.missing_data.join(', ')}.` : ''}
+            </div>
+          )}
+
+          <StressScenarios scenarios={data.stress_scenarios ?? []} />
 
           {canDecide && (
             <form onSubmit={handleDecision} className="editorial-rule pt-8">

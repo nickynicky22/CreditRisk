@@ -249,6 +249,7 @@ class TestPrecisionDesCalculs:
         from decimal import Decimal
 
         from app.services.affordability import calculate_affordability
+        from app.services.business_referential import load_referential
         from app.services.teg import build_schedule
 
         montant, taux, duree = Decimal("1500000"), Decimal("12"), 24
@@ -262,6 +263,8 @@ class TestPrecisionDesCalculs:
             proposed_rate_percent=taux,
             duration_months=duree,
             insurance_fcfa=assurance,
+            rules=load_referential().segment("salarie"),
+            dependents_count=0,
         )
         ecart = abs(Decimal(echeancier.installments[0]) - capacite.new_installment_fcfa)
         assert ecart <= 1, f"mensualité {capacite.new_installment_fcfa} ≠ échéance TEG {echeancier.installments[0]}"
@@ -271,6 +274,7 @@ class TestPrecisionDesCalculs:
         from decimal import Decimal
 
         from app.services.affordability import calculate_affordability
+        from app.services.business_referential import load_referential
 
         commun = dict(
             monthly_income_fcfa=Decimal("480000"),
@@ -279,6 +283,8 @@ class TestPrecisionDesCalculs:
             requested_amount_fcfa=Decimal("1500000"),
             proposed_rate_percent=Decimal("12"),
             duration_months=24,
+            rules=load_referential().segment("salarie"),
+            dependents_count=0,
         )
         sans = calculate_affordability(**commun)
         avec = calculate_affordability(**commun, insurance_fcfa=Decimal("48000"))

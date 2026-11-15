@@ -25,6 +25,7 @@ from app.services import bic as bic_svc
 from app.services import policy as policy_svc
 from app.services import pricing as pricing_svc
 from app.services.rule_referential import load_rule_referential
+from app.services.business_referential import load_referential
 from app.services.eligibility import evaluate_individual_eligibility
 from app.services.rule_registry import rule_version_ids_for_codes
 
@@ -33,6 +34,28 @@ STEP_NAMES = [
     (5, "capacite_remboursement"), (6, "credit_scoring"), (7, "garanties"),
     (8, "politique_credit"), (9, "decision"),
 ]
+
+# LOT 2B — profils de revenu. Les codes correspondent aux clés du référentiel.
+SALARIED_STATUSES = frozenset({"salarie_prive", "fonctionnaire", "retraite"})
+INDEPENDENT_STATUSES = frozenset({"independant", "entrepreneur", "travailleur_informel"})
+
+
+def affordability_profile(employment) -> str | None:
+    """Traduit l'emploi déclaré en profil de capacité de remboursement.
+
+    La convention employeur prime : c'est elle qui ouvre le seuil à 0,45.
+    Un statut inconnu ne produit aucun profil : le dossier sera incomplet.
+    """
+    if employment is None:
+        return None
+    if bool(getattr(employment, "convention_employeur", False)):
+        return "convention_employeur"
+    status = str(getattr(employment, "employment_status", "") or "").strip().lower()
+    if status in SALARIED_STATUSES:
+        return "salarie"
+    if status in INDEPENDENT_STATUSES:
+        return "indépendant"
+    return None
 
 
 def _log_step(db: Session, application_id: UUID, customer_id: UUID, step_number: int,
@@ -91,11 +114,9 @@ def run_decision_engine(db: Session, application: LoanApplication, current_user_
     employment = db.query(CustomerEmployment).filter(CustomerEmployment.customer_id == customer.id).first()
     household = db.query(CustomerHousehold).filter(CustomerHousehold.customer_id == customer.id).first()
 
-    if not income:
-        _log_step(db, application.id, customer.id, 4, "echoue", {"raison": "Aucun revenu déclaré"})
-        raise ValueError("Le client n'a pas de profil de revenus renseigné")
-
-    monthly_income = income.monthly_income_fcfa
+    # LOT 2B — un revenu absent ne lève plus : le dossier devient incomplet et
+    # suit la revue humaine, au lieu d'être rejeté sans liste de manques.
+    monthly_income = income.monthly_income_fcfa if income is not None else None
     fixed_charges = Decimal(0)
     if expenses:
         fixed_charges += sum([expenses.rent_fcfa, expenses.food_fcfa, expenses.transport_fcfa,
@@ -111,14 +132,36 @@ def run_decision_engine(db: Session, application: LoanApplication, current_user_
 
     employment_stability_score = employment.employment_stability_score if employment and employment.employment_stability_score else Decimal(50)
 
-    _log_step(db, application.id, customer.id, 4, "reussi", {
-        "monthly_income_fcfa": float(monthly_income), "fixed_charges_fcfa": float(fixed_charges),
+    _log_step(db, application.id, customer.id, 4, "reussi" if income is not None else "echoue", {
+        "monthly_income_fcfa": float(monthly_income) if monthly_income is not None else None,
+        "fixed_charges_fcfa": float(fixed_charges),
         "existing_monthly_debt_fcfa": float(existing_monthly_debt),
+        "income_missing": income is None,
     })
 
     # --------------------------------------------------------------
     # Étape 5 — Capacité de remboursement (Affordability Engine)
     # --------------------------------------------------------------
+    # LOT 2B — seuils de capacité lus dans le référentiel versionné, jamais
+    # dans une constante du moteur.
+    business_referential = load_referential()
+    profile = affordability_profile(employment)
+    segment_rules = business_referential.segment(profile)
+    dependents = household.dependents_count if household is not None else None
+
+    variable_income = None
+    fixed_income = None
+    average_income_12m = None
+    if income is not None:
+        variable_income = income.variable_income_fcfa
+        if variable_income is None:
+            variable_income = (income.bonuses_commissions_fcfa or Decimal(0)) + (
+                income.overtime_fcfa or Decimal(0)
+            )
+        fixed_income = income.fixed_income_fcfa
+        average_income_12m = income.income_avg_12m_fcfa
+    is_independent = profile == "indépendant"
+
     afford = affordability_svc.calculate_affordability(
         monthly_income_fcfa=monthly_income, fixed_charges_fcfa=fixed_charges,
         existing_monthly_debt_fcfa=existing_monthly_debt,
@@ -128,6 +171,12 @@ def run_decision_engine(db: Session, application: LoanApplication, current_user_
         # La mensualité retenue dans le DTI intègre l'assurance : c'est
         # l'échéance réelle du client, identique à celle de l'échéancier TEG.
         insurance_fcfa=application.insurance_fcfa,
+        rules=segment_rules,
+        dependents_count=dependents,
+        variable_income_fcfa=variable_income,
+        fixed_income_fcfa=fixed_income,
+        is_independent=is_independent,
+        average_income_12m_fcfa=average_income_12m,
     )
     afford_row = AffordabilityAssessment(
         loan_application_id=application.id, customer_id=customer.id,
@@ -144,20 +193,38 @@ def run_decision_engine(db: Session, application: LoanApplication, current_user_
         max_financeable_duration_months=afford.max_financeable_duration_months,
         total_monthly_payments_fcfa=afford.total_monthly_payments_fcfa,
         safety_margin_fcfa=afford.safety_margin_fcfa,
+        segment=afford.segment,
+        retained_income_fcfa=afford.revenu_retenu_fcfa,
+        minimum_living_fcfa=afford.reste_a_vivre_minimum_fcfa,
+        dependents_count=afford.dependents_count,
+        data_complete=afford.data_complete,
+        missing_data=list(afford.missing_data),
         employment_stability_score=employment_stability_score,
     )
     db.add(afford_row)
     db.flush()
 
-    stress_results = affordability_svc.run_stress_scenarios_lot2b(
-        monthly_income, fixed_charges, existing_monthly_debt,
+    stress_results = affordability_svc.run_stress_scenarios(
+        afford.revenu_retenu_fcfa, fixed_charges, existing_monthly_debt,
         application.requested_amount_fcfa, application.proposed_rate_percent, application.duration_months,
+        insurance_fcfa=application.insurance_fcfa,
+        rules=segment_rules,
+        dependents_count=dependents,
     )
     for s in stress_results:
         db.add(AffordabilityStressScenario(affordability_assessment_id=afford_row.id, **s))
 
-    _log_step(db, application.id, customer.id, 5, "reussi" if afford.meets_affordability_condition else "echoue",
-              {"dti_ratio": float(afford.dti_ratio), "meets_condition": afford.meets_affordability_condition})
+    _log_step(db, application.id, customer.id, 5, "reussi" if afford.meets_affordability_condition else "echoue", {
+        "dti_ratio": float(afford.dti_ratio),
+        "meets_condition": afford.meets_affordability_condition,
+        "segment": afford.segment,
+        "data_complete": afford.data_complete,
+        "missing_data": list(afford.missing_data),
+        "reste_a_vivre_minimum_fcfa": (
+            float(afford.reste_a_vivre_minimum_fcfa)
+            if afford.reste_a_vivre_minimum_fcfa is not None else None
+        ),
+    })
 
     # --------------------------------------------------------------
     # Étape 6 — Credit Scoring (PD / LGD / EAD / Expected Loss / Score)
@@ -167,8 +234,10 @@ def run_decision_engine(db: Session, application: LoanApplication, current_user_
 
     pd_result = risk_models.estimate_pd(
         dti_ratio=afford.dti_ratio, employment_stability_score=employment_stability_score,
-        income_regularity_score=income.income_regularity_score, incidents_12m=incidents_12m,
+        income_regularity_score=income.income_regularity_score if income is not None else None,
+        incidents_12m=incidents_12m,
         bic_score=bic_result.bic_score, kyc_verified=kyc_complete,
+        dti_threshold=segment_rules.dti_max if segment_rules is not None else None,
     )
     collateral_rows = db.query(Collateral).filter(Collateral.loan_application_id == application.id).all()
     available_collateral = sum((c.appraised_value_fcfa or c.declared_value_fcfa or Decimal(0)) for c in collateral_rows)
@@ -199,12 +268,8 @@ def run_decision_engine(db: Session, application: LoanApplication, current_user_
                          expected_loss_fcfa=expected_loss_fcfa))
 
     rating = db.query(CreditRatingScale).filter(CreditRatingScale.grade == pd_result.rating_grade).first()
-    dti_rule = referential.rule("DTI_MAX")
-    dti_threshold = (
-        dti_rule.threshold
-        if dti_rule is not None and dti_rule.active and dti_rule.threshold is not None
-        else Decimal("0.33")
-    )
+    # LOT 2B — le seuil affiché est celui du segment, plus de repli constant.
+    dti_threshold = segment_rules.dti_max if segment_rules is not None else None
     all_factors = pd_result.factors + lgd_result.factors
     # La PD interne n'est pas une fréquence de défaut observée : elle n'est ni citée
     # ici ni exposée à l'interface (cf. documentation/audit_2026/05_cadrage_IA.md).
@@ -218,10 +283,10 @@ def run_decision_engine(db: Session, application: LoanApplication, current_user_
         score_final=risk_index, rating_grade_id=rating.id if rating else None,
         pd_associated=pd_result.pd_estimate,
         repayment_capacity_label=(
-            "Bonne" if afford.dti_ratio <= dti_threshold else "Faible"
+            "Bonne" if dti_threshold is not None and afford.dti_ratio <= dti_threshold else "Faible"
         ),
         debt_level_label=(
-            "Maîtrisé" if afford.dti_ratio <= dti_threshold else "Élevé"
+            "Maîtrisé" if dti_threshold is not None and afford.dti_ratio <= dti_threshold else "Élevé"
         ),
         credit_history_label="Favorable" if bic_result.defaulted_credits_count == 0 else "Défavorable",
         income_stability_label="Stable" if employment_stability_score >= 60 else "Instable",
@@ -323,6 +388,10 @@ def run_decision_engine(db: Session, application: LoanApplication, current_user_
         recommended_decision = "kyc_incomplete"
     elif blocking_failures:
         recommended_decision = "declined" if any(r.rule_code in ("TAEG_USURY",) for r in blocking_failures) else "manual_review"
+    elif not afford.data_complete:
+        # LOT 2B — une donnée manquante interdit toute approbation, même si les
+        # ratios calculés sur les données présentes paraissent favorables.
+        recommended_decision = "manual_review"
     elif risk_level in ("Faible", "Modere") and afford.meets_affordability_condition:
         recommended_decision = "approved"
     elif risk_level == "Eleve":

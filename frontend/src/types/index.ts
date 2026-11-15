@@ -337,6 +337,21 @@ export interface AffordabilityOut {
   new_installment_fcfa: number
   meets_affordability_condition: boolean
   max_financeable_amount_fcfa: number
+  // LOT 2B — détail du calcul et complétude du dossier.
+  segment?: string | null
+  retained_income_fcfa?: number | null
+  minimum_living_fcfa?: number | null
+  dependents_count?: number | null
+  data_complete?: boolean | null
+  missing_data?: string[] | null
+}
+
+// Scénario de choc : information seulement, jamais une décision.
+export interface StressScenario {
+  scenario_type: string
+  stressed_disposable_income_fcfa: number
+  stressed_dti_ratio: number
+  passes_scenario: boolean
 }
 
 export type DecisionStatus =
@@ -515,6 +530,7 @@ export interface DecisionEngineResult {
   // calibrée sur des résultats observés (cf. documentation/audit_2026/05_cadrage_IA.md).
   // LOT 3C — null pour une personne morale : aucun indice unique n'est calculé.
   affordability: AffordabilityOut | null
+  stress_scenarios?: StressScenario[]
   explanation: string
   factors: string[]
   // Version et seuils du référentiel utilisés pour ce dossier.

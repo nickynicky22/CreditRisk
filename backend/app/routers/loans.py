@@ -12,11 +12,12 @@ from app.pagination import Page, apply_page, page_params, set_page_headers
 from app.models import (
     Customer, LoanType, LoanApplication, AffordabilityAssessment, CreditDecision,
     CreditScore, Collateral, User, Loan, ApplicationValidation,
+    AffordabilityStressScenario,
 )
 from app.schemas.application import (
     LoanApplicationCreate, LoanApplicationOut, LoanApplicationListItem,
-    DecisionEngineResult, AffordabilityOut, CommitteeDecisionIn, StatusTransitionIn,
-    RepaymentTrackingUpdate,
+    DecisionEngineResult, AffordabilityOut, StressScenarioOut, CommitteeDecisionIn,
+    StatusTransitionIn, RepaymentTrackingUpdate,
 )
 from app.auth.dependencies import (
     get_current_user, require_write_role, require_repayment_role,
@@ -111,11 +112,32 @@ def _decision_result(
     pending_second_validation: bool = False,
 ) -> DecisionEngineResult:
     reliable, note = analysis_reliability(db, application)
+
+    # LOT 2B — les scénarios de choc sont exposés à titre informatif. Ils ne
+    # participent ni au statut ni à la décision.
+    stress_rows: list[AffordabilityStressScenario] = []
+    if affordability is not None and getattr(affordability, "id", None) is not None:
+        stress_rows = (
+            db.query(AffordabilityStressScenario)
+            .filter(
+                AffordabilityStressScenario.affordability_assessment_id == affordability.id
+            )
+            .all()
+        )
+        order = {
+            "normal": 0,
+            "baisse_revenu_10": 1,
+            "baisse_revenu_20": 2,
+            "hausse_charges_10": 3,
+        }
+        stress_rows.sort(key=lambda row: order.get(row.scenario_type, 99))
+
     return DecisionEngineResult(
         application=_application_out(application, customer),
         decision_status=decision_status, risk_index=risk_index, score_final=risk_index,
         risk_level=risk_level,
         affordability=AffordabilityOut.model_validate(affordability) if affordability else None,
+        stress_scenarios=[StressScenarioOut.model_validate(row) for row in stress_rows],
         explanation=explanation, factors=factors, referential=referential or {},
         analysis_reliable=reliable, reliability_note=note,
         client_type=customer.client_type if customer is not None else "personne_physique",

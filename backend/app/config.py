@@ -120,9 +120,9 @@ class Settings(BaseSettings):
     synthetic_data_mode: bool = True
     production_mode: bool = False
 
-    # Seuils par défaut du moteur de politique de crédit (Partie 27), en repli
-    # si aucune ligne active n'est trouvée dans decision_rules.
-    default_dti_max: float = 0.33
+    # Seuils par défaut de la politique de crédit (Partie 27), en repli si
+    # aucune ligne active n'est trouvée dans decision_rules. Le seuil de DTI
+    # n'est plus ici : il vient du référentiel de segment, source unique.
     default_pd_max: float = 0.20
     default_age_min: int = 18
     default_age_max: int = 70

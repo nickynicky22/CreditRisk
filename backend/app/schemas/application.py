@@ -78,6 +78,22 @@ class AffordabilityOut(BaseModel):
     new_installment_fcfa: float
     meets_affordability_condition: bool
     max_financeable_amount_fcfa: float
+    # LOT 2B — détail du calcul et complétude du dossier.
+    segment: Optional[str] = None
+    retained_income_fcfa: Optional[float] = None
+    minimum_living_fcfa: Optional[float] = None
+    dependents_count: Optional[int] = None
+    data_complete: Optional[bool] = None
+    missing_data: Optional[List[str]] = None
+
+
+class StressScenarioOut(BaseModel):
+    """Scénario de choc, exposé à titre informatif uniquement."""
+    model_config = ConfigDict(from_attributes=True)
+    scenario_type: str
+    stressed_disposable_income_fcfa: float
+    stressed_dti_ratio: float
+    passes_scenario: bool
 
 
 class DecisionEngineResult(BaseModel):
@@ -98,6 +114,8 @@ class DecisionEngineResult(BaseModel):
     score_final: int = 0
     risk_level: str
     affordability: Optional[AffordabilityOut] = None
+    # Les chocs ne participent jamais à la décision : information seulement.
+    stress_scenarios: List[StressScenarioOut] = Field(default_factory=list)
     explanation: str
     factors: List[str]
     # Version et seuils du référentiel effectivement utilisés pour ce dossier.

@@ -49,6 +49,8 @@ class EmploymentIn(BaseModel):
     employer_name: Optional[str] = None
     employer_type: Optional[str] = Field(default=None, pattern="^(public|prive)$")
     contract_type: Optional[str] = Field(default=None, pattern="^(CDI|CDD|temporaire|periode_essai)$")
+    # LOT 2B — profil « convention employeur » : seuil de DTI distinct.
+    convention_employeur: bool = False
     hire_date: Optional[date] = None
     total_seniority_months: int = Field(default=0, ge=0)
     current_employer_seniority_months: int = Field(default=0, ge=0)
@@ -62,6 +64,12 @@ class EmploymentIn(BaseModel):
 class IncomeIn(BaseModel):
     monthly_income_fcfa: Decimal = Field(ge=0)
     net_salary_fcfa: Optional[Decimal] = Field(default=None, ge=0)
+    # LOT 2B — répartition fixe / variable : le moteur retient 70 % des
+    # revenus variables. Laissées nulles, les colonnes existantes restent
+    # inchangées et le calcul retombe sur le revenu mensuel déclaré.
+    fixed_income_fcfa: Optional[Decimal] = Field(default=None, ge=0)
+    variable_income_fcfa: Optional[Decimal] = Field(default=None, ge=0)
+    income_avg_12m_fcfa: Optional[Decimal] = Field(default=None, ge=0)
     bonuses_commissions_fcfa: Decimal = Field(default=Decimal(0), ge=0)
     secondary_activity_income_fcfa: Decimal = Field(default=Decimal(0), ge=0)
     commercial_income_fcfa: Decimal = Field(default=Decimal(0), ge=0)

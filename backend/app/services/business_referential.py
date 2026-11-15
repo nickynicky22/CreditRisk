@@ -67,6 +67,31 @@ class RuleDefinition:
 
 
 @dataclass(frozen=True)
+class SegmentParameters:
+    """Paramètres de capacité de remboursement d'un segment de revenu.
+
+    Toutes les valeurs viennent du référentiel JSON : aucun de ces seuils ne
+    doit être dupliqué dans le code du moteur.
+    """
+
+    code: str
+    label: str
+    dti_max: Decimal
+    pti_max: Decimal
+    variable_income_retention: Decimal
+    independent_income_retention: Decimal
+    minimum_living_base_fcfa: Decimal
+    minimum_living_per_dependent_fcfa: Decimal
+    minimum_seniority_months: int | None = None
+
+    def minimum_living_fcfa(self, dependents_count: int) -> Decimal:
+        """Reste à vivre minimum pour un nombre de personnes à charge."""
+        return self.minimum_living_base_fcfa + self.minimum_living_per_dependent_fcfa * Decimal(
+            dependents_count
+        )
+
+
+@dataclass(frozen=True)
 class BusinessReferential:
     code: str
     label: str
@@ -78,11 +103,17 @@ class BusinessReferential:
     bfr_days_basis: int
     conventions: dict[str, str]
     rules: tuple[RuleDefinition, ...]
+    segments: dict[str, SegmentParameters]
     checksum_sha256: str
     source: str
 
     def rule(self, code: str) -> RuleDefinition | None:
         return next((rule for rule in self.rules if rule.code == code), None)
+
+    def segment(self, code: str | None) -> SegmentParameters | None:
+        if code is None:
+            return None
+        return self.segments.get(code)
 
 
 def _require(data: dict, key: str, expected: type) -> object:
@@ -141,6 +172,70 @@ def _parse_referential(raw: bytes, source: str) -> BusinessReferential:
                 f"Référentiel invalide : convention « {key} » doit valoir A ou B."
             )
         conventions[key] = value
+
+    # ------------------------------------------------------------------
+    # Paramètres de capacité de remboursement par segment (LOT 2B).
+    # ------------------------------------------------------------------
+    segments_raw = parameters.get("segment_definitions")
+    if not isinstance(segments_raw, dict) or not segments_raw:
+        raise ValueError("Référentiel invalide : segment_definitions doit être un objet non vide.")
+
+    segments: dict[str, SegmentParameters] = {}
+    for segment_code in ("salarie", "indépendant", "convention_employeur"):
+        segment = segments_raw.get(segment_code)
+        if not isinstance(segment, dict):
+            raise ValueError(f"Référentiel invalide : segment « {segment_code} » absent.")
+
+        def _ratio(key: str) -> Decimal:
+            raw_value = segment.get(key)
+            if raw_value is None:
+                raise ValueError(
+                    f"Référentiel invalide : « {key} » absent pour le segment « {segment_code} »."
+                )
+            try:
+                value = Decimal(str(raw_value))
+            except (InvalidOperation, TypeError) as exc:
+                raise ValueError(
+                    f"Référentiel invalide : « {key} » illisible pour le segment « {segment_code} »."
+                ) from exc
+            if not value.is_finite() or not (Decimal(0) < value <= Decimal(1)):
+                raise ValueError(
+                    f"Référentiel invalide : « {key} » doit être un ratio dans ]0, 1] "
+                    f"pour le segment « {segment_code} »."
+                )
+            return value
+
+        minimum = segment.get("reste_a_vivre_min")
+        if not isinstance(minimum, dict):
+            raise ValueError(
+                f"Référentiel invalide : reste_a_vivre_min absent pour le segment « {segment_code} »."
+            )
+        try:
+            base = Decimal(str(minimum.get("base")))
+            per_dependent = Decimal(str(minimum.get("par_personne_a_charge")))
+        except (InvalidOperation, TypeError) as exc:
+            raise ValueError(
+                f"Référentiel invalide : barème de reste à vivre illisible pour « {segment_code} »."
+            ) from exc
+        if base < 0 or per_dependent < 0:
+            raise ValueError(
+                f"Référentiel invalide : reste à vivre négatif pour le segment « {segment_code} »."
+            )
+
+        seniority_raw = segment.get("anciennete_min_mois")
+        seniority = int(seniority_raw) if seniority_raw is not None else None
+
+        segments[segment_code] = SegmentParameters(
+            code=segment_code,
+            label=str(segment.get("label") or segment_code),
+            dti_max=_ratio("dti_max"),
+            pti_max=_ratio("pti_max"),
+            variable_income_retention=_ratio("taux_retenue_revenus_variables"),
+            independent_income_retention=_ratio("taux_retenue_independant"),
+            minimum_living_base_fcfa=base,
+            minimum_living_per_dependent_fcfa=per_dependent,
+            minimum_seniority_months=seniority,
+        )
 
     rules_raw = data.get("regles")
     if not isinstance(rules_raw, list) or not rules_raw:
@@ -222,6 +317,7 @@ def _parse_referential(raw: bytes, source: str) -> BusinessReferential:
         bfr_days_basis=bfr_days_basis,
         conventions=conventions,
         rules=tuple(rules),
+        segments=segments,
         checksum_sha256=hashlib.sha256(raw).hexdigest(),
         source=source,
     )

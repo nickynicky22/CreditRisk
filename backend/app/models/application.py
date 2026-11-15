@@ -103,6 +103,15 @@ class AffordabilityAssessment(Base):
     total_monthly_payments_fcfa = Column(Numeric(14, 2), nullable=False)
     safety_margin_fcfa = Column(Numeric(14, 2))
 
+    # LOT 2B — traçabilité du calcul et complétude du dossier. Les colonnes
+    # restent nullables : un dossier antérieur au LOT 2B n'a pas de segment.
+    segment = Column(String(30))
+    retained_income_fcfa = Column(Numeric(14, 2))
+    minimum_living_fcfa = Column(Numeric(14, 2))
+    dependents_count = Column(Integer)
+    data_complete = Column(Boolean)
+    missing_data = Column(JSONB)
+
     employment_stability_score = Column(Numeric(5, 2), nullable=False)
     calculated_at = Column(DateTime(timezone=True), server_default=func.now())
 

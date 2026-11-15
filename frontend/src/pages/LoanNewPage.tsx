@@ -5,6 +5,7 @@ import { getCustomer, listCustomers } from '../api/customers'
 import { extractErrorMessage } from '../api/client'
 import type { LoanType, Customer, DecisionEngineResult, LoanPurpose, CollateralIn, CollateralType } from '../types'
 import { RiskIndex } from '../components/RiskIndex'
+import { StressScenarios } from '../components/StressScenarios'
 import { AnnotationTag } from '../components/AnnotationTag'
 import { formatFcfa, formatPercent, riskColorVar, decisionColorVar, DECISION_LABELS, RISK_LABELS } from '../lib/formatters'
 
@@ -217,8 +218,19 @@ export function LoanNewPage() {
             <div><p className={labelClass}>Taux d'endettement (DTI)</p><p className="font-mono-num text-lg">{formatPercent(a.dti_ratio)}</p></div>
             <div><p className={labelClass}>Reste à vivre</p><p className="font-mono-num text-lg">{formatFcfa(a.remaining_living_amount_fcfa)}</p></div>
             <div><p className={labelClass}>Mensualité estimée</p><p className="font-mono-num text-lg">{formatFcfa(a.new_installment_fcfa)}</p></div>
+            {a.segment && <div><p className={labelClass}>Profil de revenu</p><p className="text-lg">{a.segment}</p></div>}
+            {a.minimum_living_fcfa != null && <div><p className={labelClass}>Reste à vivre minimum</p><p className="font-mono-num text-lg">{formatFcfa(a.minimum_living_fcfa)}</p></div>}
           </div>
         )}
+
+        {a?.data_complete === false && (
+          <div role="status" className="border-l-2 pl-4 mb-8 text-sm" style={{ borderColor: 'var(--color-terracotta)', color: 'var(--color-terracotta)' }}>
+            Dossier incomplet : aucune conformité n'est prononcée.
+            {a.missing_data?.length ? ` Données manquantes : ${a.missing_data.join(', ')}.` : ''}
+          </div>
+        )}
+
+        <StressScenarios scenarios={result.stress_scenarios ?? []} />
 
         <div className="flex gap-4">
           <Link to={`/loans/${application.id}`} className="bg-[var(--color-charcoal)] text-[var(--color-ivory)] px-5 py-2.5 rounded-sm text-sm font-medium">Voir le dossier</Link>

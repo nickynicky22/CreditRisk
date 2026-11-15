@@ -32,15 +32,23 @@ def estimate_pd(
     incidents_12m: int,
     bic_score: int | None,
     kyc_verified: bool,
+    dti_threshold: Decimal | None = None,
 ) -> PdResult:
-    """PD de base 2%, ajustée par facteurs. Bornée à [0.005, 0.95]."""
+    """PD de base 2%, ajustée par facteurs. Bornée à [0.005, 0.95].
+
+    ``dti_threshold`` vient du référentiel du segment : sans seuil fourni, le
+    facteur d'endettement n'est pas appliqué et aucun seuil n'est inventé.
+    """
     pd = Decimal("0.02")
     factors = []
 
-    if dti_ratio > Decimal("0.33"):
-        excess = dti_ratio - Decimal("0.33")
+    if dti_threshold is not None and dti_ratio > dti_threshold:
+        excess = dti_ratio - dti_threshold
         pd += excess * Decimal("0.6")
-        factors.append(f"Endettement au-delà du seuil de 33% ({float(dti_ratio)*100:.1f}%)")
+        factors.append(
+            f"Endettement au-delà du seuil de {float(dti_threshold)*100:.0f}% "
+            f"({float(dti_ratio)*100:.1f}%)"
+        )
     else:
         factors.append(f"Endettement maîtrisé ({float(dti_ratio)*100:.1f}%)")
 

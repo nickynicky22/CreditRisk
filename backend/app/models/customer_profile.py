@@ -37,6 +37,9 @@ class CustomerEmployment(Base):
     employer_type = Column(String(20))
     employer_sector = Column(String(150))
     contract_type = Column(String(20))
+    # LOT 2B — convention employeur : seul champ permettant d'appliquer le
+    # seuil de capacité de remboursement à 0,45 prévu par le référentiel.
+    convention_employeur = Column(Boolean, nullable=False, default=False, server_default="false")
     hire_date = Column(Date)
     total_seniority_months = Column(Integer, nullable=False, default=0)
     current_employer_seniority_months = Column(Integer, nullable=False, default=0)

@@ -1,0 +1,40 @@
+# LOT 5 — pile de test isolée.
+#   docker compose -f docker-compose.test.yml up --build --abort-on-container-exit \
+#     --exit-code-from api-test
+#
+# Le mot de passe ci-dessous est un identifiant de test jetable, pas un secret
+# d'exploitation. La base est détruite avec le volume (`down -v`).
+name: creditrisk-test
+
+services:
+  db-test:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: creditrisk_test
+      POSTGRES_PASSWORD: ${TEST_DB_PASSWORD:-lot5-test-only}
+      POSTGRES_DB: creditrisk_test
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U creditrisk_test -d creditrisk_test"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  api-test:
+    build:
+      context: ./backend
+    environment:
+      DATABASE_URL: postgresql+psycopg2://creditrisk_test:${TEST_DB_PASSWORD:-lot5-test-only}@db-test:5432/creditrisk_test
+      APP_ENV: test
+      API_DOCS_ENABLED: "false"
+      JWT_SECRET_KEY: test-only-secret-0123456789-abcdefghijklmnop
+      AI_MODE: disabled
+    command:
+      - sh
+      - -c
+      - >-
+        python -m alembic upgrade head &&
+        python scripts/apply_seed.py &&
+        python -m pytest -q
+    depends_on:
+      db-test:
+        condition: service_healthy

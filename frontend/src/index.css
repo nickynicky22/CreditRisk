@@ -1,0 +1,67 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+@import "tailwindcss";
+
+@theme {
+  /* Palette — "empreinte financière" : ivoire, charbon, minéral, vert de confiance, terre cuite */
+  --color-ivory: #F4F1EA;
+  --color-ivory-raised: #FBFAF6;
+  --color-charcoal: #1A1A18;
+  --color-mineral: #8C8B84;
+  --color-mineral-light: #C9C7BC;
+  --color-trust-green: #24493A;
+  --color-trust-green-light: #3A6B54;
+  --color-terracotta: #C1652F;
+  --color-line: #DEDBCF;
+
+  /* Couleurs fonctionnelles de risque (mappées sur la palette, pas de bleu/rouge criard) */
+  --color-risk-faible: #24493A;
+  --color-risk-modere: #A8862F;
+  --color-risk-eleve: #C1652F;
+  --color-risk-tres-eleve: #8C3A2E;
+
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+}
+
+body {
+  background-color: var(--color-ivory);
+  color: var(--color-charcoal);
+  font-family: var(--font-sans);
+  /* Grain très léger — texture papier discrète, pas décorative */
+  background-image: radial-gradient(var(--color-mineral-light) 0.5px, transparent 0.5px);
+  background-size: 22px 22px;
+  background-attachment: fixed;
+}
+
+.font-display { font-family: var(--font-display); }
+.font-mono-num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+/* Annotation — étiquette fine façon document technique, remplace l'ancien tampon encreur */
+.annotation-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 0.3rem 0.65rem;
+  border-left: 2.5px solid currentColor;
+  background: var(--color-ivory-raised);
+}
+
+.editorial-rule {
+  border-top: 1px solid var(--color-line);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dna-breathe {
+    animation: dna-breathe 6s ease-in-out infinite;
+  }
+}
+@keyframes dna-breathe {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.94; }
+}

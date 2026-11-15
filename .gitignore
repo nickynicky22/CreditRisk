@@ -1,0 +1,33 @@
+# Secrets locaux et artefacts de déploiement
+.env
+.env.local
+.env.*.local
+deploy/dev.env
+deploy/prod.env
+deploy/certs/*.pem
+backups/
+*.dump
+*.dump.gz
+*.sha256
+
+# Python
+__pycache__/
+*.pyc
+backend/venv/
+backend/.venv/
+.pytest_cache/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+
+# Archives livrables et sorties locales
+*.zip
+*.key
+*.crt
+dist/
+logs/
+storage/
+venv/
+.freebuff/
+.cloud-attachments/

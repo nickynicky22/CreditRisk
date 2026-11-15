@@ -1,0 +1,348 @@
+{
+  "code": "PM-2026.1",
+  "libelle": "Référentiel des ratios et règles de crédit — personnes physiques",
+  "statut": "hypotheses_a_valider",
+  "date_effet": "2026-11-09",
+  "approbation": {
+    "reference": "Hypothèses de travail du LOT 2B — à approuver par le comité de crédit",
+    "approuve_par": null,
+    "approuve_le": null
+  },
+  "parametres": {
+    "base_jours_bfr": 360,
+    "conventions_retenues": {
+      "dscr_flux": "A",
+      "bfr_methode": "A",
+      "croissance_methode": "A",
+      "liquidite_methode": "A",
+      "garanties_perimetre": "A"
+    },
+    "segment_definitions": {
+      "salarie": {
+        "label": "Salarié public et privé",
+        "dti_max": "0.40",
+        "pti_max": "0.33",
+        "reste_a_vivre_min": {
+          "base": 70000,
+          "par_personne_a_charge": 30000
+        }
+      },
+      "indépendant": {
+        "label": "Indépendant (exercice à titre individuel)",
+        "dti_max": "0.33",
+        "pti_max": "0.25",
+        "revenu_base": "moyenne_12_mois_ht * 0.70",
+        "anciennete_min_mois": 36
+      },
+      "convention_employeur": {
+        "label": "Salarié avec convention employeur",
+        "dti_max": "0.45",
+        "pti_max": "0.35",
+        "reste_a_vivre_min": {
+          "base": 70000,
+          "par_personne_a_charge": 30000
+        }
+      }
+    }
+  },
+  "regles": [
+    {
+      "code": "AGE_MIN",
+      "libelle": "Âge minimum à la souscription",
+      "ratio": "AGE",
+      "operateur": ">=",
+      "seuil": "21",
+      "unite": "ans",
+      "segment": "personne_physique",
+      "bloquant": true,
+      "justification": "L'emprunteur doit avoir au moins 21 ans à la date de souscription du prêt."
+    },
+    {
+      "code": "AGE_MAX",
+      "libelle": "Âge maximum à l'échéance du prêt",
+      "ratio": "AGE",
+      "operateur": "<=",
+      "seuil": "62",
+      "unite": "ans",
+      "segment": "personne_physique",
+      "bloquant": true,
+      "justification": "La date de fin de préremblement ne doit pas dépasser 65 ans de l'emprunteur au moment de l'échéance finale."
+    },
+    {
+      "code": "SALAIRE_DOMICILIÉ_3MOIS",
+      "libelle": "Salaire domicilié depuis au moins 3 mois",
+      "ratio": "EMPLOYMENT_STABILITY",
+      "operateur": ">=",
+      "seuil": "3",
+      "unite": "mois",
+      "segment": "personne_physique",
+      "bloquant": true,
+      "justification": "Le salaire doit être domicilié sur un compte bancaire depuis au moins 3 mois consécutifs avant la demande."
+    },
+    {
+      "code": "ANCIENNETE_CDI_12MOIS",
+      "libelle": "Ancienneté CDI de 12 mois minimum",
+      "ratio": "EMPLOYMENT_STABILITY",
+      "operateur": ">=",
+      "seuil": "12",
+      "unite": "mois",
+      "segment": "personne_physique",
+      "bloquant": true,
+      "justification": "Pour un salarien en CDI, ancienneté minimale de 12 mois à la date de la demande."
+    },
+    {
+      "code": "ANCIENNETE_FONCTIONNAIRE_6MOIS",
+      "libelle": "Ancienneté fonctionnaire titularisé 6 mois",
+      "ratio": "EMPLOYMENT_STABILITY",
+      "operateur": ">=",
+      "seuil": "6",
+      "unite": "mois",
+      "segment": "personne_physique",
+      "bloquant": true,
+      "justification": "Pour un fonctionnaire titularisé, ancienneté minimale de 6 mois à la date de la demande."
+    },
+    {
+      "code": "CDD_COVERAGE_PRET",
+      "libelle": "CDD couvert par la durée du prêt",
+      "ratio": "CONTRACT_DURATION",
+      "operateur": ">=",
+      "seuil": "1",
+      "unite": "",
+      "segment": "personne_physique",
+      "bloquant": true,
+      "justification": "Pour un CDD, la durée du contrat doit couvrir intégralement la durée du prêt."
+    },
+    {
+      "code": "RESIDENT_IVOIRIEN",
+      "libelle": "Résident ivoirien",
+      "ratio": "RESIDENCE",
+      "operateur": "==",
+      "seuil": "ci",
+      "unite": "code_pays",
+      "segment": "personne_physique",
+      "bloquant": true,
+      "justification": "L'emprunteur doit être résident fiscal en Côte d'Ivoire."
+    },
+    {
+      "code": "TITRE_SEJOUR_VALIDITE",
+      "libelle": "Titre de séjour valable plus longtemps que le prêt",
+      "ratio": "RESIDENCE",
+      "operateur": ">",
+      "seuil": "12",
+      "unite": "mois",
+      "segment": "personne_physique_étranger",
+      "bloquant": true,
+      "justification": "Pour un étranger, le titre de séjour doit être valable plus longtemps que la durée du prêt (en mois)."
+    },
+    {
+      "code": "DEFAUT_PAIEMENT_90J",
+      "libelle": "Défaut de paiement : retard de 90 jours ou plus",
+      "ratio": "INCIDENT_PAIEMENT",
+      "operateur": ">=",
+      "seuil": "90",
+      "unite": "jours",
+      "segment": "personne_physique",
+      "bloquant": true,
+      "justification": "Un retard de remboursement de 90 jours ou plus est un défaut de paiement."
+    },
+    {
+      "code": "RETARD_<30_JOURS_UNE_Fois_SANS_12MOIS",
+      "libelle": "Retard de moins de 30 jours, une seule fois sur 12 mois",
+      "ratio": "INCIDENT_PAIEMENT",
+      "operateur": "<",
+      "seuil": "30",
+      "unite": "jours",
+      "segment": "personne_physique",
+      "bloquant": false,
+      "justification": "Un retard de moins de 30 jours, survenant une seule fois en 12 mois, n'est pas rédhibitoire."
+    },
+    {
+      "code": "MEMoire_24MOIS_INCIDENT_REGULARISE",
+      "libelle": "Mémoire 24 mois pour un incident régularisé",
+      "ratio": "INCIDENT_PAIEMENT",
+      "operateur": "<=",
+      "seuil": "24",
+      "unite": "mois",
+      "segment": "personne_physique",
+      "bloquant": false,
+      "justification": "Un incident de paiement régularisé est effacé de la mémoire après 24 mois."
+    },
+    {
+      "code": "ENGAGEMENT_MAX_3",
+      "libelle": "Maximum 3 crédits en cours (sauf regroupement)",
+      "ratio": "ENGAGEMENTS_COUNT",
+      "operateur": ">",
+      "seuil": "3",
+      "unite": "credits",
+      "segment": "personne_physique",
+      "bloquant": true,
+      "justification": "L'emprunteur ne doit pas avoir plus de 3 crédits en cours, sauf opération de regroupement de crédits."
+    },
+    {
+      "code": "ENGAGEMENTS_ETABLISSEMENTS_AUTORES",
+      "libelle": "Engagements dans d'autres établissements saisis ou importés",
+      "ratio": "ENGAGEMENTS_COUNT",
+      "operateur": ">=",
+      "seuil": "0",
+      "unite": "credits",
+      "segment": "personne_physique",
+      "bloquant": false,
+      "justification": "Les engagements connus dans d'autres établissements sont saisis ou importés dans le dossier."
+    },
+    {
+      "code": "PRODUIT_CONSOMMATION",
+      "libelle": "Produit : consommation",
+      "ratio": "PRODUCT",
+      "operateur": "==",
+      "seuil": "consommation",
+      "unite": "code_produit",
+      "segment": "personne_physique",
+      "bloquant": false,
+      "justification": "Crédit consommation : montant ≤ 5 000 000 FCFA, durée ≤ 60 mois."
+    },
+    {
+      "code": "PRODUIT_AUTOMOBILE",
+      "libelle": "Produit : automobile",
+      "ratio": "PRODUCT",
+      "operateur": "==",
+      "seuil": "automobile",
+      "unite": "code_produit",
+      "segment": "personne_physique",
+      "bloquant": false,
+      "justification": "Crédit automobile : montant ≤ 10 000 000 FCFA, durée ≤ 84 mois, apport min 20%."
+    },
+    {
+      "code": "PRODUIT_AVANCE_SALAIRE",
+      "libelle": "Produit : avance sur salaire",
+      "ratio": "PRODUCT",
+      "operateur": "==",
+      "seuil": "avance_salaire",
+      "unite": "code_produit",
+      "segment": "personne_physique",
+      "bloquant": false,
+      "justification": "Avance sur salaire : montant ≤ 500 000 FCFA, durée ≤ 30 jours, remboursement sur 1 à 5 fiche de paie."
+    },
+    {
+      "code": "PRODUIT_DECOUVERTE",
+      "libelle": "Produit : découvert autorisé",
+      "ratio": "PRODUCT",
+      "operateur": "==",
+      "seuil": "decouvert",
+      "unite": "code_produit",
+      "segment": "personne_physique",
+      "bloquant": false,
+      "justification": "Découvert autorisé : plafond ≤ 500 000 FCFA, durée ≤ 30 jours, commission journalière."
+    },
+    {
+      "code": "DIFFERE_PRETORATO_1",
+      "libelle": "Différé et prorata de la première échéance (base 365 jours)",
+      "ratio": "FIRST_ECHEANCE",
+      "operateur": "=",
+      "seuil": "365",
+      "unite": "jours",
+      "segment": "personne_physique",
+      "bloquant": false,
+      "justification": "Pour les produits avec différé, la première échéance est majorée selon un prorata calculé sur 365 jours."
+    },
+    {
+      "code": "DSCR_MIN",
+      "libelle": "DSCR minimum",
+      "ratio": "DSCR",
+      "operateur": ">=",
+      "seuil": "1.25",
+      "unite": "ratio",
+      "segment": "personne_morale",
+      "bloquant": true,
+      "justification": "La capacité de remboursement doit couvrir au moins 1,25 fois le service annuel de la dette."
+    },
+    {
+      "code": "DETTE_NETTE_EBITDA_MAX",
+      "libelle": "Dette nette sur EBITDA maximum",
+      "ratio": "DETTE_NETTE_EBITDA",
+      "operateur": "<=",
+      "seuil": "4",
+      "unite": "ratio",
+      "segment": "personne_morale",
+      "bloquant": true,
+      "justification": "Le levier financier net ne doit pas dépasser 4 fois l'EBITDA."
+    },
+    {
+      "code": "FONDS_PROPRES_BILAN_MIN",
+      "libelle": "Fonds propres sur bilan minimum",
+      "ratio": "FONDS_PROPRES_BILAN",
+      "operateur": ">=",
+      "seuil": "20",
+      "unite": "pourcent",
+      "segment": "personne_morale",
+      "bloquant": true,
+      "justification": "Les fonds propres doivent représenter au moins 20 % du total du bilan."
+    },
+    {
+      "code": "CONCENTRATION_CLIENTS_MAX",
+      "libelle": "Concentration clients maximum",
+      "ratio": "CONCENTRATION_CLIENTS",
+      "operateur": "<=",
+      "seuil": "50",
+      "unite": "pourcent",
+      "segment": "personne_morale",
+      "bloquant": true,
+      "justification": "Les trois premiers clients ne doivent pas dépasser 50 % du chiffre d'affaires."
+    },
+    {
+      "code": "ANCIENNETE_MIN_MOIS",
+      "libelle": "Ancienneté minimale de l'entreprise",
+      "ratio": "ANCIENNETE_MOIS",
+      "operateur": ">=",
+      "seuil": "24",
+      "unite": "mois",
+      "segment": "personne_morale",
+      "bloquant": true,
+      "justification": "L'entreprise doit exister depuis au moins 24 mois."
+    },
+    {
+      "code": "DTI_MAX",
+      "libelle": "Taux d'endettement maximum (DTI)",
+      "ratio": "DTI",
+      "operateur": "<=",
+      "seuil": "0.33",
+      "unite": "ratio",
+      "segment": null,
+      "bloquant": true,
+      "justification": "Le taux d'endettement du dossier ne doit pas dépasser 33 %."
+    },
+    {
+      "code": "INCIDENTS_MAX",
+      "libelle": "Nombre maximum d'incidents non résolus",
+      "ratio": "INCIDENTS",
+      "operateur": "<=",
+      "seuil": "3",
+      "unite": "incidents",
+      "segment": null,
+      "bloquant": false,
+      "justification": "Au-delà de trois incidents non résolus, le dossier est signalé sans être bloqué automatiquement."
+    },
+    {
+      "code": "PD_MAX",
+      "libelle": "Probabilité de défaut maximale acceptable",
+      "ratio": "PD",
+      "operateur": "<=",
+      "seuil": "0.20",
+      "unite": "ratio",
+      "segment": null,
+      "bloquant": true,
+      "actif": false,
+      "justification": "Règle inactive tant qu'aucune PD calibrée n'est disponible."
+    },
+    {
+      "code": "TAEG_USURY",
+      "libelle": "TAEG proposé inférieur ou égal au taux d'usure BCEAO",
+      "ratio": "TAEG",
+      "operateur": "<=",
+      "seuil": "0",
+      "unite": "ratio",
+      "segment": null,
+      "bloquant": true,
+      "justification": "Le TAEG ne doit jamais dépasser le plafond d'usure en vigueur."
+    }
+  ]
+}

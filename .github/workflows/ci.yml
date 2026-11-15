@@ -1,0 +1,203 @@
+name: CI
+
+# LOT 5 — intégration continue.
+#   1. tests backend sur un service PostgreSQL 16, avec montée puis descente des
+#      migrations ;
+#   2. build du frontend (typecheck + bundling) ;
+#   3. analyse des dépendances (pip-audit et npm audit) ;
+#   4. détection de secrets (gitleaks, historique complet) ;
+#   5. build des images Docker et vérification de l'utilisateur non root.
+#
+# Aucun secret réel : les valeurs ci-dessous sont des identifiants de CI
+# jetables, recréés à chaque exécution avec une base éphémère.
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.11"
+  NODE_VERSION: "22"
+
+jobs:
+  tests-backend:
+    name: Tests backend (PostgreSQL 16)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: creditrisk
+          POSTGRES_PASSWORD: ci-only-password-0123456789
+          POSTGRES_DB: creditrisk_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U creditrisk -d creditrisk_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgresql+psycopg2://creditrisk:ci-only-password-0123456789@localhost:5432/creditrisk_ci
+      APP_ENV: test
+      API_DOCS_ENABLED: "false"
+      JWT_SECRET_KEY: ci-only-secret-0123456789-abcdefghijklmnop
+      AI_MODE: disabled
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Installer les dépendances
+        run: pip install -r requirements.txt
+
+      - name: Monter les migrations
+        run: python -m alembic upgrade head
+
+      - name: Charger le référentiel
+        run: python scripts/apply_seed.py
+
+      - name: Vérifier la descente puis la remontée des migrations
+        run: |
+          python -m alembic downgrade base
+          python -m alembic upgrade head
+          python scripts/apply_seed.py
+
+      - name: Tests
+        run: python -m pytest -q
+
+  frontend:
+    name: Frontend (build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Compiler (tsc + vite)
+        run: npm run build
+
+  audit-dependances:
+    name: Analyse des dépendances
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: pip-audit (Python)
+        run: |
+          python -m pip install --quiet pip-audit
+          pip-audit -r backend/requirements.txt
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: npm audit (frontend, sévérité haute et critique)
+        working-directory: frontend
+        run: npm audit --audit-level=high
+
+  detection-secrets:
+    name: Détection de secrets
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: gitleaks (historique complet)
+        run: |
+          docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.28.0 \
+            detect --source=/repo --config=/repo/.gitleaks.toml \
+            --redact --no-banner --exit-code 1
+
+      - name: gitleaks (arbre de travail)
+        run: |
+          docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.28.0 \
+            dir /repo --config=/repo/.gitleaks.toml \
+            --redact --no-banner --exit-code 1
+
+  archive-propre:
+    name: Archive livrable propre
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Construire et contrôler l'archive
+        run: |
+          python scripts/build_clean_archive.py \
+            --output dist/creditrisk-ai-clean.zip --check
+
+      - name: Rejouer le contrôle sur l'archive produite
+        run: python scripts/build_clean_archive.py --check-only dist/creditrisk-ai-clean.zip
+
+  build-images:
+    name: Build des images Docker
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Image API
+        run: docker build -t creditrisk-api:ci backend
+
+      - name: L'image API tourne en utilisateur non root
+        run: |
+          uid="$(docker run --rm --entrypoint id creditrisk-api:ci -u)"
+          echo "UID de l'image API : $uid"
+          test "$uid" != "0"
+
+      - name: Sonde de vivacité de l'image API
+        run: |
+          docker run -d --name api-ci -p 8000:8000 creditrisk-api:ci
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8000/health/live >/dev/null; then
+              echo "Vivacité confirmée après ${i} s"
+              break
+            fi
+            sleep 1
+          done
+          docker logs api-ci | tail -20
+          curl -fsS http://127.0.0.1:8000/health/live
+          docker rm -f api-ci
+
+      - name: Image frontend et reverse proxy
+        run: docker build -t creditrisk-web:ci frontend
+
+      - name: Le proxy tourne en utilisateur non root
+        run: |
+          uid="$(docker run --rm --entrypoint id creditrisk-web:ci -u)"
+          echo "UID de l'image proxy : $uid"
+          test "$uid" != "0"

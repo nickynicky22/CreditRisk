@@ -1,0 +1,62 @@
+{
+  "outil": "scripts/load_test.py (httpx asynchrone)",
+  "concurrence": 20,
+  "duree_s": 30.3,
+  "requetes_reussies": 1574,
+  "erreurs": 0,
+  "taux_erreur_pct": 0.0,
+  "debit_global_req_s": 51.9,
+  "global": {
+    "p50_ms": 311.9,
+    "p95_ms": 757.4,
+    "p99_ms": 956.5,
+    "max_ms": 1222.2
+  },
+  "par_endpoint": [
+    {
+      "endpoint": "/loans?page=1&page_size=50",
+      "requetes": 393,
+      "erreurs": 0,
+      "debit_req_s": 13.0,
+      "p50_ms": 294.7,
+      "p95_ms": 472.2,
+      "p99_ms": 560.1,
+      "max_ms": 652.9,
+      "moyenne_ms": 309.4
+    },
+    {
+      "endpoint": "/loans?page=10&page_size=50",
+      "requetes": 393,
+      "erreurs": 0,
+      "debit_req_s": 13.0,
+      "p50_ms": 299.8,
+      "p95_ms": 466.4,
+      "p99_ms": 541.8,
+      "max_ms": 718.6,
+      "moyenne_ms": 314.4
+    },
+    {
+      "endpoint": "/customers?page=1&page_size=50",
+      "requetes": 394,
+      "erreurs": 0,
+      "debit_req_s": 13.0,
+      "p50_ms": 240.5,
+      "p95_ms": 369.9,
+      "p99_ms": 431.5,
+      "max_ms": 460.8,
+      "moyenne_ms": 248.2
+    },
+    {
+      "endpoint": "/dashboard/stats",
+      "requetes": 394,
+      "erreurs": 0,
+      "debit_req_s": 13.0,
+      "p50_ms": 634.4,
+      "p95_ms": 930.1,
+      "p99_ms": 1108.8,
+      "max_ms": 1222.2,
+      "moyenne_ms": 657.6
+    }
+  ],
+  "motifs_erreur": {}
+}

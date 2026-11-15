@@ -1,0 +1,19 @@
+fastapi==0.141.1
+uvicorn[standard]==0.52.1
+sqlalchemy>=2.0
+psycopg2-binary==2.9.12
+pydantic>=2.0
+pydantic-settings==2.15.0
+passlib[bcrypt]==1.7.4
+bcrypt==4.0.1
+python-jose[cryptography]==3.5.0
+python-multipart
+httpx==0.28.1
+# LOT 5 — migrations versionnées, montée et descente testées.
+alembic==1.20.1
+email-validator
+# LOT 5B — double authentification (TOTP).
+pyotp==2.9.0
+# LOT 3C — rapport PDF distinct des personnes morales.
+reportlab==4.2.5
+openpyxl==3.1.5

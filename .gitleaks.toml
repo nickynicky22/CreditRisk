@@ -1,0 +1,39 @@
+# LOT 5 — détection de secrets.
+# Les règles par défaut de gitleaks sont conservées ; seuls les fichiers de
+# modèle et les identifiants de test jetables sont exemptés. Un secret qui
+# apparaîtrait dans un fichier de code reste donc bloquant.
+
+title = "CreditRisk AI — détection de secrets"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Modèles de configuration, tests et documentation (aucune valeur exploitable)"
+# Les chemins sont comparés au chemin vu par gitleaks (préfixé par la racine
+# scannée), d'où les motifs non ancrés.
+paths = [
+  # Un .env réel ne doit JAMAIS être exempté : il contient les secrets
+  # d'exploitation. Seuls les modèles sont autorisés.
+  '''(^|/)\.env\.example$''',
+  '''(^|/)deploy/(dev|prod)\.env\.example$''',
+  '''(^|/)docker-compose\.test\.yml$''',
+  '''(^|/)backend/tests/''',
+  '''(^|/)documentation/''',
+  '''(^|/)scripts/load_test''',
+  # Dépendances et caches locaux : absents d'un dépôt, présents sur un poste.
+  '''(^|/)(backend/)?\.venv/''',
+  '''(^|/)venv/''',
+  '''(^|/)node_modules/''',
+  '''(^|/)frontend/dist/''',
+  '''(^|/)dist/''',
+  '''(^|/)backups/''',
+  '''(^|/)\.freebuff/'''
+]
+regexes = [
+  '''ci-only-(secret|password)-[0-9a-f]+''',
+  '''test-only-secret-0123456789-abcdefghijklmnop''',
+  '''dev-only-secret-local-0123456789-abcdefghijklmnop''',
+  '''lot5-only-password-0123456789''',
+  '''lot5-test-only'''
+]

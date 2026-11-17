@@ -1,5 +1,5 @@
 import uuid
-from sqlalchemy import Column, String, Boolean, DateTime, Date, Numeric, Integer, ForeignKey, Text, func
+from sqlalchemy import Column, String, Boolean, DateTime, Date, Numeric, Integer, ForeignKey, Text, func, Index
 from sqlalchemy.dialects.postgresql import UUID, INET
 
 from app.database import Base
@@ -35,6 +35,8 @@ class FraudAlert(Base):
     resolved_by = Column(UUID(as_uuid=True), ForeignKey("users.id"))
     resolved_at = Column(DateTime(timezone=True))
     created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    __table_args__ = (Index("ix_fraud_alerts_status", "status"),)
 
 
 class KycCheck(Base):

@@ -47,6 +47,9 @@ class Collateral(Base):
     estimated_value_fcfa = Column(Numeric(16, 2))
     liquidation_value_fcfa = Column(Numeric(14, 2))
     valuation_date = Column(Date)
+    # Colonne historique presente en base ; conservee pour que la chaine
+    # Alembic et les modeles decrivent le meme schema.
+    expiry_date = Column(Date)
     # LOT 2D -- Garanties spécifiques
     salary_direct_debit = Column(Boolean, nullable=False, default=False)
     mandatory_insurance_fcfa = Column(Numeric(14, 2), nullable=False, default=0)

@@ -1,5 +1,5 @@
 import uuid
-from sqlalchemy import Column, String, Boolean, DateTime, Numeric, SmallInteger, Integer, ForeignKey, ForeignKeyConstraint, Text, func, UniqueConstraint
+from sqlalchemy import Column, String, Boolean, DateTime, Numeric, SmallInteger, Integer, ForeignKey, ForeignKeyConstraint, Text, func, UniqueConstraint, Index
 from sqlalchemy.dialects.postgresql import UUID, JSONB
 
 from app.database import Base
@@ -121,6 +121,7 @@ class CreditScore(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     __table_args__ = (
+        Index("ix_credit_scores_application", "loan_application_id"),
         ForeignKeyConstraint(["loan_application_id", "customer_id"],
                               ["loan_applications.id", "loan_applications.customer_id"], ondelete="CASCADE"),
         UniqueConstraint("loan_application_id", name="uq_score_application"),

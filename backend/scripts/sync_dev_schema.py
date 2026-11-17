@@ -50,7 +50,7 @@ from sqlalchemy.sql import expression
 from app.database import Base, engine
 import app.models  # noqa: F401  (enregistre toutes les tables)
 
-HEAD_REVISION = "0004_schema_alignment"
+HEAD_REVISION = "0011_schema_convergence"
 APP_ROLE = engine.url.username
 
 # Connexion utilisée pour le DDL : le compte applicatif, ou le propriétaire

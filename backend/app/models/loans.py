@@ -1,5 +1,5 @@
 import uuid
-from sqlalchemy import Column, String, Boolean, DateTime, Date, Numeric, Integer, SmallInteger, ForeignKey, func, UniqueConstraint
+from sqlalchemy import Column, String, Boolean, DateTime, Date, Numeric, Integer, SmallInteger, ForeignKey, func, UniqueConstraint, Index
 from sqlalchemy.dialects.postgresql import UUID
 
 from app.database import Base
@@ -45,7 +45,10 @@ class Loan(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), server_default=func.now())
 
-    __table_args__ = (UniqueConstraint("id", "customer_id", name="uq_loan_customer"),)
+    __table_args__ = (
+        Index("ix_loans_customer_id", "customer_id"),
+        UniqueConstraint("id", "customer_id", name="uq_loan_customer"),
+    )
 
 
 class LoanInstallment(Base):

@@ -2,6 +2,7 @@ import uuid
 from sqlalchemy import (
     Column, String, Boolean, DateTime, Date, Numeric, SmallInteger, Integer, BigInteger,
     ForeignKey, ForeignKeyConstraint, Text, CheckConstraint, func, UniqueConstraint,
+    Index,
 )
 from sqlalchemy.dialects.postgresql import UUID, ARRAY, JSONB
 
@@ -70,6 +71,10 @@ class LoanApplication(Base):
     updated_at = Column(DateTime(timezone=True), server_default=func.now())
 
     __table_args__ = (
+        Index("ix_loan_applications_agency_submitted", "agency", "submitted_at"),
+        Index("ix_loan_applications_customer_id", "customer_id"),
+        Index("ix_loan_applications_status_submitted", "status", "submitted_at"),
+        Index("ix_loan_applications_submitted_at_id", "submitted_at", "id"),
         UniqueConstraint("id", "customer_id", name="uq_application_customer"),
         CheckConstraint(STATUS_VALUES_SQL, name="ck_loan_applications_status"),
     )
@@ -145,6 +150,10 @@ class ApplicationStatusTransition(Base):
     request_id = Column(String(64))
     transaction_id = Column(BigInteger, nullable=False)
     occurred_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
+
+    __table_args__ = (
+        Index("ix_status_transitions_app_occurred", "loan_application_id", "occurred_at"),
+    )
 
 
 class AffordabilityStressScenario(Base):

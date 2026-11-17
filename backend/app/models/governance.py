@@ -1,5 +1,5 @@
 import uuid
-from sqlalchemy import Column, String, Boolean, BigInteger, DateTime, Date, Numeric, Integer, ForeignKey, Text, func, UniqueConstraint
+from sqlalchemy import Column, String, Boolean, BigInteger, DateTime, Date, Numeric, Integer, ForeignKey, Text, func, UniqueConstraint, Index
 from sqlalchemy.dialects.postgresql import UUID, JSONB
 
 from app.database import Base
@@ -110,6 +110,11 @@ class AuditLog(Base):
     chain_sequence = Column(BigInteger, nullable=True, index=True)
     prev_hash = Column(String(64), nullable=True)
     entry_hash = Column(String(64), nullable=True, index=True)
+
+    __table_args__ = (
+        Index("ix_audit_logs_performed_at", "performed_at"),
+        Index("ix_audit_logs_record", "table_name", "record_id"),
+    )
 
 
 class ModelApproval(Base):

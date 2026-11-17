@@ -79,6 +79,9 @@ jobs:
           python -m alembic upgrade head
           python scripts/apply_seed.py
 
+      - name: Vérifier la cohérence schéma / modèles
+        run: python -m alembic check
+
       # LOT C — la suite ne dépend d'aucune variable d'IA externe. Les deux
       # exécutions doivent donner le même résultat.
       - name: Tests (AI_MODE défini)
@@ -89,9 +92,6 @@ jobs:
       - name: Tests (AI_MODE non défini)
         run: env -u AI_MODE python -m pytest -q
 
-      # `alembic check` sera ajouté avec la chaîne unique de migrations
-      # (bloc D) : la base construite ici ne contient pas encore les objets
-      # des scripts 0006 à 0008.
 
   frontend:
     name: Frontend (build)

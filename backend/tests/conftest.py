@@ -165,12 +165,7 @@ def test_engine():
     with engine.begin() as conn:
         # LOT 5B — séquence de chaînage d'audit dans le schéma de test.
         conn.execute(text(f"CREATE SEQUENCE IF NOT EXISTS {TEST_SCHEMA}.audit_logs_chain_seq"))
-        try:
-            conn.execute(text(f"ALTER TABLE {TEST_SCHEMA}.audit_logs ADD COLUMN IF NOT EXISTS chain_sequence BIGINT"))
-            conn.execute(text(f"ALTER TABLE {TEST_SCHEMA}.audit_logs ADD COLUMN IF NOT EXISTS prev_hash VARCHAR(64)"))
-            conn.execute(text(f"ALTER TABLE {TEST_SCHEMA}.audit_logs ADD COLUMN IF NOT EXISTS entry_hash VARCHAR(64)"))
-        except Exception:
-            pass
+
         for table in REFERENCE_TABLES:
             if table == "decision_rules":
                 # Peuplement via référentiel versionné ci-dessous (schémas public/test peuvent diverger).

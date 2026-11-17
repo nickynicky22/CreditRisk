@@ -1,6 +1,6 @@
 import uuid
 
-from sqlalchemy import Boolean, Column, DateTime, BigInteger, Integer, String, ForeignKey, func
+from sqlalchemy import Boolean, Column, DateTime, BigInteger, Integer, String, ForeignKey, Index, func
 from sqlalchemy.dialects.postgresql import UUID
 
 from app.database import Base
@@ -9,8 +9,8 @@ from app.database import Base
 class LoginAttempt(Base):
     """Traçage des tentatives de connexion (P0 — verrouillage force brute).
 
-    La table est créée de façon idempotente au démarrage (voir app.main.ensure_security_tables)
-    puis figée dans scripts/migrations/0001_p0_correctifs.sql.
+    La table est créée par la chaîne Alembic (révision initiale), comme le reste
+    du schéma.
     """
     __tablename__ = "login_attempts"
 
@@ -19,6 +19,10 @@ class LoginAttempt(Base):
     ip_address = Column(String(45))
     success = Column(Boolean, nullable=False, default=False)
     attempted_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
+
+    __table_args__ = (
+        Index("ix_login_attempts_email_attempted", "email", "attempted_at"),
+    )
 
 
 class AuthSession(Base):

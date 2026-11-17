@@ -271,85 +271,10 @@ async def request_id_middleware(request: Request, call_next):
         request_id_var.reset(token)
 
 
-def _exec_idempotent(conn, statement: str) -> None:
-    try:
-        conn.execute(text(statement))
-    except Exception:
-        # Le rôle applicatif peut ne pas avoir le droit DDL ; la migration fait foi.
-        pass
-
-
-def ensure_security_tables() -> None:
-    """Crée les tables/colonnes de sécurité si absentes (rejouable).
-
-    L'opération officielle reste les scripts/migrations/ ; ce garde-fou évite
-    des erreurs d'exécution quand une migration n'a pas encore été appliquée.
-    """
-    from sqlalchemy import text
-
-    from app.database import engine
-
-    login_attempts_missing = False
-    try:
-        with engine.connect() as conn:
-            login_attempts_missing = (
-                conn.execute(text("SELECT to_regclass('login_attempts')")).scalar() is None
-            )
-    except Exception:  # pragma: no cover - journalisé
-        logger.error("Impossible de vérifier la présence de login_attempts.", exc_info=True)
-
-    try:
-        with engine.begin() as conn:
-            if login_attempts_missing:
-                _exec_idempotent(
-                    conn,
-                    """
-                    CREATE TABLE IF NOT EXISTS login_attempts (
-                        id BIGSERIAL PRIMARY KEY,
-                        email VARCHAR(255) NOT NULL,
-                        ip_address VARCHAR(45),
-                        success BOOLEAN NOT NULL DEFAULT FALSE,
-                        attempted_at TIMESTAMPTZ NOT NULL DEFAULT now()
-                    )
-                    """,
-                )
-                _exec_idempotent(
-                    conn,
-                    "CREATE INDEX IF NOT EXISTS ix_login_attempts_email ON login_attempts (email)",
-                )
-            # LOT 5B — sessions serveur et chaînage d'audit (idempotent).
-            _exec_idempotent(
-                conn,
-                """
-                CREATE TABLE IF NOT EXISTS auth_sessions (
-                    id UUID PRIMARY KEY,
-                    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-                    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-                    last_seen_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-                    expires_at TIMESTAMPTZ NOT NULL,
-                    revoked_at TIMESTAMPTZ NULL,
-                    revoke_reason VARCHAR(100) NULL,
-                    ip_hint VARCHAR(64) NULL,
-                    user_agent_hint VARCHAR(128) NULL
-                )
-                """,
-            )
-            _exec_idempotent(conn, "CREATE INDEX IF NOT EXISTS ix_auth_sessions_user_active ON auth_sessions (user_id, revoked_at)")
-            _exec_idempotent(conn, "CREATE SEQUENCE IF NOT EXISTS audit_logs_chain_seq")
-            _exec_idempotent(conn, "ALTER TABLE audit_logs ADD COLUMN IF NOT EXISTS chain_sequence BIGINT")
-            _exec_idempotent(conn, "ALTER TABLE audit_logs ADD COLUMN IF NOT EXISTS prev_hash VARCHAR(64)")
-            _exec_idempotent(conn, "ALTER TABLE audit_logs ADD COLUMN IF NOT EXISTS entry_hash VARCHAR(64)")
-    except Exception:  # pragma: no cover - journalisé, les migrations font foi
-        logger.error(
-            "Impossible de vérifier les tables de sécurité (login_attempts/auth_sessions/audit). "
-            "Exécuter les migrations avant la mise en service.",
-            exc_info=True,
-        )
-
-
 @app.on_event("startup")
 def _startup() -> None:
-    ensure_security_tables()
+    # Les migrations Alembic sont la seule autorité de schéma : plus aucun DDL
+    # n'est exécuté au démarrage (LOT D).
     from app.database import SessionLocal
     from app.services.rule_registry import sync_decision_rules
 

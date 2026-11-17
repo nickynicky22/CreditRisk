@@ -77,6 +77,9 @@ class Customer(Base):
     updated_at = Column(DateTime(timezone=True), server_default=func.now())
 
     __table_args__ = (
+        Index("ix_customers_agency_created", "agency", "created_at"),
+        Index("ix_customers_created_at_id", "created_at", "id"),
+        Index("ix_customers_type_segment", "client_type", "segment"),
         CheckConstraint(
             "client_type IN ('personne_physique', 'personne_morale')",
             name="ck_customers_client_type",

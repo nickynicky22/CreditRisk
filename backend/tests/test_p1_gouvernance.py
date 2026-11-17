@@ -10,6 +10,8 @@ Trois comportements attendus :
 """
 from decimal import Decimal
 
+import pytest
+
 from conftest import login, loan_payload, person_payload
 
 
@@ -122,6 +124,9 @@ class TestGardeFouIaProduction:
 
         base = dict(
             app_env="production",
+            # LOT C — mode explicite : le test ne doit pas dépendre de AI_MODE
+            # présent ou absent dans l'environnement du shell.
+            ai_mode="gemini",
             ai_enabled=True,
             ai_data_classification="synthetic",
             ai_provider_tier="free",
@@ -160,7 +165,9 @@ class TestGardeFouIaProduction:
     def test_ia_desactivee_accepte_en_production(self):
         from app.main import validate_ai_configuration
 
-        validate_ai_configuration(self._config(ai_enabled=False, ai_provider_tier="free"))
+        validate_ai_configuration(
+            self._config(ai_mode="disabled", ai_enabled=False, ai_provider_tier="free")
+        )
 
     def test_palier_paye_sans_cle_refuse(self):
         from app.main import validate_ai_configuration
@@ -171,3 +178,11 @@ class TestGardeFouIaProduction:
             assert "clé" in str(exc).lower() or "cle" in str(exc).lower()
         else:
             raise AssertionError("Le démarrage a été accepté avec un palier payant sans clé d'API")
+
+    def test_le_resultat_ne_depend_pas_de_ai_mode_dans_le_shell(self, monkeypatch):
+        """AI_MODE=disabled dans l'environnement ne doit pas désarmer le garde-fou."""
+        from app.main import validate_ai_configuration
+
+        monkeypatch.setenv("AI_MODE", "disabled")
+        with pytest.raises(RuntimeError, match="palier gratuit"):
+            validate_ai_configuration(self._config(ai_provider_tier="free"))

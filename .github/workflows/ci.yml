@@ -51,7 +51,7 @@ jobs:
       APP_ENV: test
       API_DOCS_ENABLED: "false"
       JWT_SECRET_KEY: ci-only-secret-0123456789-abcdefghijklmnop
-      AI_MODE: disabled
+      # AI_MODE n'est pas fixé ici : la suite doit passer avec et sans.
     defaults:
       run:
         working-directory: backend
@@ -79,8 +79,19 @@ jobs:
           python -m alembic upgrade head
           python scripts/apply_seed.py
 
-      - name: Tests
+      # LOT C — la suite ne dépend d'aucune variable d'IA externe. Les deux
+      # exécutions doivent donner le même résultat.
+      - name: Tests (AI_MODE défini)
+        env:
+          AI_MODE: disabled
         run: python -m pytest -q
+
+      - name: Tests (AI_MODE non défini)
+        run: env -u AI_MODE python -m pytest -q
+
+      # `alembic check` sera ajouté avec la chaîne unique de migrations
+      # (bloc D) : la base construite ici ne contient pas encore les objets
+      # des scripts 0006 à 0008.
 
   frontend:
     name: Frontend (build)

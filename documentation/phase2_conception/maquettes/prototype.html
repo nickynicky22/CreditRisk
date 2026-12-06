@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CreditRisk AI — Prototype de démonstration</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ivory:#F4F1EA; --raised:#FBFAF6; --charcoal:#1A1A18; --mineral:#8C8B84;
+    --mineral-light:#C9C7BC; --green:#24493A; --green-light:#3A6B54;
+    --terracotta:#C1652F; --line:#DEDBCF; --gold:#A8862F; --dark-red:#8C3A2E;
+    --display:'Space Grotesk',sans-serif; --sans:'IBM Plex Sans',system-ui,sans-serif;
+    --mono:'IBM Plex Mono',monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--ivory);color:var(--charcoal);font-family:var(--sans);
+    background-image:radial-gradient(var(--mineral-light) .5px,transparent .5px);
+    background-size:22px 22px;background-attachment:fixed;font-size:15px;line-height:1.5}
+  header{border-bottom:1px solid var(--line);background:var(--raised);position:sticky;top:0;z-index:5}
+  .bar{max-width:1080px;margin:0 auto;padding:18px 32px;display:flex;align-items:center;
+    justify-content:space-between;gap:24px;flex-wrap:wrap}
+  .brand p{margin:0}
+  .brand .name{font-family:var(--display);font-size:18px;font-weight:600}
+  .brand .sub{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.16em;color:var(--mineral)}
+  nav{display:flex;gap:18px;flex-wrap:wrap}
+  nav button{background:none;border:0;padding:0 0 4px;font-family:var(--mono);font-size:11px;
+    text-transform:uppercase;letter-spacing:.1em;color:var(--mineral);cursor:pointer;
+    border-bottom:2px solid transparent}
+  nav button:hover{color:var(--charcoal)}
+  nav button[aria-current="page"]{color:var(--charcoal);border-bottom-color:var(--charcoal)}
+  .tools{display:flex;align-items:center;gap:14px;font-family:var(--mono);font-size:10px;
+    text-transform:uppercase;letter-spacing:.1em;color:var(--mineral)}
+  .tools label{display:flex;align-items:center;gap:6px;cursor:pointer}
+  main{max-width:1080px;margin:0 auto;padding:32px}
+  h1{font-family:var(--display);font-size:26px;font-weight:600;margin:0 0 4px}
+  h2{font-family:var(--sans);font-size:13px;font-weight:600;text-transform:uppercase;
+    letter-spacing:.1em;margin:32px 0 12px;color:var(--charcoal)}
+  p.lead{color:var(--mineral);margin:0 0 24px}
+  .screen{display:none}
+  .screen.active{display:block}
+  .mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  .tag{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10px;
+    text-transform:uppercase;letter-spacing:.08em;padding:4px 9px;border-left:2.5px solid currentColor;
+    background:var(--raised)}
+  .tag.ok{color:var(--green)} .tag.warn{color:var(--terracotta)} .tag.wait{color:var(--mineral)}
+  .grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);
+    border:1px solid var(--line);margin-bottom:8px}
+  .stat{background:var(--raised);padding:18px}
+  .stat .k{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--mineral)}
+  .stat .v{font-family:var(--display);font-size:28px;font-weight:600;margin-top:6px}
+  .stat .n{font-family:var(--mono);font-size:11px;color:var(--mineral);margin-top:2px}
+  .cols{display:grid;grid-template-columns:1.4fr 1fr;gap:24px;align-items:start}
+  .panel{border:1px solid var(--line);background:var(--raised)}
+  .panel-h{padding:12px 16px;border-bottom:1px solid var(--line);font-family:var(--mono);
+    font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--mineral)}
+  .panel-b{padding:16px}
+  table{width:100%;border-collapse:collapse}
+  th{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.09em;
+    color:var(--mineral);text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);font-weight:500}
+  td{padding:12px 8px;border-bottom:1px solid var(--line);font-size:14px}
+  td.num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+  tbody tr{cursor:pointer}
+  tbody tr:hover{background:var(--ivory)}
+  .searchrow{display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+  input[type=text],select,textarea{font-family:var(--sans);font-size:14px;padding:9px 10px;
+    border:1px solid var(--line);background:var(--raised);color:var(--charcoal);min-width:180px}
+  textarea{width:100%;min-height:92px;resize:vertical}
+  label.f{display:block;font-family:var(--mono);font-size:10px;text-transform:uppercase;
+    letter-spacing:.08em;color:var(--mineral);margin:16px 0 6px}
+  .btn{font-family:var(--sans);font-size:13px;padding:9px 16px;border:1px solid var(--charcoal);
+    background:var(--charcoal);color:var(--ivory);cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--charcoal)}
+  .btn:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+    outline:2px solid var(--terracotta);outline-offset:2px}
+  .dossier-head{display:flex;justify-content:space-between;gap:20px;align-items:start;flex-wrap:wrap;
+    border-bottom:1px solid var(--line);padding-bottom:18px}
+  .dossier-head h1{margin-bottom:2px}
+  .dossier-meta{font-family:var(--mono);font-size:12px;color:var(--mineral)}
+  .dna{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+  .dna svg{flex:none}
+  .dna-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px;font-size:12px}
+  .dna-legend div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:4px 0}
+  .rule{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .rule:last-child{border-bottom:0}
+  .rule .r{font-size:13px}
+  .rule .s{font-family:var(--mono);font-size:11px;color:var(--mineral)}
+  .radio-row{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:4px}
+  .radio-row label{display:flex;align-items:center;gap:6px;font-size:14px;cursor:pointer}
+  .checks{font-family:var(--mono);font-size:11px;color:var(--green);line-height:1.9;margin:14px 0}
+  .note{font-size:12px;color:var(--mineral);border-top:1px solid var(--line);margin-top:28px;padding-top:12px}
+  .login{max-width:420px;margin:48px auto;border:1px solid var(--line);background:var(--raised);padding:28px}
+  .login h1{font-size:22px}
+  .login .sub{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.14em;
+    color:var(--mineral);margin-bottom:24px}
+  .login input{width:100%;margin-bottom:4px}
+  .login .btn{width:100%;margin-top:20px}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .kpi-line{height:8px;background:var(--ivory);border:1px solid var(--line);margin-top:6px}
+  .kpi-line span{display:block;height:100%;background:var(--green)}
+  .kpi-row{display:grid;grid-template-columns:120px 1fr 60px;gap:12px;align-items:center;
+    padding:8px 0;font-size:12px}
+  .kpi-row .num{text-align:right;font-family:var(--mono)}
+  /* Mode wireframe : structure seule, sans charte */
+  body.wire{background-image:none;background:#fff;color:#222;font-family:var(--sans)}
+  body.wire header,body.wire .panel,body.wire .stat,body.wire .login,body.wire .tag{
+    background:#fff;border-color:#666}
+  body.wire .grid4{background:#666;border-color:#666}
+  body.wire .panel,body.wire .stat,body.wire .login,body.wire .grid4,body.wire input,
+  body.wire select,body.wire textarea{border-style:dashed}
+  body.wire .tag{color:#222;border-left-color:#222}
+  body.wire .btn{background:#222;color:#fff;border-color:#222}
+  body.wire nav button[aria-current="page"]{border-bottom-color:#222;color:#222}
+  body.wire .dna svg{opacity:.55}
+  @media(max-width:860px){
+    .grid4{grid-template-columns:1fr 1fr}.cols,.split{grid-template-columns:1fr}
+    main{padding:20px}.bar{padding:14px 20px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="brand">
+      <p class="name">CreditRisk AI</p>
+      <p class="sub">Analyse de risque de crédit</p>
+    </div>
+    <nav aria-label="Navigation du prototype">
+      <button data-go="login">Connexion</button>
+      <button data-go="dash" aria-current="page">Tableau de bord</button>
+      <button data-go="clients">Clients</button>
+      <button data-go="dossier">Dossier</button>
+      <button data-go="decision">Décision</button>
+      <button data-go="audit">Audit</button>
+    </nav>
+    <div class="tools">
+      <label><input type="checkbox" id="wire"> Wireframe</label>
+      <span>comite.credit</span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- CONNEXION -->
+  <section class="screen" id="s-login" aria-labelledby="t-login">
+    <div class="login">
+      <h1 id="t-login">CreditRisk AI</h1>
+      <p class="sub">Accès nominatif · journalisé</p>
+      <label class="f" for="email">Adresse e-mail</label>
+      <input id="email" type="text" value="analyste@banque.ci" autocomplete="username">
+      <label class="f" for="pwd">Mot de passe</label>
+      <input id="pwd" type="text" value="••••••••••••" autocomplete="current-password">
+      <label class="f" for="otp">Code de vérification</label>
+      <input id="otp" type="text" placeholder="123 456" inputmode="numeric">
+      <button class="btn" data-go="dash">Se connecter</button>
+      <p class="note">Prototype : aucune authentification réelle. Toute tentative est journalisée dans l'application.</p>
+    </div>
+  </section>
+
+  <!-- TABLEAU DE BORD -->
+  <section class="screen active" id="s-dash" aria-labelledby="t-dash">
+    <h1 id="t-dash">Vue d'ensemble</h1>
+    <p class="lead">Décembre 2026 · périmètre agence ABJ-1</p>
+    <div class="grid4">
+      <div class="stat"><div class="k">Dossiers en cours</div><div class="v">42</div><div class="n">+6 ce mois</div></div>
+      <div class="stat"><div class="k">Décisions du mois</div><div class="v">18</div><div class="n">11 accords · 7 refus</div></div>
+      <div class="stat"><div class="k">Délai médian</div><div class="v">3,2 j</div><div class="n">objectif 2,5 j</div></div>
+      <div class="stat"><div class="k">Taux d'accord</div><div class="v">61 %</div><div class="n">moyenne 12 mois 58 %</div></div>
+    </div>
+
+    <div class="cols" style="margin-top:24px">
+      <div class="panel">
+        <div class="panel-h">Derniers dossiers</div>
+        <div class="panel-b" style="padding:0">
+          <table>
+            <thead><tr><th>Client</th><th>Montant</th><th>Statut</th><th>Date</th></tr></thead>
+            <tbody>
+              <tr data-go="dossier"><td>SOTRA CI</td><td class="num">8 000 000</td><td><span class="tag wait">En revue</span></td><td class="num">02/12</td></tr>
+              <tr data-go="dossier"><td>KOUAME Aya</td><td class="num">1 500 000</td><td><span class="tag ok">Approuvé</span></td><td class="num">02/12</td></tr>
+              <tr data-go="dossier"><td>BAKAYO Ibrahim</td><td class="num">500 000</td><td><span class="tag warn">Refusé</span></td><td class="num">01/12</td></tr>
+              <tr data-go="dossier"><td>ETS MARIAM</td><td class="num">3 200 000</td><td><span class="tag wait">En analyse</span></td><td class="num">30/11</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h">Répartition par statut</div>
+        <div class="panel-b">
+          <div class="kpi-row"><span>Brouillon</span><div class="kpi-line"><span style="width:22%"></span></div><span class="num">9</span></div>
+          <div class="kpi-row"><span>En analyse</span><div class="kpi-line"><span style="width:48%"></span></div><span class="num">20</span></div>
+          <div class="kpi-row"><span>En revue</span><div class="kpi-line"><span style="width:31%"></span></div><span class="num">13</span></div>
+          <div class="kpi-row"><span>Approuvé</span><div class="kpi-line"><span style="width:62%"></span></div><span class="num">26</span></div>
+          <div class="kpi-row"><span>Refusé</span><div class="kpi-line"><span style="width:38%"></span></div><span class="num">16</span></div>
+        </div>
+      </div>
+    </div>
+    <p class="note">Données fictives. Le prototype ne calcule pas les indicateurs : ils sont fournis pour la démonstration.</p>
+  </section>
+
+  <!-- CLIENTS -->
+  <section class="screen" id="s-clients" aria-labelledby="t-clients">
+    <h1 id="t-clients">Clients</h1>
+    <p class="lead">Recherche, complétude et accès au dossier</p>
+    <div class="searchrow">
+      <input type="text" placeholder="Rechercher un nom, un identifiant, un RCCM">
+      <select aria-label="Type de client"><option>Tous</option><option>Personne physique</option><option>Personne morale</option></select>
+      <select aria-label="Agence"><option>Toutes les agences</option><option>ABJ-1</option><option>ABJ-2</option></select>
+      <button class="btn ghost">Filtrer</button>
+      <button class="btn" style="margin-left:auto">Nouveau client</button>
+    </div>
+    <div class="panel">
+      <div class="panel-b" style="padding:0">
+        <table>
+          <thead><tr><th>Nom</th><th>Type</th><th>Agence</th><th>Complétude</th><th>Créé le</th><th>Statut</th></tr></thead>
+          <tbody>
+            <tr data-go="dossier"><td>KOUAME Aya</td><td>PP</td><td>ABJ-1</td><td class="num">100 %</td><td class="num">02/12/2026</td><td><span class="tag ok">Complet</span></td></tr>
+            <tr data-go="dossier"><td>SOTRA CI</td><td>PM</td><td>ABJ-2</td><td class="num">60 %</td><td class="num">01/12/2026</td><td><span class="tag warn">Incomplet</span></td></tr>
+            <tr data-go="dossier"><td>BAKAYO Ibrahim</td><td>PP</td><td>YAM-1</td><td class="num">80 %</td><td class="num">30/11/2026</td><td><span class="tag wait">En analyse</span></td></tr>
+            <tr data-go="dossier"><td>ETS MARIAM</td><td>PM</td><td>ABJ-1</td><td class="num">90 %</td><td class="num">28/11/2026</td><td><span class="tag ok">Complet</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <p class="note">Le périmètre de lecture est filtré côté API : un analyste ne voit que ses fiches, un superviseur son agence.</p>
+  </section>
+
+  <!-- DOSSIER -->
+  <section class="screen" id="s-dossier" aria-labelledby="t-dossier">
+    <div class="dossier-head">
+      <div>
+        <p class="mono" style="font-size:11px;color:var(--mineral);margin:0 0 6px">← Demandes / Dossier</p>
+        <h1 id="t-dossier">SOTRA CI</h1>
+        <p class="dossier-meta">Crédit d'investissement · 8 000 000 FCFA · 36 mois · agence ABJ-2</p>
+      </div>
+      <div style="text-align:right">
+        <span class="tag wait">En revue</span>
+        <p class="dossier-meta" style="margin-top:8px">Référence · LA-2026-0148</p>
+      </div>
+    </div>
+
+    <h2>Empreinte de crédit</h2>
+    <div class="panel"><div class="panel-b dna">
+      <svg width="150" height="150" viewBox="0 0 150 150" role="img" aria-label="Cinq anneaux de ratios : DTI 29 %, PTI 22 %, DSCR 141 %, TAEG 12,8 %, concentration 54 %">
+        <g fill="none" stroke="var(--green)" stroke-width="2.5" transform="rotate(-90 75 75)" opacity=".9">
+          <circle cx="75" cy="75" r="62" pathLength="100" stroke-dasharray="29 71"/>
+          <circle cx="75" cy="75" r="50" pathLength="100" stroke-dasharray="22 78" opacity=".8"/>
+          <circle cx="75" cy="75" r="38" pathLength="100" stroke-dasharray="71 29" opacity=".7"/>
+          <circle cx="75" cy="75" r="26" pathLength="100" stroke-dasharray="91 9" opacity=".6"/>
+          <circle cx="75" cy="75" r="14" pathLength="100" stroke-dasharray="54 46" stroke="var(--terracotta)" opacity=".9"/>
+        </g>
+      </svg>
+      <div class="dna-legend" style="flex:1;min-width:240px">
+        <div><span>DTI</span><span class="mono">0,29</span></div>
+        <div><span>PTI</span><span class="mono">0,22</span></div>
+        <div><span>DSCR</span><span class="mono">1,41</span></div>
+        <div><span>TAEG</span><span class="mono">12,8 %</span></div>
+        <div><span>Concentration</span><span class="mono">54 %</span></div>
+        <div><span>Reste à vivre</span><span class="mono">310 000</span></div>
+      </div>
+    </div></div>
+
+    <div class="cols" style="margin-top:24px">
+      <div class="panel">
+        <div class="panel-h">Règles évaluées · version PM-2026.1</div>
+        <div class="panel-b">
+          <div class="rule"><div><div class="r">DSCR minimum</div><div class="s">seuil 1,25 · observé 1,41</div></div><span class="tag ok">Conforme</span></div>
+          <div class="rule"><div><div class="r">Dette nette / EBITDA</div><div class="s">seuil 4,0 · observé 3,2</div></div><span class="tag ok">Conforme</span></div>
+          <div class="rule"><div><div class="r">Fonds propres / bilan</div><div class="s">seuil 20 % · observé 24 %</div></div><span class="tag ok">Conforme</span></div>
+          <div class="rule"><div><div class="r">Concentration clients</div><div class="s">seuil 50 % · observé 54 %</div></div><span class="tag warn">Signal</span></div>
+          <div class="rule"><div><div class="r">Ancienneté entreprise</div><div class="s">seuil 24 mois · observé 36</div></div><span class="tag ok">Conforme</span></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h">Points d'attention</div>
+        <div class="panel-b">
+          <p style="margin:0 0 12px;font-size:14px">Deux exercices fournis sur trois demandés.</p>
+          <p style="margin:0 0 12px;font-size:14px">Garantie : nantissement de matériel, expertise du 12/11/2026.</p>
+          <p style="margin:0;font-size:14px">Référentiel non approuvé : valeurs <span class="mono">draft</span>, usage pilote uniquement.</p>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:12px;margin-top:24px;flex-wrap:wrap">
+      <button class="btn ghost" data-go="clients">Retour aux clients</button>
+      <button class="btn" data-go="decision">Ouvrir la décision</button>
+    </div>
+  </section>
+
+  <!-- DECISION -->
+  <section class="screen" id="s-decision" aria-labelledby="t-decision">
+    <h1 id="t-decision">Décision du comité</h1>
+    <p class="lead">SOTRA CI · 8 000 000 FCFA · dossier LA-2026-0148</p>
+
+    <div class="cols">
+      <div class="panel">
+        <div class="panel-h">Décision</div>
+        <div class="panel-b">
+          <div class="radio-row">
+            <label><input type="radio" name="dec" value="ok"> Approuver</label>
+            <label><input type="radio" name="dec" value="cond"> Approuver sous conditions</label>
+            <label><input type="radio" name="dec" value="refuse"> Refuser</label>
+            <label><input type="radio" name="dec" value="comp"> Renvoyer pour complément</label>
+          </div>
+
+          <label class="f" for="reason">Motif / justification *</label>
+          <textarea id="reason" placeholder="Motif de la décision, éléments pris en compte…"></textarea>
+
+          <div id="refus-block" style="display:none">
+            <label class="f" for="code">Code de refus *</label>
+            <select id="code">
+              <option>R01 — Endettement excessif (DTI &gt; seuil)</option>
+              <option>R02 — Reste à vivre insuffisant</option>
+              <option>R03 — Incident de paiement</option>
+              <option>R05 — Dossier incomplet</option>
+              <option>R11 — Décision hors délégation</option>
+              <option>R14 — Montant hors plage de tarification</option>
+            </select>
+          </div>
+
+          <div class="checks" aria-label="Contrôles avant enregistrement">
+            ✓ Vous n'êtes pas le saisisseur<br>
+            ✓ Vous n'êtes pas l'instructeur<br>
+            ✓ Dossier dans votre agence<br>
+            ✓ TAEG 12,8 % ≤ plafond 14 %
+          </div>
+
+          <div style="display:flex;gap:12px;flex-wrap:wrap">
+            <button class="btn ghost" data-go="dossier">Annuler</button>
+            <button class="btn" id="save">Enregistrer la décision</button>
+          </div>
+          <p class="note" id="save-note" style="border:0;padding:0;margin:14px 0 0">Prototype : la décision n'est pas enregistrée.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h">Contrôles de séparation</div>
+        <div class="panel-b" style="font-size:13px">
+          <p style="margin:0 0 10px">Le saisisseur et l'instructeur ne peuvent pas prononcer la décision.</p>
+          <p style="margin:0 0 10px">Le rôle doit figurer dans les rôles décisionnaires : superviseur, comité.</p>
+          <p style="margin:0 0 10px">L'agence doit correspondre à celle du dossier.</p>
+          <p style="margin:0">Un refus exige un code R01–R14.</p>
+          <p class="note" style="margin-top:16px">Dans l'application réelle, chaque contrôle est appliqué côté serveur, pas seulement affiché.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AUDIT -->
+  <section class="screen" id="s-audit" aria-labelledby="t-audit">
+    <h1 id="t-audit">Historique et audit</h1>
+    <p class="lead">Dossier LA-2026-0148 · reconstitution d'une décision</p>
+
+    <div class="panel">
+      <div class="panel-h">Transitions</div>
+      <div class="panel-b" style="padding:0">
+        <table>
+          <thead><tr><th>Date</th><th>Acteur</th><th>De</th><th>Vers</th><th>Motif</th></tr></thead>
+          <tbody>
+            <tr><td class="num">02/12 09:12</td><td>analyste.ci</td><td>brouillon</td><td>en_analyse</td><td>—</td></tr>
+            <tr><td class="num">02/12 09:40</td><td>moteur</td><td>en_analyse</td><td>en_revue</td><td>9 étapes</td></tr>
+            <tr><td class="num">03/12 11:05</td><td>superviseur.abj2</td><td>en_revue</td><td>en_attente_validation</td><td>—</td></tr>
+            <tr><td class="num">03/12 11:20</td><td>comite.credit</td><td>en_attente_validation</td><td>approuve</td><td>Conditions levées</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="cols" style="margin-top:24px">
+      <div class="panel">
+        <div class="panel-h">Intégrité</div>
+        <div class="panel-b">
+          <p style="margin:0 0 8px"><span class="tag ok">Chaîne vérifiée</span></p>
+          <p class="mono" style="font-size:12px;margin:0">1 248 entrées · dernière empreinte 8f3c…a91d</p>
+          <p class="note" style="margin-top:12px">Le journal est append-only : le compte applicatif n'a ni UPDATE ni DELETE.</p>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-h">Règles appliquées</div>
+        <div class="panel-b">
+          <p style="margin:0 0 8px">Version <span class="mono">PM-2026.1</span></p>
+          <p style="margin:0 0 8px">Instantané du <span class="mono">02/12/2026 09:40</span></p>
+          <p style="margin:0">Approbation : <span class="tag warn">en attente</span></p>
+          <p class="note" style="margin-top:12px">Sans instantané, la question « pourquoi ce refus en mars ? » n'a pas de réponse fiable.</p>
+        </div>
+      </div>
+    </div>
+    <p class="note">Prototype de démonstration — données fictives, aucun calcul réel, aucune persistance.</p>
+  </section>
+</main>
+
+<script>
+  const screens = {
+    login: 's-login', dash: 's-dash', clients: 's-clients',
+    dossier: 's-dossier', decision: 's-decision', audit: 's-audit'
+  };
+  function go(key){
+    Object.values(screens).forEach(id => document.getElementById(id).classList.remove('active'));
+    const target = document.getElementById(screens[key] || screens.dash);
+    target.classList.add('active');
+    document.querySelectorAll('nav button').forEach(b => {
+      if (b.dataset.go === key) b.setAttribute('aria-current','page');
+      else b.removeAttribute('aria-current');
+    });
+    window.scrollTo({top:0, behavior:'instant'});
+  }
+  document.querySelectorAll('[data-go]').forEach(el => {
+    el.addEventListener('click', () => go(el.dataset.go));
+  });
+  document.getElementById('wire').addEventListener('change', e => {
+    document.body.classList.toggle('wire', e.target.checked);
+  });
+  document.querySelectorAll('input[name="dec"]').forEach(r => {
+    r.addEventListener('change', () => {
+      document.getElementById('refus-block').style.display =
+        (r.value === 'refuse' && r.checked) ? 'block' : 'none';
+    });
+  });
+  document.getElementById('save').addEventListener('click', () => {
+    const selected = document.querySelector('input[name="dec"]:checked');
+    const note = document.getElementById('save-note');
+    if (!selected) { note.textContent = 'Choisissez une décision (prototype).'; return; }
+    if (!document.getElementById('reason').value.trim()) {
+      note.textContent = 'Le motif est obligatoire dans l\'application réelle.';
+      return;
+    }
+    note.textContent = 'Décision simulée : « ' + selected.value + ' ». Aucune écriture en base.';
+  });
+</script>
+</body>
+</html>

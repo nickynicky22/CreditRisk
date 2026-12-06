@@ -1,0 +1,44 @@
+# Phase 3 — Développement
+
+Ce dossier documente la mise en place et l'exploitation de l'environnement de
+développement de **CreditRisk AI** (étape 3.1).
+
+**Date** : 6 décembre 2026.
+
+| Livrable | Fichier | Étapes 3.1.x |
+|---|---|---|
+| Environnement de développement | [`01_environnement_developpement.md`](01_environnement_developpement.md) | 3.1.1 à 3.1.7 |
+
+## Dépôt
+
+- GitHub : https://github.com/nickynicky22/creditrisk-ai (privé)
+- Branche principale : `main`
+- CI : `.github/workflows/ci.yml` (lint, tests PostgreSQL, build frontend,
+  audit des dépendances, détection de secrets, images Docker)
+
+## Ce qui existait déjà
+
+Le projet était déjà initialisé : dépôt Git, arborescence backend/frontend,
+`.env.example`, Docker Compose de développement, de test et de production,
+CI, `.gitignore` et configuration gitleaks.
+
+## Ce qui a été ajouté au titre de la phase 3.1
+
+- `backend/pyproject.toml` — configuration ruff (erreurs bloquantes).
+- `backend/requirements-dev.txt` — ruff, pip-audit, pytest-cov.
+- `.editorconfig` et `.gitattributes` — conventions et fins de ligne.
+- `docker-compose.staging.yml` et `deploy/staging.env.example` — staging.
+- Jobs de lint dans la CI (ruff côté backend, oxlint côté frontend).
+- Correction d'un nom de variable qui masquait le module `status` de FastAPI
+  sur le chemin 404 de la mise à jour de connaissance client.
+- Création du dépôt GitHub privé et publication de `main`.
+
+## Vérifications
+
+| Contrôle | Résultat |
+|---|---|
+| `ruff check app tests` | 0 erreur |
+| `python -c "import app.main"` | OK |
+| `npm run lint` | 0 erreur, 1 avertissement (fast refresh) |
+| `pytest tests/test_lot_http_endpoints.py` | 3 réussis |
+| `docker compose config` (staging et production) | valides |

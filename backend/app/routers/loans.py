@@ -1240,11 +1240,11 @@ def update_client_knowledge(
     ensure_application_access(current_user, application, request)
 
     valid_statuses = ("conformes", "a_complement", "bloquant")
-    status = payload.get("status")
-    if status not in valid_statuses:
+    knowledge_status = payload.get("status")
+    if knowledge_status not in valid_statuses:
         raise HTTPException(
             status_code=422,
-            detail=f"Statut de connaissance invalide : {status!r}. valeurs autorisées : {valid_statuses}",
+            detail=f"Statut de connaissance invalide : {knowledge_status!r}. valeurs autorisées : {valid_statuses}",
         )
 
     date = payload.get("date")
@@ -1253,7 +1253,7 @@ def update_client_knowledge(
     # Mise à jour sur la fiche client associée
     customer = db.query(Customer).filter(Customer.id == application.customer_id).first()
     if customer:
-        customer.client_knowledge_status = status
+        customer.client_knowledge_status = knowledge_status
         customer.client_knowledge_date = date
         customer.client_knowledge_reference = reference
         db.add(customer)
@@ -1262,7 +1262,7 @@ def update_client_knowledge(
     write_audit_log(
         db, "loan_applications", application.id, "KNOWLEDGE_UPDATE", current_user.id,
         new_values={
-            "client_knowledge_status": status,
+            "client_knowledge_status": knowledge_status,
             "client_knowledge_date": str(date) if date else None,
             "client_knowledge_reference": reference,
         },

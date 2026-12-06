@@ -9,9 +9,9 @@ résultats observés et gouvernance des règles.
 
 - **Backend** : FastAPI (Python), SQLAlchemy, PostgreSQL.
 - **Authentification** : sessions serveur, rôles métier, MFA, périmètre d'agence.
-- **Migrations** : Alembic, 9 révisions (dernière : `0009_audit_actions`).
-- **Base** : 76 tables après la migration 0005.
-- **Tests** : 258 tests backend (pytest), exécutés contre un schéma PostgreSQL
+- **Migrations** : Alembic, 14 révisions (dernière : `0014_audit_action_vocabulary`).
+- **Base** : 76 tables.
+- **Tests** : 317 tests backend (pytest), exécutés contre un schéma PostgreSQL
   isolé `creditrisk_test`.
 - **Interface** : dossier `frontend/` ; le backend expose l'API consommée.
 
@@ -77,6 +77,16 @@ caches et dépendances. La procédure de rotation des secrets est décrite dans
 
 ## Documentation
 
+- `documentation/phase1_cadrage/README.md` — livrables de la phase 1 : idée,
+  étude de marché, analyse des utilisateurs, proposition de valeur, liste des
+  fonctionnalités, MVP, faisabilité, coûts et délais.
+- `documentation/phase2_conception/README.md` — livrables de la phase 2 :
+  cahier des charges, user stories, rôles et permissions, parcours,
+  arborescence, wireframes, maquettes, prototype, architecture, schéma de
+  base, API, règles métier, sécurité, tests et planning.
+- `documentation/phase3_developpement/README.md` — environnement de
+  développement, conventions de code, Git et environnements local, test,
+  staging et production.
 - `documentation/lot6_dossier_documentaire_et_recette.md` — dossier documentaire,
   recette et limites.
 - `backend/README.md` — exploitation du backend.

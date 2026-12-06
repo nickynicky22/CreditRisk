@@ -1,0 +1,25 @@
+[tool.ruff]
+# Baseline volontairement stricte sur les erreurs réelles, pas sur le style.
+# Objectif : bloquer une régression de syntaxe ou un nom indéfini avant les
+# tests. L'élargissement des règles (imports, complexité) est un chantier
+# distinct qui ne doit pas noyer la revue de code.
+target-version = "py311"
+line-length = 100
+src = ["app"]
+exclude = [
+    "venv",
+    ".venv",
+    "alembic/versions/__pycache__",
+]
+
+[tool.ruff.lint]
+select = [
+    "E9",   # erreurs d'exécution (syntaxe, import)
+    "F63",  # comparaisons suspectes
+    "F7",   # erreurs de syntaxe pyflakes
+    "F82",  # noms indéfinis
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Les tests peuvent utiliser des noms courts et des fixtures injectées.
+"tests/*" = []

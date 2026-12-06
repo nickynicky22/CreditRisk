@@ -1,0 +1,37 @@
+# Normalisation des fins de ligne : LF dans le dépôt, quel que soit l'OS.
+* text=auto
+
+*.py text eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf
+*.js text eol=lf
+*.json text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.sh text eol=lf
+*.sql text eol=lf
+
+# Scripts Windows : conservation du CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Fichiers binaires : jamais de conversion.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.pdf binary
+*.zip binary
+*.xlsx binary
+*.docx binary
+*.dump binary
+*.gz binary
+
+# Fichiers générés : exclus des statistiques de diff.
+documentation/phase2_conception/api/openapi.json linguist-generated=true
+frontend/package-lock.json linguist-generated=true

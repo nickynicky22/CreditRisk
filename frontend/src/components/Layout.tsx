@@ -1,7 +1,7 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 
-const navItems = [
+const baseNavItems: { to: string; label: string; end?: boolean }[] = [
   { to: '/', label: 'Tableau de bord', end: true },
   { to: '/customers', label: 'Clients' },
   { to: '/loans', label: 'Demandes' },
@@ -11,6 +11,12 @@ const navItems = [
 export function Layout() {
   const { role, logout } = useAuth()
   const navigate = useNavigate()
+  // Le back-office n'a pas accès au reporting ; l'administration ne voit que les comptes.
+  const navItems = [
+    ...baseNavItems,
+    ...(role && role !== 'back_office' ? [{ to: '/reports', label: 'Rapports' }] : []),
+    ...(role === 'admin' ? [{ to: '/admin/users', label: 'Comptes' }] : []),
+  ]
 
   async function handleLogout() {
     // LOT 1 : la déconnexion efface le cookie de session côté serveur.
@@ -29,7 +35,7 @@ export function Layout() {
             </p>
           </div>
 
-          <nav className="flex items-center gap-8">
+          <nav className="flex items-center gap-6">
             {navItems.map((item) => (
               <NavLink
                 key={item.to}

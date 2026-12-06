@@ -113,7 +113,7 @@ export function CustomersListPage() {
             {customers.map((c) => (
               <tr key={c.id} className="border-t border-[var(--color-line)] hover:bg-[var(--color-ivory)]">
                 <td className="px-4 py-2 font-mono-num">
-                  <Link to={`/loans/new?customerId=${c.id}`} className="underline underline-offset-2">{c.customer_number}</Link>
+                  <Link to={`/customers/${c.id}`} className="underline underline-offset-2">{c.customer_number}</Link>
                 </td>
                 <td className="px-4 py-2">{displayName(c)}</td>
                 <td className="px-4 py-2 text-xs text-[var(--color-mineral)]">{CLIENT_TYPE_LABELS[c.client_type]}</td>

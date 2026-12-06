@@ -80,32 +80,45 @@ def _dialect_name(db: Session) -> str:
 
 
 def _next_chain(db: Session) -> tuple[int, str]:
-    """Retourne (sequence, prev_hash) en verrouillant la tête de chaîne."""
+    """Retourne (sequence, prev_hash) en verrouillant la tête de chaîne.
+
+    Les lectures spéculatives sont enfermées dans un point de sauvegarde : si
+    la séquence manque ou si le verrou échoue, seule la sonde est annulée. Sans
+    cela, PostgreSQL invalide toute la transaction et l'appelant (par exemple
+    une connexion) perd ses écritures déjà faites.
+    """
     dialect = _dialect_name(db)
     if dialect == "postgresql":
         try:
-            last = db.execute(
-                text(
-                    "SELECT chain_sequence, entry_hash FROM audit_logs "
-                    "WHERE chain_sequence IS NOT NULL "
-                    "ORDER BY chain_sequence DESC LIMIT 1 FOR UPDATE"
-                )
-            ).first()
+            with db.begin_nested():
+                last = db.execute(
+                    text(
+                        "SELECT chain_sequence, entry_hash FROM audit_logs "
+                        "WHERE chain_sequence IS NOT NULL "
+                        "ORDER BY chain_sequence DESC LIMIT 1 FOR UPDATE"
+                    )
+                ).first()
+                seq = int(db.execute(text("SELECT nextval('audit_logs_chain_seq')")).scalar())
+            if last is not None:
+                return seq, str(last[1] or GENESIS_HASH)
+            return seq, GENESIS_HASH
         except Exception:
-            last = None
-        if last is not None:
-            try:
-                seq_val = db.execute(text("SELECT nextval('audit_logs_chain_seq')")).scalar()
-                seq = int(seq_val)
-            except Exception:
-                seq = int(last[0]) + 1
-            return seq, str(last[1] or GENESIS_HASH)
+            logger.warning("audit_chain_sequence_unavailable", exc_info=False)
+        # Repli applicatif, lui aussi protégé par un point de sauvegarde.
         try:
-            seq_val = db.execute(text("SELECT nextval('audit_logs_chain_seq')")).scalar()
-            seq = int(seq_val)
+            with db.begin_nested():
+                last = db.execute(
+                    text(
+                        "SELECT chain_sequence, entry_hash FROM audit_logs "
+                        "WHERE chain_sequence IS NOT NULL "
+                        "ORDER BY chain_sequence DESC LIMIT 1"
+                    )
+                ).first()
+            if last is not None:
+                return int(last[0]) + 1, str(last[1] or GENESIS_HASH)
         except Exception:
-            seq = 1
-        return seq, GENESIS_HASH
+            logger.warning("audit_chain_head_unavailable", exc_info=False)
+        return 1, GENESIS_HASH
 
     # Fallback (tests/création locale) : calcul applicatif.
     last = (

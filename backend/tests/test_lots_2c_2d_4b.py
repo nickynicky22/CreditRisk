@@ -36,6 +36,34 @@ def test_creation_et_approbation_ont_des_roles_distincts():
     assert exc.value.status_code == 403
 
 
+def test_delegation_refuse_au_dela_du_plafond():
+    from app.services.lot2c_governance import DelegationEnforcement
+
+    allowed, reason, next_role = DelegationEnforcement.check_delegation(
+        "analyst", Decimal("3500000"), "analyst"
+    )
+    assert allowed is False
+    assert next_role == "directeur_agence"
+
+
+def test_delegation_accepte_dans_le_plafond():
+    from app.services.lot2c_governance import DelegationEnforcement
+
+    allowed, reason, _ = DelegationEnforcement.check_delegation(
+        "supervisor", Decimal("10000000"), "supervisor"
+    )
+    assert allowed is True
+    assert reason is None
+
+
+def test_codes_de_refus_fermes():
+    from app.services.lot2c_governance import RefusMotifs
+
+    assert RefusMotifs.validate_refus_code("R01")
+    assert RefusMotifs.validate_refus_code("R14")
+    assert not RefusMotifs.validate_refus_code("R15")
+
+
 def test_concordance_analyste_outil():
     assert concordance("approved", "approved") is True
     assert concordance("declined", "approved") is False

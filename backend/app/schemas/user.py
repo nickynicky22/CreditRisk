@@ -37,6 +37,17 @@ class UserCreateByAdmin(UserRegister):
     agency: str | None = Field(default=None, max_length=120)
 
 
+class UserUpdateByAdmin(BaseModel):
+    """Mise à jour administrative d'un compte (rôle, agence, activation)."""
+
+    role: str | None = Field(
+        default=None,
+        pattern="^(admin|analyst|supervisor|pme_director|credit_committee|back_office|compliance_officer|auditor|risques|controle_interne|direction)$",
+    )
+    agency: str | None = Field(default=None, max_length=120)
+    is_active: bool | None = None
+
+
 class UserOut(BaseModel):
     """Vue d'un compte. `email` est typé `str` et non `EmailStr` : la validation
     d'adresse vaut pour l'entrée, pas pour la sortie."""

@@ -136,18 +136,37 @@ def register(payload: UserRegister, db: Session = Depends(get_db)):
 
 
 @router.post("/login", response_model=Token)
-def login(
+async def login(
     request: Request,
     response: Response,
-    form_data: OAuth2PasswordRequestForm = Depends(),
     db: Session = Depends(get_db),
-):
+) -> Token:
     if not _local_login_allowed():
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="La connexion locale est désactivée. Utilisez le fournisseur d'identité de l'entreprise.",
         )
-    email = login_protection.normalize_email(form_data.username)
+    # Detect payload type based on Content-Type header
+    content_type = request.headers.get("content-type", "")
+    if "application/json" in content_type:
+        # JSON payload
+        payload = await request.json()
+        email = payload.get("email") or payload.get("username")
+        password = payload.get("password")
+    else:
+        # Form payload (application/x-www-form-urlencoded or multipart/form-data)
+        form = await request.form()
+        email = form.get("username")
+        password = form.get("password")
+    # Ensure we have both fields; otherwise raise 401 (invalid credentials)
+    if not email or not password:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=_INVALID_CREDENTIALS,
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    # Normalize email and proceed with login logic
+    email = login_protection.normalize_email(email)
     client_ip = request.client.host if request.client else None
 
     locked, retry_after = login_protection.lock_state(db, email)
@@ -160,9 +179,7 @@ def login(
         )
 
     user = db.query(User).filter(func.lower(User.email) == email).first()
-    password_ok = verify_password(form_data.password, user.password_hash) if user else verify_password(
-        form_data.password, _dummy_hash()
-    )
+    password_ok = verify_password(password, user.password_hash) if user else verify_password(password, _dummy_hash())
     login_ok = bool(user and user.is_active and password_ok)
 
     login_protection.record_attempt(db, email, client_ip, success=login_ok)
@@ -179,7 +196,35 @@ def login(
             detail=_INVALID_CREDENTIALS,
             headers={"WWW-Authenticate": "Bearer"},
         )
+    return _require_mfa_challenge_or_session(db, response, user, request, "password")
 
+    locked, retry_after = login_protection.lock_state(db, email)
+    if locked:
+        logger.warning("LOGIN_LOCKOUT account_ref=%s retry_after=%s", account_ref(email), retry_after)
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Trop de tentatives de connexion échouées. Compte temporairement verrouillé.",
+            headers={"Retry-After": str(retry_after)},
+        )
+
+    user = db.query(User).filter(func.lower(User.email) == email).first()
+    password_ok = verify_password(password, user.password_hash) if user else verify_password(password, _dummy_hash())
+    login_ok = bool(user and user.is_active and password_ok)
+
+    login_protection.record_attempt(db, email, client_ip, success=login_ok)
+    db.commit()
+
+    if not login_ok:
+        logger.warning("LOGIN_FAILURE account_ref=%s", account_ref(email))
+        if user is None or not password_ok:
+            now_locked, retry = login_protection.lock_state(db, email)
+            if now_locked:
+                logger.warning("LOGIN_LOCKOUT account_ref=%s retry_after=%s", account_ref(email), retry)
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=_INVALID_CREDENTIALS,
+            headers={"WWW-Authenticate": "Bearer"},
+        )
     return _require_mfa_challenge_or_session(db, response, user, request, "password")
 
 

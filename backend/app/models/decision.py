@@ -41,6 +41,8 @@ class CreditDecision(Base):
     # Carte rule_code → RuleVersion.id, figée avec la décision.
     applied_rule_versions = Column(JSONB)
     rules_snapshot = Column(JSONB)
+    notification_sent_at = Column(DateTime(timezone=True), nullable=True)
+    deadline = Column(DateTime(timezone=True), nullable=True)
     decided_at = Column(DateTime(timezone=True), server_default=func.now())
 
     __table_args__ = (

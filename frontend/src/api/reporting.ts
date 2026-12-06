@@ -1,4 +1,4 @@
-import { apiClient } from './client'
+import { apiClient, API_BASE_URL } from './client'
 
 export async function getReportingProfile(profile: string, params?: Record<string, string | number | undefined>): Promise<any> {
   const { data } = await apiClient.get(`/reporting/profiles/${profile}`, { params })
@@ -16,7 +16,8 @@ export async function getMonthlyState(month?: string): Promise<any> {
 }
 
 export function monthlyExportUrl(format: 'xlsx' | 'pdf', month?: string): string {
-  const base = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '') || ''
+  // L'export est une navigation directe : le cookie HttpOnly accompagne la requête.
+  const base = API_BASE_URL.replace(/\/$/, '')
   const q = month ? `?month=${encodeURIComponent(month)}` : ''
   return `${base}/reporting/monthly-states/export.${format}${q}`
 }

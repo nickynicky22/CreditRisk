@@ -24,11 +24,14 @@ from app.schemas.customer import (
 )
 from app.auth.dependencies import get_current_user, require_write_role
 from app.auth.access import (
-    ensure_case_listing_allowed, ensure_customer_access, scope_customers,
+    ensure_case_listing_allowed, ensure_customer_access, log_access_denied,
+    scope_customers,
 )
+from app.config import csv_list, settings
 from app.services.audit import write_audit_log
 from app.services.business import company_completeness
 from app.services.business_analysis import analyze_business
+from app.services.customer_export import build_customer_export
 
 router = APIRouter(prefix="/customers", tags=["Clients"])
 
@@ -308,6 +311,47 @@ def get_customer(customer_id: str, request: Request, db: Session = Depends(get_d
     customer = _get_customer(db, customer_id)
     ensure_customer_access(current_user, customer, request)
     return customer
+
+
+@router.get("/{customer_id}/export")
+def export_customer_dossier(
+    customer_id: str,
+    request: Request,
+    response: Response,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """LOT 2E — export complet pour une demande d'accès ou de rectification.
+
+    L'export porte sur une seule personne, il est journalisé et ne recopie
+    aucune pièce d'identité dans le journal d'audit.
+    """
+    customer = _get_customer(db, customer_id)
+    ensure_customer_access(current_user, customer, request)
+    if current_user.role not in csv_list(settings.dsar_export_roles):
+        log_access_denied(
+            current_user, "customer_export", customer.id, "role_non_autorise", request
+        )
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Accès refusé : l'export d'un dossier est réservé aux rôles habilités.",
+        )
+
+    payload = build_customer_export(db, customer)
+    write_audit_log(
+        db, "customers", customer.id, "EXPORT_DOSSIER", current_user.id,
+        new_values={
+            "customer_id": str(customer.id),
+            "sections": sorted(payload.keys()),
+            "application_count": len(payload.get("applications", [])),
+        },
+        request_id=_request_id(request),
+    )
+    db.commit()
+    response.headers["Content-Disposition"] = (
+        f'attachment; filename="dossier-{customer.customer_number}.json"'
+    )
+    return payload
 
 
 @router.get("/{customer_id}/business-completeness")

@@ -6,6 +6,9 @@ import { LoginPage } from './pages/LoginPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { CustomersListPage } from './pages/CustomersListPage'
 import { CustomerNewPage } from './pages/CustomerNewPage'
+import { CustomerDetailPage } from './pages/CustomerDetailPage'
+import { AdminUsersPage } from './pages/AdminUsersPage'
+import { ReportsPage } from './pages/ReportsPage'
 import { LoanNewPage } from './pages/LoanNewPage'
 import { LoansListPage } from './pages/LoansListPage'
 import { LoanDetailPage } from './pages/LoanDetailPage'
@@ -27,9 +30,12 @@ export default function App() {
             <Route path="/" element={<DashboardPage />} />
             <Route path="/customers" element={<CustomersListPage />} />
             <Route path="/customers/new" element={<CustomerNewPage />} />
+            <Route path="/customers/:id" element={<CustomerDetailPage />} />
             <Route path="/loans" element={<LoansListPage />} />
             <Route path="/loans/new" element={<LoanNewPage />} />
             <Route path="/loans/:id" element={<LoanDetailPage />} />
+            <Route path="/reports" element={<ReportsPage />} />
+            <Route path="/admin/users" element={<AdminUsersPage />} />
             <Route path="/methodologie" element={<MethodPage />} />
           </Route>
         </Routes>

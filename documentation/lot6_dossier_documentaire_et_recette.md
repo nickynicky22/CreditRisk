@@ -8,11 +8,19 @@ l'API exposée par le backend.
 
 | Élément | Valeur vérifiée |
 |---|---|
-| Tests backend | 258 |
+| Tests backend | 317 |
 | Tables PostgreSQL | 76 |
-| Révisions Alembic | 9 (dernière : `0009_audit_actions`) |
+| Révisions Alembic | 14 (dernière : `0014_audit_action_vocabulary`) |
 | Schéma de test | `creditrisk_test`, isolé de `public` |
 | Santé | `GET /health`, `GET /health/ready` |
+
+Mise à jour du 6 décembre 2026 : la suite complète compte **317 tests réussis**
+(sortie 0, 196,34 s, `AI_MODE=disabled`) et la chaîne Alembic va jusqu'à
+`0014_audit_action_vocabulary`. Deux migrations ont été ajoutées après une
+vérification navigateur : `0013_audit_chain_sequence` (séquence de chaînage de
+l'audit et colonnes `credit_decisions.notification_sent_at` / `deadline`) et
+`0014_audit_action_vocabulary` (actions du journal utilisées par les blocs E et
+F). Le reste de ce document est l'instantané du lot 6 et n'est pas réécrit.
 
 ## 2. Lots fonctionnels
 

@@ -17,3 +17,5 @@ pyotp==2.9.0
 # LOT 3C — rapport PDF distinct des personnes morales.
 reportlab==4.2.5
 openpyxl==3.1.5
+
+pytest==9.2.0

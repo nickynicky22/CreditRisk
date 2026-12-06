@@ -60,10 +60,10 @@ $SchemaMigrations = @(
     "0001_p0_correctifs.sql",
     "0002_lot2_teg_identite_etats.sql",
     "0002_neutraliser_pd_max.sql",
-    "0003_lot1_perimetres.sql",
-    "0006_lot3a_personnes_morales.sql",
-    "0007_lot3c_parcours_personnes_morales.sql"
+    "0003_lot1_perimetres.sql"
 )
+# Les lots 3A, 3C et 5B (anciens scripts 0006 à 0008) sont désormais créés par
+# la chaîne Alembic : ne pas les réintroduire dans cette liste.
 $DataMigrations = @(
     "0002a_lot2_doublon_identite.sql",
     "0004_lot2_doublon_client.sql",

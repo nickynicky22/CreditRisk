@@ -67,6 +67,12 @@ class Settings(BaseSettings):
     # LOT 1.C — rôles habilités à mettre à jour le suivi de remboursement.
     repayment_update_roles: str = "back_office,supervisor"
 
+    # LOT 2E — personnes liées : seuls ces rôles consultent une fiche marquée
+    # « personne liée ». Hypothèse de conception à valider par la banque.
+    related_party_access_roles: str = "compliance_officer,auditor,controle_interne,credit_committee"
+    # LOT 2E — export complet pour une demande d'accès (droits de la personne).
+    dsar_export_roles: str = "compliance_officer,auditor"
+
     # -------------------------------------------------------------------------
     # LOT 5B — authentification d'entreprise
     # -------------------------------------------------------------------------

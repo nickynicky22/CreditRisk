@@ -16,8 +16,8 @@ refus est journalisé (utilisateur, rôle, ressource, identifiant, requête).
 import logging
 
 from fastapi import HTTPException, Request, status
-from sqlalchemy import false
-from sqlalchemy.orm import Query, Session
+from sqlalchemy import false, select
+from sqlalchemy.orm import Query, Session, object_session
 
 from app.config import settings
 from app.models import ApplicationStatusTransition, Customer, LoanApplication, User
@@ -50,6 +50,10 @@ def configured_decision_roles() -> frozenset[str]:
 
 def configured_repayment_roles() -> frozenset[str]:
     return _configured_roles(settings.repayment_update_roles)
+
+
+def configured_related_party_roles() -> frozenset[str]:
+    return _configured_roles(settings.related_party_access_roles)
 
 
 def _request_id(request: Request | None) -> str | None:
@@ -109,6 +113,27 @@ def has_global_visibility(user: User) -> bool:
     return role in GLOBAL_VISIBILITY_ROLES
 
 
+def ensure_related_party_access(
+    user: User,
+    customer: Customer,
+    request: Request | None = None,
+) -> None:
+    """LOT 2E — une fiche « personne liée » est réservée au groupe habilité.
+
+    La règle s'applique à la consultation comme à la décision. Le groupe est
+    configurable (``RELATED_PARTY_ACCESS_ROLES``) ; la valeur par défaut est une
+    hypothèse à valider par la banque.
+    """
+    from app.services.lot2c_governance import PersonnesLiees
+
+    allowed, reason = PersonnesLiees.check_access_restriction(user, customer)
+    if not allowed:
+        _deny(
+            user, "customer", getattr(customer, "id", None),
+            "personne_liee_hors_groupe", reason, request,
+        )
+
+
 def ensure_case_listing_allowed(user: User, resource: str, request: Request | None = None) -> None:
     """Un administrateur n'accède à aucune liste de dossiers/clients ; la direction n'accède qu'aux agrégats."""
     if user.role == ADMIN_ROLE:
@@ -137,6 +162,15 @@ def ensure_application_access(
             "Accès refusé : l'administration gère les comptes et ne consulte pas les dossiers.",
             request,
         )
+    session = object_session(application)
+    if session is not None:
+        customer = (
+            session.query(Customer)
+            .filter(Customer.id == application.customer_id)
+            .first()
+        )
+        if customer is not None:
+            ensure_related_party_access(user, customer, request)
     if has_global_visibility(user):
         return
     if user.role in AGENCY_SCOPED_ROLES:
@@ -167,6 +201,7 @@ def ensure_customer_access(
             "Accès refusé : l'administration gère les comptes et ne consulte pas les dossiers.",
             request,
         )
+    ensure_related_party_access(user, customer, request)
     if has_global_visibility(user):
         return
     if user.role in AGENCY_SCOPED_ROLES:
@@ -183,6 +218,12 @@ def ensure_customer_access(
 
 def scope_applications(query: Query, user: User) -> Query:
     """Filtre SQL du périmètre de lecture des dossiers."""
+    if user.role not in configured_related_party_roles():
+        query = query.filter(
+            ~LoanApplication.customer_id.in_(
+                select(Customer.id).where(Customer.is_related_party.is_(True))
+            )
+        )
     if user.role in DIRECTION_ROLES:
         return query.filter(false())
     if has_global_visibility(user):
@@ -196,6 +237,8 @@ def scope_applications(query: Query, user: User) -> Query:
 
 def scope_customers(query: Query, user: User) -> Query:
     """Filtre SQL du périmètre de lecture des fiches client."""
+    if user.role not in configured_related_party_roles():
+        query = query.filter(Customer.is_related_party.is_(False))
     if user.role in DIRECTION_ROLES:
         return query.filter(false())
     if has_global_visibility(user):
@@ -257,6 +300,20 @@ def ensure_decision_perimeter(
                 "Accès refusé : la décision revient à un superviseur de l'agence du dossier.",
                 request,
             )
+    customer = db.query(Customer).filter(Customer.id == application.customer_id).first()
+    if customer is not None and customer.is_related_party:
+        if (
+            customer.email
+            and user.email
+            and customer.email.strip().lower() == user.email.strip().lower()
+        ):
+            _deny(
+                user, "loan_application_decision", application.id, "personne_conceree",
+                "Séparation des tâches : la personne concernée ne peut pas décider "
+                "son propre dossier.",
+                request,
+            )
+        ensure_related_party_access(user, customer, request)
     if settings.separation_of_duties_enabled:
         if application.submitted_by == user.id:
             _deny(

@@ -27,8 +27,8 @@ DATABASE_URL='postgresql+psycopg2://<admin>:<mot_de_passe>@localhost:5432/credit
   python -m alembic upgrade head
 ```
 
-Dernière révision : `0009_audit_actions` (actions du journal d'audit alignées
-sur celles réellement écrites par l'application).
+Dernière révision : `0011_schema_convergence` (convergence des index et de
+`collateral.expiry_date` avec les modèles).
 
 ## Lancement
 
@@ -48,7 +48,7 @@ Points de contrôle : `GET /health` et `GET /health/ready`.
 - `app/referentiel/` — référentiel versionné des règles, source unique des seuils.
 - `app/services/rule_registry.py` — synchronise `decision_rules` depuis le JSON,
   crée les versions de référence et fournit les IDs appliqués aux décisions.
-- `alembic/versions/` — 9 révisions de schéma.
+- `alembic/versions/` — 11 révisions de schéma.
 - `tests/` — 258 tests, schéma isolé `creditrisk_test`.
 
 ## Lots 2B/2C/2D/4B

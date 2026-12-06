@@ -9,6 +9,7 @@ import type {
 } from '../types'
 import { RiskIndex } from '../components/RiskIndex'
 import { StressScenarios } from '../components/StressScenarios'
+import { DerogationsPanel } from '../components/DerogationsPanel'
 import { AnnotationTag } from '../components/AnnotationTag'
 import {
   formatFcfa, formatPercent, formatDate, riskColorVar, decisionColorVar,
@@ -502,6 +503,14 @@ export function LoanDetailPage() {
           )}
 
           <StressScenarios scenarios={data.stress_scenarios ?? []} />
+
+          <DerogationsPanel
+            applicationId={data.application.id}
+            applicationStatus={data.application.status}
+            dtiBeforePercent={data.affordability
+              ? (data.affordability.dti_ratio <= 1 ? data.affordability.dti_ratio * 100 : data.affordability.dti_ratio)
+              : null}
+          />
 
           {canDecide && (
             <form onSubmit={handleDecision} className="editorial-rule pt-8">

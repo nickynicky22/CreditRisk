@@ -1,5 +1,5 @@
 """LOT 2C — Gouvernance des règles, délégations et décisions"""
-from datetime import datetime
+from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Optional, Tuple
 
@@ -222,29 +222,35 @@ class PersonnesLiees:
     marqués, accès restreint à un groupe nommé, jamais traités par la personne
     concernée.
     """
-    
+
     RESTRICTED_GROUPE = "directeurs_et_administrateurs"
-    
+
     @classmethod
-    def is_linked_personne(cls, user_id: str, personne_id: str) -> bool:
-        """Vérifier si une personne est liée (personnel, dirigeant, admin)."""
-        # In full implementation, check if user or personne has the linked status
-        # and if access is restricted to the named groupe
-        return False  # Placeholder
-    
+    def is_linked_personne(cls, customer) -> bool:
+        """Une fiche est liée lorsque le marqueur ``is_related_party`` est vrai."""
+        return bool(customer is not None and getattr(customer, "is_related_party", False))
+
     @classmethod
-    def check_access_restriction(
-        cls, 
-        user_id: str, 
-        requested_personne_id: str
-    ) -> Tuple[bool, str]:
-        """
-        Vérifier l'accès restreint.
-        Returns (allowed, reason).
-        """
-        # Prevent the concerned person from processing their own dossier
-        # Restrict access to the named groupe
-        return True, "Accordé"  # Placeholder
+    def allowed_roles(cls) -> frozenset[str]:
+        from app.config import settings
+
+        return frozenset(
+            part.strip().lower()
+            for part in (settings.related_party_access_roles or "").split(",")
+            if part.strip()
+        )
+
+    @classmethod
+    def check_access_restriction(cls, user, customer) -> Tuple[bool, str]:
+        """Vérifier l'accès restreint. Retourne (autorisé, motif)."""
+        if not cls.is_linked_personne(customer):
+            return True, "Fiche non liée"
+        if getattr(user, "role", None) in cls.allowed_roles():
+            return True, "Groupe habilité"
+        return False, (
+            "Personne liée : consultation réservée au groupe habilité "
+            f"({', '.join(sorted(cls.allowed_roles()))})."
+        )
 
 
 class NotificationDélais:
@@ -275,37 +281,32 @@ class NotificationDélais:
         if not delai_max:
             return False, 0, "Segment inconnu"
         
-        maintenant = datetime.utcnow()
+        # PostgreSQL renvoie un timestamp timezone-aware ; les tests et les
+        # appelants historiques peuvent fournir une date naïve.
+        maintenant = (
+            datetime.now(timezone.utc)
+            if getattr(date_debut, "tzinfo", None) is not None
+            else datetime.utcnow()
+        )
         jours_écoulés = (maintenant - date_debut).days
         
         # Simplified: count only working days would be more complex
         dépassé = jours_écoulés > delai_max
         
-        return dépassé, jours_écoulés, f"Délai{max} ouvrés pour {segment}"
-    
-    @classmethod
-    def trace_notification(
-        cls,
-        client_id: str,
-        notification_type: str,
-        contenu: str,
-    ) -> dict:
-        """Trace de la notification au client sous 48 heures."""
-        return {
-            "client_id": client_id,
-            "notification_type": notification_type,
-            "contenu": contenu,
-            "envoyé_le": datetime.utcnow().isoformat(),
-            "delai_48h": datetime.utcnow().isoformat(),  # Would check actual send time
-            "trace_id": f"notif_{client_id}_{datetime.utcnow().timestamp()}",
-        }
+        return dépassé, jours_écoulés, f"Délai de {delai_max} jours ouvrés pour {segment}"
     
     @classmethod
     def suivre_statut_reclamations(
         cls,
         client_id: str,
     ) -> dict:
-        """Suivi du statut des réclamations sans traitement de leur fond."""
+        """Point d'extension pour le suivi des réclamations.
+
+        Aucune table de réclamation n'existe dans le schéma actuel : cette
+        méthode n'est exposée par aucun routeur et ne doit pas être présentée
+        comme un suivi opérationnel. Le traitement du fond est explicitement
+        hors périmètre.
+        """
         return {
             "client_id": client_id,
             "derniere_reclamation": None,  # Would query DB

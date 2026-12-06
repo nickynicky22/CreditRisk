@@ -12,7 +12,7 @@ from app.pagination import Page, apply_page, page_params, set_page_headers
 from app.models import (
     Customer, LoanType, LoanApplication, AffordabilityAssessment, CreditDecision,
     CreditScore, Collateral, User, Loan, ApplicationValidation,
-    AffordabilityStressScenario,
+    AffordabilityStressScenario, AuditLog,
 )
 from app.schemas.application import (
     LoanApplicationCreate, LoanApplicationOut, LoanApplicationListItem,
@@ -31,6 +31,7 @@ from app.services.decision_engine import run_decision_engine
 from app.services.eligibility import evaluate_individual_eligibility
 from app.services.audit import write_audit_log
 from app.services.business_analysis import analyze_business
+from app.services.client_notifications import record_client_notification
 from app.services.company_report import build_company_report
 from app.services.pricing import compute_taeg_percent, get_usury_threshold
 from app.services.rule_referential import load_rule_referential
@@ -146,6 +147,49 @@ def _decision_result(
         delegation=delegation,
         pending_second_validation=pending_second_validation,
     )
+
+
+def _deadline_status(application: LoanApplication) -> dict | None:
+    """LOT 2E — état du délai de traitement, sans effet sur la décision."""
+    debut = getattr(application, "delai_debut_traitement", None)
+    segment = getattr(application, "delai_segment", None)
+    if not debut or not segment:
+        return None
+    depasse, jours, libelle = NotificationDélais.verifier_delai_traitement(segment, debut)
+    return {
+        "depasse": depasse,
+        "jours_ecoules": jours,
+        "maximum_jours": NotificationDélais.DELAIS_MAX.get(segment),
+        "libelle": libelle,
+    }
+
+
+def _audit_deadline_if_exceeded(
+    db: Session, application: LoanApplication, user: User, request_id: str | None
+) -> dict | None:
+    """Écrit une alerte d'audit si le délai est dépassé ; retourne l'état.
+
+    L'alerte est écrite une seule fois par dossier : une consultation répétée
+    ne doit pas gonfler le journal ni déclencher une nouvelle alerte.
+    """
+    sla = _deadline_status(application)
+    if not sla or not sla["depasse"]:
+        return sla
+    deja_tracee = (
+        db.query(AuditLog.id)
+        .filter(
+            AuditLog.table_name == "loan_applications",
+            AuditLog.record_id == application.id,
+            AuditLog.action == "DELAI_DEPASSE",
+        )
+        .first()
+    )
+    if deja_tracee is None:
+        write_audit_log(
+            db, "loan_applications", application.id, "DELAI_DEPASSE",
+            getattr(user, "id", None), new_values=sla, request_id=request_id,
+        )
+    return sla
 
 
 def _apply_usury_check(db: Session, application: LoanApplication) -> None:
@@ -572,21 +616,8 @@ def create_loan_application(payload: LoanApplicationCreate, request: Request, db
             db.rollback()
             raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e))
 
-    # LOT 2G — Vérification des délais de traitement
-    # Alerte en cas de dépassement du délai maximal (5j/particulier, 20j/PME)
-    delai_debut = getattr(application, "delai_debut_traitement", None)
-    segment = getattr(application, "delai_segment", None)
-    if delai_debut and segment:
-        delai_max = {"particulier": 5, "pme": 20}.get(segment)
-        if delai_max:
-            jours_écoulés = (datetime.utcnow() - delai_debut).days
-            dépassé = jours_écoulés > delai_max
-            if dépassé:
-                write_audit_log(
-                    db, "loan_applications", application.id, "DELAI_DEPASSE", current_user.id,
-                    new_values={"segment": segment, "jours_écoulés": jours_écoulés, "delai_max": delai_max},
-                    request_id=request_id,
-                )
+    # LOT 2E — le chronomètre démarre plus bas (entrée en instruction). L'alerte
+    # de dépassement est évaluée à la consultation et au changement de statut.
 
     # LOT 3A — une personne morale s'arrête ici : la décision exige deux
     # validations humaines, le moteur de décision des particuliers ne s'applique pas.
@@ -746,6 +777,9 @@ def get_loan_application(application_id: str, request: Request, db: Session = De
     ensure_application_access(current_user, application, request)
 
     customer = db.query(Customer).filter(Customer.id == application.customer_id).first()
+    request_id = getattr(request.state, "request_id", None)
+    # LOT 2E — alerte de délai à la consultation (information seulement).
+    _audit_deadline_if_exceeded(db, application, current_user, request_id)
     # LOT 5B (D) — consultation de dossier, sans donnée personnelle superflue.
     write_audit_log(
         db, "loan_applications", application.id, "CONSULTATION", current_user.id,
@@ -911,6 +945,7 @@ def change_application_status(application_id: str, payload: StatusTransitionIn, 
         )
 
     request_id = getattr(request.state, "request_id", None)
+    _audit_deadline_if_exceeded(db, application, current_user, request_id)
     try:
         record = transition_application(
             db, application, payload.target_status, current_user, payload.reason, request_id=request_id
@@ -926,16 +961,17 @@ def change_application_status(application_id: str, payload: StatusTransitionIn, 
                      old_values={"status": record.from_status},
                      new_values={"status": record.to_status, "reason": record.reason},
                      request_id=request_id)
-    db.commit()
 
-    # LOT 2G — Notification tracée sous 48h
-    # Trace de la notification client dans les 48h suivant la décision
+    # LOT 2E — notification client tracée sous 48 h, dans le journal chaîné.
+    # Elle est écrite dans la même transaction que le changement de statut :
+    # pas de statut sans trace de notification.
     notification_type = "décision_prise" if record.to_status in ("approuve", "refuse") else "mise_a_jour_statut"
-    NotificationDélais.trace_notification(
-        client_id=str(application.customer_id),
-        notification_type=notification_type,
-        contenu=f"Dossier {application.id} — statut {record.to_status}.",
+    record_client_notification(
+        db, application, notification_type,
+        f"Dossier {application.id} — statut {record.to_status}.",
+        current_user, request_id=request_id,
     )
+    db.commit()
 
     return {
         "application_id": str(application.id),

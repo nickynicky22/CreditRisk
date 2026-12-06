@@ -1,6 +1,6 @@
 import { apiClient } from './client'
 import { readPage, type Paged } from './pagination'
-import type { Customer, CustomerCreate, ClientType } from '../types'
+import type { Customer, CustomerCreate, CustomerDetail, ClientType, DocumentAttachment } from '../types'
 
 export async function listCustomers(
   q?: string,
@@ -15,8 +15,24 @@ export async function listCustomers(
   return readPage(response, page, pageSize)
 }
 
-export async function getCustomer(id: string): Promise<Customer> {
-  const { data } = await apiClient.get<Customer>(`/customers/${id}`)
+export async function getCustomer(id: string): Promise<CustomerDetail> {
+  const { data } = await apiClient.get<CustomerDetail>(`/customers/${id}`)
+  return data
+}
+
+export async function listCustomerDocuments(id: string): Promise<DocumentAttachment[]> {
+  const { data } = await apiClient.get<DocumentAttachment[]>(`/customers/${id}/documents`)
+  return data
+}
+
+export async function uploadCustomerDocument(id: string, formData: FormData): Promise<DocumentAttachment> {
+  const { data } = await apiClient.post<DocumentAttachment>(`/customers/${id}/documents/upload`, formData)
+  return data
+}
+
+// LOT 2D — export du dossier réservé aux rôles conformité/audit côté API.
+export async function exportCustomer(id: string): Promise<Blob> {
+  const { data } = await apiClient.get<Blob>(`/customers/${id}/export`, { responseType: 'blob' })
   return data
 }
 

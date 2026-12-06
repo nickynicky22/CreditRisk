@@ -256,6 +256,31 @@ export interface Customer {
   created_at: string
 }
 
+// LOT 2D/3A — fiche détaillée renvoyée par GET /customers/{id}.
+export interface CustomerDetail extends Customer {
+  rccm_number?: string | null
+  tax_id_dgi?: string | null
+  legal_form?: string | null
+  incorporation_date?: string | null
+  business_sector?: string | null
+  employee_count?: number | null
+  agency?: string | null
+  client_knowledge_status: string
+  client_knowledge_date?: string | null
+  client_knowledge_reference?: string | null
+}
+
+export interface DocumentAttachment {
+  id: string
+  document_type: string
+  file_name: string
+  status: DocumentStatus
+  verification_notes?: string | null
+  expiry_date?: string | null
+  verified_at?: string | null
+  is_expired?: boolean
+}
+
 export interface LoanType {
   id: number
   code: string

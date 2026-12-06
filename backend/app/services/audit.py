@@ -79,6 +79,13 @@ def _dialect_name(db: Session) -> str:
         return ""
 
 
+_HEAD_QUERY = (
+    "SELECT chain_sequence, entry_hash FROM audit_logs "
+    "WHERE chain_sequence IS NOT NULL "
+    "ORDER BY chain_sequence DESC LIMIT 1"
+)
+
+
 def _next_chain(db: Session) -> tuple[int, str]:
     """Retourne (sequence, prev_hash) en verrouillant la tête de chaîne.
 
@@ -87,33 +94,18 @@ def _next_chain(db: Session) -> tuple[int, str]:
     cela, PostgreSQL invalide toute la transaction et l'appelant (par exemple
     une connexion) perd ses écritures déjà faites.
     """
-    dialect = _dialect_name(db)
-    if dialect == "postgresql":
+    if _dialect_name(db) == "postgresql":
         try:
             with db.begin_nested():
-                last = db.execute(
-                    text(
-                        "SELECT chain_sequence, entry_hash FROM audit_logs "
-                        "WHERE chain_sequence IS NOT NULL "
-                        "ORDER BY chain_sequence DESC LIMIT 1 FOR UPDATE"
-                    )
-                ).first()
+                last = db.execute(text(_HEAD_QUERY + " FOR UPDATE")).first()
                 seq = int(db.execute(text("SELECT nextval('audit_logs_chain_seq')")).scalar())
-            if last is not None:
-                return seq, str(last[1] or GENESIS_HASH)
-            return seq, GENESIS_HASH
+            return seq, str(last[1]) if last is not None and last[1] else GENESIS_HASH
         except Exception:
             logger.warning("audit_chain_sequence_unavailable", exc_info=False)
         # Repli applicatif, lui aussi protégé par un point de sauvegarde.
         try:
             with db.begin_nested():
-                last = db.execute(
-                    text(
-                        "SELECT chain_sequence, entry_hash FROM audit_logs "
-                        "WHERE chain_sequence IS NOT NULL "
-                        "ORDER BY chain_sequence DESC LIMIT 1"
-                    )
-                ).first()
+                last = db.execute(text(_HEAD_QUERY)).first()
             if last is not None:
                 return int(last[0]) + 1, str(last[1] or GENESIS_HASH)
         except Exception:

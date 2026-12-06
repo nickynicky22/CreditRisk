@@ -29,38 +29,20 @@ depends_on: Union[str, Sequence[str], None] = None
 
 
 def upgrade() -> None:
+    op.execute("CREATE SEQUENCE IF NOT EXISTS audit_logs_chain_seq")
+    # Recale la séquence sur la tête de chaîne, sans jamais la faire reculer.
     op.execute(
         """
-        DO $$
-        BEGIN
-            IF NOT EXISTS (
-                SELECT 1
-                FROM pg_class c
-                JOIN pg_namespace n ON n.oid = c.relnamespace
-                WHERE c.relkind = 'S'
-                  AND c.relname = 'audit_logs_chain_seq'
-                  AND n.nspname = current_schema()
-            ) THEN
-                EXECUTE 'CREATE SEQUENCE audit_logs_chain_seq';
-            END IF;
-        END $$;
-        """
-    )
-    op.execute(
-        """
-        DO $$
-        DECLARE
-            max_seq bigint;
-            last_seq bigint;
-        BEGIN
-            SELECT COALESCE(MAX(chain_sequence), 0) INTO max_seq FROM audit_logs;
-            IF max_seq > 0 THEN
-                SELECT last_value INTO last_seq FROM audit_logs_chain_seq;
-                IF last_seq < max_seq THEN
-                    PERFORM setval('audit_logs_chain_seq', max_seq, true);
-                END IF;
-            END IF;
-        END $$;
+        SELECT setval(
+            'audit_logs_chain_seq',
+            GREATEST(
+                (SELECT COALESCE(MAX(chain_sequence), 0) FROM audit_logs),
+                last_value
+            ),
+            true
+        )
+        FROM audit_logs_chain_seq
+        WHERE (SELECT COALESCE(MAX(chain_sequence), 0) FROM audit_logs) > 0
         """
     )
     op.execute(

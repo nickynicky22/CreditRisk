@@ -61,6 +61,7 @@ retrait de `trace_notification`.
 | `04_architecture_cible.md` | Architecture cible |
 | `05_cadrage_IA.md` | Options IA, limites PD/LGD |
 | `06_plan_correction.md` | Plan P0 à P3 |
+| `revue_commit_29707bf.md` | Revue du commit, code mort retiré, migrations 0013/0014 vérifiées |
 | `correction_references_bceao.md` | Références citables et non citables |
 | `registre_risques_residuels.md` | Risques ouverts, gravité, preuve, remédiation |
 | `checklist_pilote.md` | Conditions à remplir avant un pilote réel |
@@ -91,9 +92,10 @@ retrait de `trace_notification`.
 **Non prouvé, déclaré comme tel :**
 
 - aucun déploiement sur un serveur distant, aucune CI exécutée sur un runner ;
-- aucun parcours navigateur des formulaires d'upload, de création de compte ou
-  de dérogations ; la vérification du 6 décembre 2026 couvre les trois écrans de
-  consultation du bloc F, pas ces formulaires ;
+- aucun parcours navigateur du panneau de dérogations (aucun dossier de prêt
+  ouvert), de la pagination au-delà d'une page, ni de l'affichage mobile ; le
+  dépôt d'une pièce et la création d'un compte ont été vérifiés le
+  6 décembre 2026 ;
 - aucun annuaire SSO réel, aucun envoi réel de notification client ;
 - aucun modèle statistique calibré : pas de PD, LGD ni perte attendue affichées ;
 - durées de conservation, seuils, plafonds de délégation et codes de refus non

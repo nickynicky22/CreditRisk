@@ -59,5 +59,4 @@ __all__ = [
     "AuditLog", "ModelApproval", "DataQualityCheck",
     "LoginAttempt", "AuthSession",
     "RuleVersion", "Derogation",
-    "Alert", "TreatmentLog",
 ]

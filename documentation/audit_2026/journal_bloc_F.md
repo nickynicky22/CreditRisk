@@ -118,7 +118,25 @@ Deux défauts bloquants ont été trouvés par ce parcours et corrigés :
 Vérifications de support : `alembic current` = `0014_audit_action_vocabulary`,
 `alembic check` sans opération détectée, **317 tests backend réussis**.
 
-Non vérifié dans le navigateur : le dépôt d'une pièce (aucun fichier de test
-chargé), la création d'un compte depuis le formulaire, la pagination au-delà
-d'une page, le panneau de dérogations (aucun dossier de prêt ouvert), l'affichage
-mobile et l'accessibilité.
+### Parcours complémentaires du 6 décembre 2026
+
+- **Dépôt d'une pièce** : compte `analyst` synthétique, client créé pour la
+  session, fichier PDF minimal de 69 octets chargé dans le formulaire.
+  `POST /customers/{id}/documents/upload` répond **201**, le fichier est écrit
+  sous un nom UUID dans `backend/storage/documents/{customer_id}/`, et la ligne
+  apparaît dans le tableau avec le type `cni`, le statut « Reçu » et
+  l'expiration `01 janv. 2030`. Le message « Pièce déposée. Elle reste « Reçu »
+  jusqu'à sa vérification. » s'affiche et le bouton se désactive.
+- **Création d'un compte** : formulaire admin rempli puis soumis ;
+  `POST /users` répond **201**, le compte apparaît en tête de liste (8 comptes),
+  le formulaire est vidé et le rôle revient à `analyst`. Une première tentative
+  avec `verif.created@local.test` a été refusée en **422** par `EmailStr`
+  (domaine réservé `.test`) : le message d'erreur du serveur s'affiche bien dans
+  le formulaire. L'adresse `verif.created@example.com` a été acceptée.
+
+Les comptes de test ont été désactivés et leurs sessions révoquées après le
+parcours. Le client `CR-2026-000004` et sa pièce restent dans la base de
+développement comme données synthétiques.
+
+Non vérifié dans le navigateur : la pagination au-delà d'une page, le panneau de
+dérogations (aucun dossier de prêt ouvert), l'affichage mobile et l'accessibilité.

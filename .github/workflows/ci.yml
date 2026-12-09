@@ -200,6 +200,20 @@ jobs:
   build-images:
     name: Build des images Docker
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: creditrisk
+          POSTGRES_PASSWORD: ci-only-password-0123456789
+          POSTGRES_DB: creditrisk_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U creditrisk -d creditrisk_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
     steps:
       - uses: actions/checkout@v4
 
@@ -212,10 +226,21 @@ jobs:
           echo "UID de l'image API : $uid"
           test "$uid" != "0"
 
+      # Le démarrage synchronise le référentiel : la base doit exister et être
+      # migrée avant la sonde, sinon l'application refuse de démarrer.
+      - name: Préparer la base de la sonde
+        run: |
+          docker run --rm --network host \
+            -e DATABASE_URL=postgresql+psycopg2://creditrisk:ci-only-password-0123456789@127.0.0.1:5432/creditrisk_ci \
+            --entrypoint python creditrisk-api:ci -m alembic upgrade head
+
       - name: Sonde de vivacité de l'image API
         run: |
-          docker run -d --name api-ci -p 8000:8000 creditrisk-api:ci
-          for i in $(seq 1 30); do
+          docker run -d --name api-ci --network host \
+            -e DATABASE_URL=postgresql+psycopg2://creditrisk:ci-only-password-0123456789@127.0.0.1:5432/creditrisk_ci \
+            -e JWT_SECRET_KEY=ci-only-secret-0123456789-abcdefghijklmnop \
+            creditrisk-api:ci
+          for i in $(seq 1 40); do
             if curl -fsS http://127.0.0.1:8000/health/live >/dev/null; then
               echo "Vivacité confirmée après ${i} s"
               break
@@ -224,6 +249,7 @@ jobs:
           done
           docker logs api-ci | tail -20
           curl -fsS http://127.0.0.1:8000/health/live
+          curl -fsS http://127.0.0.1:8000/health/ready
           docker rm -f api-ci
 
       - name: Image frontend et reverse proxy

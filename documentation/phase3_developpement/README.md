@@ -32,6 +32,12 @@ CI, `.gitignore` et configuration gitleaks.
 - Correction d'un nom de variable qui masquait le module `status` de FastAPI
   sur le chemin 404 de la mise à jour de connaissance client.
 - Création du dépôt GitHub privé et publication de `main`.
+- Remplacement de `python-jose` par `PyJWT` (bibliothèque maintenue) pour la
+  signature et la vérification des jetons.
+- Recalage des séquences du seed de référence (`setval`) pour éviter un conflit
+  de clé primaire à la synchronisation suivante.
+- Sonde `/health/ready` ajoutée au job `build-images` de la CI, avec une base
+  migrée avant le démarrage du conteneur.
 
 ## Vérifications
 

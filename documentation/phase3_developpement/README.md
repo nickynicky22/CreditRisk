@@ -41,6 +41,9 @@ CI, `.gitignore` et configuration gitleaks.
 - Actions GitHub montées de `checkout@v4`, `setup-python@v5` et `setup-node@v4`
   vers `@v7`. Ces versions tournent sur Node.js 24, car Node.js 20 n'est plus
   disponible sur les runners depuis le 23 septembre 2026.
+- Actions tierces épinglées sur l'empreinte de commit complète (SHA) au lieu
+  d'un tag. Un tag peut être déplacé, un commit non. Le commentaire `# v7`
+  garde la version lisible ; `git ls-remote <dépôt> refs/tags/v7` donne le SHA.
 
 ## Vérifications
 

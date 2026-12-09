@@ -1273,7 +1273,7 @@ def update_client_knowledge(
 
     return {
         "application_id": str(application.id),
-        "client_knowledge_status": status,
+        "client_knowledge_status": knowledge_status,
         "client_knowledge_date": str(date) if date else None,
         "client_knowledge_reference": reference,
     }

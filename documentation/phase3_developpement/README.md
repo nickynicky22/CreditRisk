@@ -38,6 +38,9 @@ CI, `.gitignore` et configuration gitleaks.
   de clé primaire à la synchronisation suivante.
 - Sonde `/health/ready` ajoutée au job `build-images` de la CI, avec une base
   migrée avant le démarrage du conteneur.
+- Actions GitHub montées de `checkout@v4`, `setup-python@v5` et `setup-node@v4`
+  vers `@v7`. Ces versions tournent sur Node.js 24, car Node.js 20 n'est plus
+  disponible sur les runners depuis le 23 septembre 2026.
 
 ## Vérifications
 

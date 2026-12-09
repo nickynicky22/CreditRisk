@@ -41,4 +41,16 @@ INSERT INTO "credit_rating_scale" ("id", "grade", "min_pd", "max_pd", "label", "
 INSERT INTO "credit_rating_scale" ("id", "grade", "min_pd", "max_pd", "label", "display_order") VALUES (9, 'C', 0.3500, 0.6000, 'Risque sévère', 9) ON CONFLICT DO NOTHING;
 INSERT INTO "credit_rating_scale" ("id", "grade", "min_pd", "max_pd", "label", "display_order") VALUES (10, 'D', 0.6000, 1.0000, 'Défaut probable', 10) ON CONFLICT DO NOTHING;
 
+-- Les identifiants ci-dessus sont explicites : sans recalage, la prochaine
+-- insertion automatique (synchronisation du référentiel, tests) réutilise un
+-- identifiant déjà pris et viole la clé primaire.
+SELECT setval(pg_get_serial_sequence('decision_rules', 'id'),
+              COALESCE((SELECT MAX(id) FROM decision_rules), 0) + 1, false);
+SELECT setval(pg_get_serial_sequence('regulatory_usury_rates', 'id'),
+              COALESCE((SELECT MAX(id) FROM regulatory_usury_rates), 0) + 1, false);
+SELECT setval(pg_get_serial_sequence('loan_types', 'id'),
+              COALESCE((SELECT MAX(id) FROM loan_types), 0) + 1, false);
+SELECT setval(pg_get_serial_sequence('credit_rating_scale', 'id'),
+              COALESCE((SELECT MAX(id) FROM credit_rating_scale), 0) + 1, false);
+
 COMMIT;

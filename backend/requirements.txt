@@ -6,7 +6,9 @@ pydantic>=2.0
 pydantic-settings==2.15.0
 passlib[bcrypt]==1.7.4
 bcrypt==4.0.1
-python-jose[cryptography]==3.5.0
+# JWT HS256 : PyJWT est maintenu, contrairement à python-jose (et sa
+# dépendance ecdsa) qui n'ont plus de version corrigée.
+PyJWT==2.15.1
 python-multipart
 httpx==0.28.1
 # LOT 5 — migrations versionnées, montée et descente testées.

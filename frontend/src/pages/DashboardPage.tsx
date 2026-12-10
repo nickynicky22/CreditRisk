@@ -8,6 +8,8 @@ import { RiskDonut } from '../components/RiskDonut'
 import { extractErrorMessage } from '../api/client'
 import { SEGMENT_LABELS, STATUS_LABELS } from '../lib/formatters'
 import { useAuth } from '../context/AuthContext'
+import { Alert } from '../components/ui/Alert'
+import { TableShell } from '../components/ui/TableShell'
 
 function profileForRole(role: Role | null): string | null {
   if (!role) return null
@@ -35,8 +37,7 @@ function IndicatorTable({ indicators }: { indicators: Record<string, ReportingIn
   return (
     <div className="bg-[var(--color-ivory-raised)] border border-[var(--color-line)] rounded-sm p-6 mb-6">
       <h2 className="font-display text-lg mb-3">Indicateurs (formule, période, population)</h2>
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm">
+      <TableShell label="Indicateurs, formule, période et population" minWidth="44rem">
           <thead>
             <tr className="text-left text-xs uppercase tracking-wide text-[var(--color-mineral)]">
               <th className="py-2 pr-3">Indicateur</th>
@@ -59,8 +60,7 @@ function IndicatorTable({ indicators }: { indicators: Record<string, ReportingIn
               </tr>
             ))}
           </tbody>
-        </table>
-      </div>
+      </TableShell>
     </div>
   )
 }
@@ -93,7 +93,7 @@ export function DashboardPage() {
 
   if (profile) {
     return (
-      <div className="px-10 py-12 max-w-6xl mx-auto">
+      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 md:px-10 md:py-12">
         <div className="flex items-center justify-between mb-4">
           <h1 className="font-display text-2xl">Tableau de bord — {report?.label || profile}</h1>
           {role === 'analyst' && (
@@ -112,7 +112,7 @@ export function DashboardPage() {
             Vue direction : agrégats uniquement, sans données nominatives.
           </div>
         )}
-        {error && <p style={{ color: 'var(--color-risk-tres-eleve)' }} className="mb-4">{error}</p>}
+        {error && <Alert>{error}</Alert>}
         {!report ? (
           <p className="text-[var(--color-mineral)]">Chargement...</p>
         ) : (
@@ -169,14 +169,14 @@ export function DashboardPage() {
   const pmStatuses = stats?.status_breakdown_by_client_type?.personne_morale ?? {}
 
   return (
-    <div className="px-10 py-12 max-w-5xl mx-auto">
+    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 md:px-10 md:py-12">
       <div className="flex items-center justify-between mb-6">
         <h1 className="font-display text-2xl">Tableau de bord</h1>
         <Link to="/loans/new" className="bg-[var(--color-charcoal)] text-[var(--color-ivory)] px-4 py-2 rounded-sm text-sm font-medium">
           Nouvelle demande de crédit
         </Link>
       </div>
-      {error && <p style={{ color: 'var(--color-risk-tres-eleve)' }} className="mb-4">{error}</p>}
+      {error && <Alert>{error}</Alert>}
       {!stats ? (
         <p className="text-[var(--color-mineral)]">Chargement...</p>
       ) : (
@@ -187,7 +187,7 @@ export function DashboardPage() {
             <StatCard label="Indice de risque moyen — particuliers" value={ppScore !== null ? ppScore.toFixed(0) : '—'} sublabel="issu de règles, sur 850" />
             <StatCard label="En revue" value={String(pendingReview)} />
           </div>
-          <div className="grid grid-cols-2 gap-4 mb-8">
+          <div className="grid grid-cols-1 gap-4 mb-8 sm:grid-cols-2">
             <StatCard label="Clients particuliers" value={String(ppCustomers)} />
             <StatCard label="Clients entreprises" value={String(pmCustomers)} />
             <StatCard label="Entreprises — 2e validation attendue" value={String(stats.company_pending_second_validation)} />
@@ -215,7 +215,7 @@ export function DashboardPage() {
               </ul>
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
             <div className="bg-[var(--color-ivory-raised)] border border-[var(--color-line)] rounded-sm p-6">
               <h2 className="font-display text-lg mb-4">Répartition des risques — particuliers</h2>
               <RiskDonut distribution={stats.risk_distribution} />

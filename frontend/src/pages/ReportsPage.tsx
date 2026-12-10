@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { getDataQuality, getMonthlyState, monthlyExportUrl } from '../api/reporting'
 import { extractErrorMessage } from '../api/client'
+import { Alert } from '../components/ui/Alert'
+import { TableShell } from '../components/ui/TableShell'
 
 function formatValue(value: unknown): string {
   if (value === null || value === undefined) return '—'
@@ -20,8 +22,7 @@ function KeyValueTable({ title, payload }: { title: string; payload: unknown }) 
   return (
     <section>
       <h2 className="font-display text-lg mb-3">{title}</h2>
-      <div className="border border-[var(--color-line)] rounded-sm overflow-hidden">
-        <table className="w-full text-sm">
+      <TableShell label={title} minWidth="28rem">
           <tbody>
             {Object.entries(payload as Record<string, unknown>).map(([key, value]) => (
               <tr key={key} className="border-t border-[var(--color-line)] first:border-t-0 align-top">
@@ -30,8 +31,7 @@ function KeyValueTable({ title, payload }: { title: string; payload: unknown }) 
               </tr>
             ))}
           </tbody>
-        </table>
-      </div>
+      </TableShell>
     </section>
   )
 }
@@ -58,7 +58,7 @@ export function ReportsPage() {
   useEffect(() => { load() }, [load])
 
   return (
-    <div className="px-10 py-12 max-w-5xl mx-auto">
+    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 md:px-10 md:py-12">
       <div className="flex items-end justify-between gap-6 mb-2">
         <div>
           <h1 className="font-display text-2xl">Rapports</h1>
@@ -80,7 +80,7 @@ export function ReportsPage() {
         <a href={monthlyExportUrl('pdf', month)} className="border border-[var(--color-charcoal)] px-4 py-2 rounded-sm text-sm">Export PDF</a>
       </div>
 
-      {error && <p className="text-sm mb-6" style={{ color: 'var(--color-risk-tres-eleve)' }}>{error}</p>}
+      {error && <Alert>{error}</Alert>}
 
       {!loading && !error && (
         <div className="space-y-10">

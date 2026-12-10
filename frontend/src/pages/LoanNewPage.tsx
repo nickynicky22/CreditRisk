@@ -8,6 +8,8 @@ import { RiskIndex } from '../components/RiskIndex'
 import { StressScenarios } from '../components/StressScenarios'
 import { AnnotationTag } from '../components/AnnotationTag'
 import { formatFcfa, formatPercent, riskColorVar, decisionColorVar, DECISION_LABELS, RISK_LABELS } from '../lib/formatters'
+import { Alert } from '../components/ui/Alert'
+import { Button } from '../components/ui/Button'
 
 const LOAN_PURPOSES: { value: LoanPurpose; label: string }[] = [
   { value: 'consommation_courante', label: 'Consommation courante' },
@@ -54,13 +56,14 @@ export function LoanNewPage() {
   const [result, setResult] = useState<DecisionEngineResult | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
 
   useEffect(() => {
     listLoanTypes().then(setLoanTypes).catch((err) => setError(extractErrorMessage(err)))
     if (!preselectedCustomerId) {
       listCustomers(undefined, undefined, 1, 200)
         .then((result) => setCustomers(result.items))
-        .catch(() => {})
+        .catch((err) => setError(extractErrorMessage(err)))
     }
   }, [preselectedCustomerId])
 
@@ -70,13 +73,31 @@ export function LoanNewPage() {
 
   const selectedLoanType = loanTypes.find((lt) => lt.id === loanTypeId)
 
+  // Validation côté client : elle nomme le champ fautif et place le focus
+  // dessus. Le serveur reste l'autorité finale (règles et plafond d'usure).
+  function validate(): boolean {
+    const next: Record<string, string> = {}
+    if (!customerId) next.customer = 'Sélectionnez un client.'
+    if (!loanTypeId) next.loanType = 'Sélectionnez un type de prêt.'
+    if (!amount || amount <= 0) next.amount = 'Saisissez un montant supérieur à zéro.'
+    if (!duration || duration < 1) next.duration = 'La durée doit être d’au moins 1 mois.'
+    else if (selectedLoanType && duration > selectedLoanType.max_duration_months) {
+      next.duration = `La durée maximale pour ce type de prêt est de ${selectedLoanType.max_duration_months} mois.`
+    }
+    if (rate < 0) next.rate = 'Le taux ne peut pas être négatif.'
+    setFieldErrors(next)
+    const first = ['customer', 'loanType', 'amount', 'duration', 'rate'].find((key) => next[key])
+    if (first) document.getElementById(`loan-${first}`)?.focus()
+    return Object.keys(next).length === 0
+  }
+
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
-    if (!loanTypeId) return
+    if (!validate()) return
     setError(null); setLoading(true); setResult(null)
     try {
       const res = await createLoanApplication({
-        customer_id: customerId, loan_type_id: loanTypeId,        requested_amount_fcfa: amount,
+        customer_id: customerId, loan_type_id: Number(loanTypeId), requested_amount_fcfa: amount,
         duration_months: duration, proposed_rate_percent: rate, loan_purpose: purpose,
         fees_fcfa: fees, insurance_fcfa: insurance, commission_fcfa: commission, other_fees_fcfa: otherFees,
         collateral: wantsCollateral ? [collateral] : [],
@@ -94,7 +115,7 @@ export function LoanNewPage() {
       const application = result.application
       const analysis = result.company_analysis
       return (
-        <div className="px-10 py-12 max-w-2xl mx-auto">
+        <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6 md:px-10 md:py-12">
           <p className="font-mono-num text-xs uppercase tracking-widest text-[var(--color-mineral)] mb-1">Dossier entreprise {application.id.slice(0, 8)}</p>
           <h1 className="font-display text-3xl mb-1">Dossier entreprise enregistré</h1>
           <p className="text-sm text-[var(--color-mineral)] mb-3">
@@ -118,7 +139,7 @@ export function LoanNewPage() {
               L'analyse par ratios est disponible dans le dossier ; la décision exige deux validations.
             </p>
             {analysis && (
-              <div className="grid grid-cols-2 gap-4 text-sm">
+              <div className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
                 <div>
                   <p className="text-xs font-mono-num uppercase tracking-wide text-[var(--color-mineral)] mb-1">Référentiel</p>
                   <p>{analysis.referential.code}</p>
@@ -159,7 +180,7 @@ export function LoanNewPage() {
     const vigilance = factors.filter((_, i) => i >= Math.ceil(factors.length / 2))
 
     return (
-      <div className="px-10 py-12 max-w-2xl mx-auto">
+      <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6 md:px-10 md:py-12">
         <p className="font-mono-num text-xs uppercase tracking-widest text-[var(--color-mineral)] mb-1">Dossier {application.id.slice(0, 8)}</p>
         <h1 className="font-display text-3xl mb-1">Résultat de l'analyse</h1>
         <p className="text-sm text-[var(--color-mineral)] mb-3">{formatFcfa(application.requested_amount_fcfa)} demandés sur {application.duration_months} mois</p>
@@ -214,7 +235,7 @@ export function LoanNewPage() {
         </div>
 
         {a && (
-          <div className="editorial-rule pt-8 mb-10 grid grid-cols-2 gap-6">
+          <div className="editorial-rule pt-8 mb-10 grid grid-cols-1 gap-6 sm:grid-cols-2">
             <div><p className={labelClass}>Taux d'endettement (DTI)</p><p className="font-mono-num text-lg">{formatPercent(a.dti_ratio)}</p></div>
             <div><p className={labelClass}>Reste à vivre</p><p className="font-mono-num text-lg">{formatFcfa(a.remaining_living_amount_fcfa)}</p></div>
             <div><p className={labelClass}>Mensualité estimée</p><p className="font-mono-num text-lg">{formatFcfa(a.new_installment_fcfa)}</p></div>
@@ -241,7 +262,7 @@ export function LoanNewPage() {
   }
 
   return (
-    <div className="px-10 py-12 max-w-xl mx-auto">
+    <div className="mx-auto max-w-xl px-4 py-8 sm:px-6 md:px-10 md:py-12">
       <h1 className="font-display text-3xl mb-8">Nouvelle demande de crédit</h1>
       <form onSubmit={handleSubmit} className="space-y-8">
         <div>
@@ -252,39 +273,53 @@ export function LoanNewPage() {
             </div>
           ) : (
             <div>
-              <label className={labelClass}>Client</label>
-              <select required className={inputClass} value={customerId} onChange={(e) => setCustomerId(e.target.value)}>
+              <label className={labelClass} htmlFor="loan-customer">Client</label>
+              <select id="loan-customer" required className={inputClass} aria-invalid={fieldErrors.customer ? true : undefined} aria-describedby={fieldErrors.customer ? 'loan-customer-error' : undefined} value={customerId} onChange={(e) => setCustomerId(e.target.value)}>
                 <option value="">— Sélectionner —</option>
                 {customers.map((c) => (
                   <option key={c.id} value={c.id}>{c.client_type === 'personne_morale' ? c.company_name : `${c.first_name} ${c.last_name}`} ({c.customer_number})</option>
                 ))}
               </select>
+              {fieldErrors.customer && <p id="loan-customer-error" className="mt-1 text-xs" style={{ color: 'var(--color-risk-tres-eleve)' }}>{fieldErrors.customer}</p>}
             </div>
           )}
         </div>
 
-        <div className="grid grid-cols-2 gap-5">
-          <div className="col-span-2">
-            <label className={labelClass}>Type de prêt</label>
-            <select required className={inputClass} value={loanTypeId} onChange={(e) => setLoanTypeId(Number(e.target.value))}>
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+          <div className="col-span-1 sm:col-span-2">
+            <label className={labelClass} htmlFor="loan-loanType">Type de prêt</label>
+            <select id="loan-loanType" required className={inputClass} aria-invalid={fieldErrors.loanType ? true : undefined} aria-describedby={fieldErrors.loanType ? 'loan-loanType-error' : undefined} value={loanTypeId} onChange={(e) => setLoanTypeId(Number(e.target.value))}>
               <option value="">— Sélectionner —</option>
               {loanTypes.map((lt) => <option key={lt.id} value={lt.id}>{lt.label_fr} ({lt.min_rate_percent}%–{lt.max_rate_percent}%, max {lt.max_duration_months} mois)</option>)}
             </select>
+            {fieldErrors.loanType && <p id="loan-loanType-error" className="mt-1 text-xs" style={{ color: 'var(--color-risk-tres-eleve)' }}>{fieldErrors.loanType}</p>}
           </div>
-          <div className="col-span-2">
-            <label className={labelClass}>Objet du crédit</label>
-            <select required className={inputClass} value={purpose} onChange={(e) => setPurpose(e.target.value as LoanPurpose)}>
+          <div className="col-span-1 sm:col-span-2">
+            <label className={labelClass} htmlFor="loan-purpose">Objet du crédit</label>
+            <select id="loan-purpose" required className={inputClass} value={purpose} onChange={(e) => setPurpose(e.target.value as LoanPurpose)}>
               {LOAN_PURPOSES.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
             </select>
           </div>
-          <div><label className={labelClass}>Montant demandé (FCFA)</label><input required type="number" min={1} className={inputClass} value={amount} onChange={(e) => setAmount(Number(e.target.value))} /></div>
-          <div><label className={labelClass}>Durée (mois)</label><input required type="number" min={1} max={selectedLoanType?.max_duration_months} className={inputClass} value={duration} onChange={(e) => setDuration(Number(e.target.value))} /></div>
-          <div className="col-span-2"><label className={labelClass}>Taux nominal proposé (%)</label><input required type="number" step="0.1" min={0} className={inputClass} value={rate} onChange={(e) => setRate(Number(e.target.value))} /></div>
+          <div>
+            <label className={labelClass} htmlFor="loan-amount">Montant demandé (FCFA)</label>
+            <input id="loan-amount" required type="number" min={1} className={inputClass} aria-invalid={fieldErrors.amount ? true : undefined} aria-describedby={fieldErrors.amount ? 'loan-amount-error' : undefined} value={amount} onChange={(e) => setAmount(Number(e.target.value))} />
+            {fieldErrors.amount && <p id="loan-amount-error" className="mt-1 text-xs" style={{ color: 'var(--color-risk-tres-eleve)' }}>{fieldErrors.amount}</p>}
+          </div>
+          <div>
+            <label className={labelClass} htmlFor="loan-duration">Durée (mois)</label>
+            <input id="loan-duration" required type="number" min={1} max={selectedLoanType?.max_duration_months} className={inputClass} aria-invalid={fieldErrors.duration ? true : undefined} aria-describedby={fieldErrors.duration ? 'loan-duration-error' : undefined} value={duration} onChange={(e) => setDuration(Number(e.target.value))} />
+            {fieldErrors.duration && <p id="loan-duration-error" className="mt-1 text-xs" style={{ color: 'var(--color-risk-tres-eleve)' }}>{fieldErrors.duration}</p>}
+          </div>
+          <div className="col-span-1 sm:col-span-2">
+            <label className={labelClass} htmlFor="loan-rate">Taux nominal proposé (%)</label>
+            <input id="loan-rate" required type="number" step="0.1" min={0} className={inputClass} aria-invalid={fieldErrors.rate ? true : undefined} aria-describedby={fieldErrors.rate ? 'loan-rate-error' : undefined} value={rate} onChange={(e) => setRate(Number(e.target.value))} />
+            {fieldErrors.rate && <p id="loan-rate-error" className="mt-1 text-xs" style={{ color: 'var(--color-risk-tres-eleve)' }}>{fieldErrors.rate}</p>}
+          </div>
           <div><label className={labelClass}>Frais de dossier (FCFA)</label><input type="number" min={0} className={inputClass} value={fees} onChange={(e) => setFees(Number(e.target.value))} /></div>
           <div><label className={labelClass}>Assurance emprunteur (FCFA)</label><input type="number" min={0} className={inputClass} value={insurance} onChange={(e) => setInsurance(Number(e.target.value))} /></div>
           <div><label className={labelClass}>Commissions (FCFA)</label><input type="number" min={0} className={inputClass} value={commission} onChange={(e) => setCommission(Number(e.target.value))} /></div>
           <div><label className={labelClass}>Autres frais (FCFA)</label><input type="number" min={0} className={inputClass} value={otherFees} onChange={(e) => setOtherFees(Number(e.target.value))} /></div>
-          <p className="col-span-2 text-xs text-[var(--color-mineral)]">
+          <p className="col-span-1 text-xs text-[var(--color-mineral)] sm:col-span-2">
             Le TEG est calculé sur le net mis à disposition (montant moins frais, commissions et autres frais)
             et sur des échéances incluant l'assurance. Le plafond d'usure s'applique à ce TEG, pas au taux nominal.
           </p>
@@ -296,7 +331,7 @@ export function LoanNewPage() {
             Ce dossier est adossé à une garantie
           </label>
           {wantsCollateral && (
-            <div className="grid grid-cols-2 gap-4 bg-[var(--color-ivory-raised)] border border-[var(--color-line)] rounded-sm p-4">
+            <div className="grid grid-cols-1 gap-4 bg-[var(--color-ivory-raised)] border border-[var(--color-line)] rounded-sm p-4 sm:grid-cols-2">
               <div>
                 <label className={labelClass}>Type de garantie</label>
                 <select className={inputClass} value={collateral.collateral_type} onChange={(e) => setCollateral((c) => ({ ...c, collateral_type: e.target.value as CollateralType }))}>
@@ -326,7 +361,7 @@ export function LoanNewPage() {
                 <input required={selectedCustomer?.client_type === 'personne_morale'} type="number" min={1} className={inputClass} value={collateral.lien_rank ?? ''} onChange={(e) => setCollateral((c) => ({ ...c, lien_rank: e.target.value === '' ? undefined : Number(e.target.value) }))} />
               </div>
               {selectedCustomer?.client_type === 'personne_morale' && (
-                <p className="col-span-2 text-xs text-[var(--color-mineral)]">
+                <p className="col-span-1 text-xs text-[var(--color-mineral)] sm:col-span-2">
                   Pour une personne morale, la valeur estimée, la date d'évaluation, la quotité retenue
                   et le rang sont exigés. Une valeur absente n'est jamais remplacée par 70 % ou 1.
                 </p>
@@ -335,11 +370,11 @@ export function LoanNewPage() {
           )}
         </div>
 
-        {error && <p className="text-sm" style={{ color: 'var(--color-risk-tres-eleve)' }}>{error}</p>}
+        {error && <Alert>{error}</Alert>}
 
-        <button type="submit" disabled={loading || !customerId} className="bg-[var(--color-charcoal)] text-[var(--color-ivory)] px-6 py-2.5 rounded-sm font-medium disabled:opacity-40">
+        <Button type="submit" disabled={loading || !customerId} className="px-6 py-2.5">
           {loading ? 'Analyse en cours...' : 'Analyser le dossier'}
-        </button>
+        </Button>
       </form>
     </div>
   )

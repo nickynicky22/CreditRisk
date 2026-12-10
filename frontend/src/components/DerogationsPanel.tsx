@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { approveDerogation, createDerogation, listDerogations, type Derogation } from '../api/governance'
 import { extractErrorMessage } from '../api/client'
+import { Alert } from './ui/Alert'
 import { useAuth } from '../context/AuthContext'
 
 const REQUEST_ROLES = ['analyst', 'supervisor', 'pme_director', 'credit_committee', 'risques']
@@ -85,7 +86,7 @@ export function DerogationsPanel({ applicationId, applicationStatus, dtiBeforePe
       </p>
 
       {loading && <p className="text-sm text-[var(--color-mineral)]">Chargement...</p>}
-      {error && <p className="text-sm mb-3" style={{ color: 'var(--color-risk-tres-eleve)' }}>{error}</p>}
+      {error && <Alert>{error}</Alert>}
 
       {!loading && derogations.length === 0 && (
         <p className="text-sm text-[var(--color-mineral)] mb-4">Aucune dérogation pour ce dossier.</p>

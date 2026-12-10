@@ -45,6 +45,25 @@ CI, `.gitignore` et configuration gitleaks.
   d'un tag. Un tag peut être déplacé, un commit non. Le commentaire `# v7`
   garde la version lisible ; `git ls-remote <dépôt> refs/tags/v7` donne le SHA.
 
+## Ce qui a été ajouté au titre de la phase 3.2 (frontend)
+
+- `src/components/ui/` — quatre composants réutilisables : `Button`, `TextField`,
+  `Alert` et `TableShell`. Les champs portent libellé, aide et erreur reliés par
+  `aria-describedby`.
+- En-tête adaptatif : menu déroulant sous 768 px, cible tactile de 36 px,
+  `aria-expanded` et libellé sur le bouton.
+- Tableaux dans un conteneur `overflow-x-auto` : ils défilent au lieu de déborder.
+- Marges de page `px-4` / `sm:px-6` / `md:px-10` et grilles de formulaire en une
+  colonne sur mobile.
+- Messages d'état en `role="alert"` (erreur) ou `role="status"` (succès), et
+  chargement de session visible au lieu d'une page blanche.
+- Lien d'évitement « Aller au contenu », focus visible sur tous les éléments,
+  couleur minérale assombrie pour un contraste ≥ 4,5:1 sur l'ivoire.
+- Validation côté client de la demande de crédit : client, type de prêt,
+  montant, durée, taux. Le focus va au premier champ fautif.
+- Découpage du code par page (`React.lazy` + `Suspense`) et préconnexion aux
+  polices. Le paquet d'entrée passe sous 310 kB.
+
 ## Vérifications
 
 | Contrôle | Résultat |
@@ -52,5 +71,7 @@ CI, `.gitignore` et configuration gitleaks.
 | `ruff check app tests` | 0 erreur |
 | `python -c "import app.main"` | OK |
 | `npm run lint` | 0 erreur, 1 avertissement (fast refresh) |
+| `npm run build` | OK, 38 fichiers vérifiés par TypeScript |
+| Page de connexion à 390 px | affichée, pas de défilement horizontal |
 | `pytest tests/test_lot_http_endpoints.py` | 3 réussis |
 | `docker compose config` (staging et production) | valides |

@@ -5,6 +5,8 @@ import { extractErrorMessage } from '../api/client'
 import { useAuth } from '../context/AuthContext'
 import type { CustomerDetail, DocumentAttachment } from '../types'
 import { CLIENT_TYPE_LABELS, SEGMENT_LABELS, formatDate } from '../lib/formatters'
+import { Alert } from '../components/ui/Alert'
+import { TableShell } from '../components/ui/TableShell'
 
 const DOCUMENT_TYPES = [
   'cni', 'passeport', 'titre_sejour', 'justificatif_domicile', 'bulletin_salaire',
@@ -104,10 +106,10 @@ export function CustomerDetailPage() {
     }
   }
 
-  if (loading) return <div className="px-10 py-12 text-sm text-[var(--color-mineral)]">Chargement...</div>
+  if (loading) return <div role="status" className="px-4 py-8 text-sm text-[var(--color-mineral)] sm:px-6 md:px-10">Chargement...</div>
   if (!customer) {
     return (
-      <div className="px-10 py-12 max-w-3xl mx-auto">
+      <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 md:px-10 md:py-12">
         <p className="text-sm" style={{ color: 'var(--color-risk-tres-eleve)' }}>{error ?? 'Client introuvable.'}</p>
         <Link to="/customers" className="text-sm underline mt-4 inline-block">Retour aux clients</Link>
       </div>
@@ -115,12 +117,12 @@ export function CustomerDetailPage() {
   }
 
   return (
-    <div className="px-10 py-12 max-w-5xl mx-auto">
+    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 md:px-10 md:py-12">
       <Link to="/customers" className="text-xs font-mono-num uppercase tracking-wide text-[var(--color-mineral)] hover:text-[var(--color-charcoal)]">
         ← Clients
       </Link>
 
-      <div className="flex items-start justify-between gap-6 mt-4 mb-8">
+      <div className="flex flex-col items-start justify-between gap-4 mt-4 mb-8 sm:flex-row sm:gap-6">
         <div>
           <p className="text-[0.65rem] font-mono-num uppercase tracking-widest text-[var(--color-mineral)]">{customer.customer_number}</p>
           <h1 className="font-display text-2xl mt-1">{displayName(customer)}</h1>
@@ -144,7 +146,7 @@ export function CustomerDetailPage() {
         </div>
       </div>
 
-      {error && <p className="text-sm mb-4" style={{ color: 'var(--color-risk-tres-eleve)' }}>{error}</p>}
+      {error && <Alert>{error}</Alert>}
 
       <div className="editorial-rule pt-8 mb-8 grid grid-cols-2 md:grid-cols-4 gap-6">
         <div>
@@ -175,8 +177,7 @@ export function CustomerDetailPage() {
 
       <section className="mb-10">
         <h2 className="font-display text-lg mb-4">Pièces justificatives</h2>
-        <div className="border border-[var(--color-line)] rounded-sm overflow-hidden">
-          <table className="w-full text-sm">
+        <TableShell label="Pièces justificatives du client" minWidth="32rem">
             <thead className="bg-[var(--color-charcoal)] text-[var(--color-ivory)] text-left">
               <tr>
                 <th className="px-4 py-2 font-medium">Type</th>
@@ -203,9 +204,8 @@ export function CustomerDetailPage() {
                 </tr>
               ))}
             </tbody>
-          </table>
-        </div>
-        <p className="text-[11px] text-[var(--color-mineral)] mt-2">
+        </TableShell>
+        <p className="text-xs text-[var(--color-mineral)] mt-2">
           Le chemin de stockage du fichier n'est pas exposé dans cette vue. La vérification d'une pièce est une action distincte, non proposée ici.
         </p>
       </section>
@@ -233,8 +233,8 @@ export function CustomerDetailPage() {
                 className="w-full text-xs" />
             </div>
             <div className="md:col-span-3">
-              {uploadError && <p className="text-sm mb-3" style={{ color: 'var(--color-risk-tres-eleve)' }}>{uploadError}</p>}
-              {uploadNotice && <p className="text-sm mb-3" style={{ color: 'var(--color-trust-green)' }}>{uploadNotice}</p>}
+              {uploadError && <Alert>{uploadError}</Alert>}
+              {uploadNotice && <Alert variant="success">{uploadNotice}</Alert>}
               <button type="submit" disabled={uploading || !file}
                 className="bg-[var(--color-charcoal)] text-[var(--color-ivory)] px-4 py-2 rounded-sm text-sm font-medium disabled:opacity-40">
                 {uploading ? 'Dépôt...' : 'Déposer la pièce'}

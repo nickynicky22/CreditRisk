@@ -6,6 +6,8 @@ import type { ClientType, Customer } from '../types'
 import { formatDate, CLIENT_TYPE_LABELS } from '../lib/formatters'
 import { extractErrorMessage } from '../api/client'
 import { useAuth } from '../context/AuthContext'
+import { Alert } from '../components/ui/Alert'
+import { TableShell } from '../components/ui/TableShell'
 
 const CLIENT_FILTERS: { value: '' | ClientType; label: string }[] = [
   { value: '', label: 'Tous' },
@@ -55,7 +57,7 @@ export function CustomersListPage() {
   }
 
   return (
-    <div className="px-10 py-12 max-w-5xl mx-auto">
+    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 md:px-10 md:py-12">
       <div className="flex items-center justify-between mb-6">
         <h1 className="font-display text-2xl text-[var(--color-charcoal)]">Clients</h1>
         {canWrite && (
@@ -91,10 +93,9 @@ export function CustomersListPage() {
         </button>
       </form>
 
-      {error && <p style={{ color: 'var(--color-risk-tres-eleve)' }} className="mb-4">{error}</p>}
+      {error && <Alert>{error}</Alert>}
 
-      <div className="bg-[var(--color-ivory-raised)] border border-[var(--color-line)] rounded-sm overflow-hidden">
-        <table className="w-full text-sm">
+      <TableShell label="Liste des clients">
           <thead className="bg-[var(--color-charcoal)] text-[var(--color-ivory)] text-left">
             <tr>
               <th className="px-4 py-2 font-medium">N° Client</th>
@@ -123,10 +124,9 @@ export function CustomersListPage() {
               </tr>
             ))}
           </tbody>
-        </table>
-      </div>
+      </TableShell>
 
-      <div className="flex items-center justify-between mt-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 mt-4">
         <p className="text-xs text-[var(--color-mineral)] font-mono-num">
           {total} client{total > 1 ? 's' : ''}
         </p>

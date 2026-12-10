@@ -16,6 +16,7 @@ import {
   DECISION_LABELS, STATUS_LABELS, CLIENT_TYPE_LABELS, RISK_LABELS,
 } from '../lib/formatters'
 import { extractErrorMessage } from '../api/client'
+import { Alert } from '../components/ui/Alert'
 import { useAuth } from '../context/AuthContext'
 
 const RATIO_KEYS = [
@@ -239,8 +240,14 @@ export function LoanDetailPage() {
     }
   }
 
-  if (error && !data) return <div className="px-10 py-12"><p style={{ color: 'var(--color-risk-tres-eleve)' }}>{error}</p></div>
-  if (!data) return <div className="px-10 py-12"><p className="text-[var(--color-mineral)]">Chargement...</p></div>
+  if (error && !data) {
+    return (
+      <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 md:px-10 md:py-12">
+        <Alert>{error}</Alert>
+      </div>
+    )
+  }
+  if (!data) return <div role="status" className="px-4 py-8 text-sm text-[var(--color-mineral)] sm:px-6 md:px-10">Chargement...</div>
 
   const { application, factors } = data
   const isCompany = data.client_type === 'personne_morale'
@@ -270,8 +277,8 @@ export function LoanDetailPage() {
   const vigilance = factors.filter((_, i) => i >= Math.ceil(factors.length / 2))
 
   return (
-    <div className="px-10 py-12 max-w-3xl mx-auto">
-      <div className="flex items-center justify-between mb-1">
+    <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 md:px-10 md:py-12">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
         <p className="font-mono-num text-xs uppercase tracking-widest text-[var(--color-mineral)]">
           {isCompany ? 'Dossier entreprise' : 'Dossier de crédit'} · {CLIENT_TYPE_LABELS[data.client_type]}
         </p>
@@ -374,7 +381,7 @@ export function LoanDetailPage() {
               )}
               <textarea required minLength={5} placeholder="Justification de la validation..." value={justification} onChange={(e) => setJustification(e.target.value)}
                 className="w-full border border-[var(--color-line)] rounded-sm px-3 py-2 text-sm mb-4 h-24 bg-white" />
-              {error && <p className="text-sm mb-3" style={{ color: 'var(--color-risk-tres-eleve)' }}>{error}</p>}
+              {error && <Alert>{error}</Alert>}
               <button type="submit" disabled={submitting} className="bg-[var(--color-charcoal)] text-[var(--color-ivory)] px-5 py-2.5 rounded-sm text-sm font-medium disabled:opacity-40">
                 {submitting ? 'Envoi...' : companyRank === 1 ? 'Enregistrer la première validation' : 'Prononcer la décision finale'}
               </button>
@@ -479,7 +486,7 @@ export function LoanDetailPage() {
           </div>
 
           {a && (
-            <div className="editorial-rule pt-8 mb-10 grid grid-cols-2 gap-6">
+            <div className="editorial-rule pt-8 mb-10 grid grid-cols-1 gap-6 sm:grid-cols-2">
               <div><p className="text-xs font-mono-num uppercase tracking-wide text-[var(--color-mineral)] mb-1">DTI</p><p className="font-mono-num text-lg">{formatPercent(a.dti_ratio)}</p></div>
               <div><p className="text-xs font-mono-num uppercase tracking-wide text-[var(--color-mineral)] mb-1">Reste à vivre</p><p className="font-mono-num text-lg">{formatFcfa(a.remaining_living_amount_fcfa)}</p></div>
               <div><p className="text-xs font-mono-num uppercase tracking-wide text-[var(--color-mineral)] mb-1">Mensualité</p><p className="font-mono-num text-lg">{formatFcfa(a.new_installment_fcfa)}</p></div>
@@ -530,7 +537,7 @@ export function LoanDetailPage() {
               )}
               <textarea required minLength={5} placeholder="Justification de la décision..." value={justification} onChange={(e) => setJustification(e.target.value)}
                 className="w-full border border-[var(--color-line)] rounded-sm px-3 py-2 text-sm mb-4 h-24 bg-white" />
-              {error && <p className="text-sm mb-3" style={{ color: 'var(--color-risk-tres-eleve)' }}>{error}</p>}
+              {error && <Alert>{error}</Alert>}
               <button type="submit" disabled={submitting} className="bg-[var(--color-charcoal)] text-[var(--color-ivory)] px-5 py-2.5 rounded-sm text-sm font-medium disabled:opacity-40">
                 {submitting ? 'Envoi...' : 'Valider la décision'}
               </button>

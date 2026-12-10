@@ -5,6 +5,8 @@ import { PAGE_SIZE } from '../api/pagination'
 import type { ClientType, LoanApplicationListItem } from '../types'
 import { formatFcfa, formatDate, STATUS_LABELS, CLIENT_TYPE_LABELS } from '../lib/formatters'
 import { extractErrorMessage } from '../api/client'
+import { Alert } from '../components/ui/Alert'
+import { TableShell } from '../components/ui/TableShell'
 
 // LOT 2.E — filtres alignés sur le vocabulaire canonique des statuts.
 const STATUS_FILTERS = ['', 'en_revue', 'en_attente_validation', 'incomplet', 'suspendu', 'approuve', 'refuse', 'annule']
@@ -55,8 +57,8 @@ export function LoansListPage() {
   }
 
   return (
-    <div className="px-10 py-12 max-w-5xl mx-auto">
-      <div className="flex items-center justify-between mb-6">
+    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 md:px-10 md:py-12">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <h1 className="font-display text-2xl">Demandes de crédit</h1>
         <Link to="/loans/new" className="bg-[var(--color-charcoal)] text-[var(--color-ivory)] px-4 py-2 rounded-sm text-sm font-medium">Nouvelle demande</Link>
       </div>
@@ -101,10 +103,9 @@ export function LoansListPage() {
         ))}
       </div>
 
-      {error && <p style={{ color: 'var(--color-risk-tres-eleve)' }} className="mb-4">{error}</p>}
+      {error && <Alert>{error}</Alert>}
 
-      <div className="bg-[var(--color-ivory-raised)] border border-[var(--color-line)] rounded-sm overflow-hidden">
-        <table className="w-full text-sm">
+      <TableShell label="Liste des demandes de crédit">
           <thead className="bg-[var(--color-charcoal)] text-[var(--color-ivory)] text-left">
             <tr>
               <th className="px-4 py-2 font-medium">Client</th>
@@ -134,10 +135,9 @@ export function LoansListPage() {
               </tr>
             ))}
           </tbody>
-        </table>
-      </div>
+      </TableShell>
 
-      <div className="flex items-center justify-between mt-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 mt-4">
         <p className="text-xs text-[var(--color-mineral)] font-mono-num">
           {total} demande{total > 1 ? 's' : ''}
         </p>

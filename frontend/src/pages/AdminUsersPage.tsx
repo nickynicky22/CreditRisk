@@ -5,6 +5,7 @@ import { PAGE_SIZE } from '../api/pagination'
 import { useAuth } from '../context/AuthContext'
 import type { Role, User } from '../types'
 import { formatDate } from '../lib/formatters'
+import { Alert } from '../components/ui/Alert'
 
 const ROLES: Role[] = [
   'admin', 'analyst', 'supervisor', 'pme_director', 'credit_committee',
@@ -65,7 +66,7 @@ export function AdminUsersPage() {
 
   if (!isAdmin) {
     return (
-      <div className="px-10 py-12 max-w-3xl mx-auto">
+      <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 md:px-10 md:py-12">
         <h1 className="font-display text-2xl mb-4">Comptes</h1>
         <p className="text-sm text-[var(--color-mineral)]">
           Accès réservé aux administrateurs. L'administration gère les comptes et ne consulte pas les dossiers.
@@ -75,7 +76,7 @@ export function AdminUsersPage() {
   }
 
   return (
-    <div className="px-10 py-12 max-w-5xl mx-auto">
+    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 md:px-10 md:py-12">
       <h1 className="font-display text-2xl mb-2">Comptes</h1>
       <p className="text-sm text-[var(--color-mineral)] mb-6">
         Création et consultation des comptes. La désactivation d'un compte n'est pas exposée par l'API actuelle.
@@ -120,7 +121,7 @@ export function AdminUsersPage() {
             </div>
           )}
         </div>
-        {error && <p className="text-sm mt-4" style={{ color: 'var(--color-risk-tres-eleve)' }}>{error}</p>}
+        {error && <Alert className="mt-4">{error}</Alert>}
         <button type="submit" disabled={submitting}
           className="mt-5 bg-[var(--color-charcoal)] text-[var(--color-ivory)] px-4 py-2 rounded-sm text-sm font-medium disabled:opacity-40">
           {submitting ? 'Création...' : 'Créer le compte'}

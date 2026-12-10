@@ -1,6 +1,6 @@
 export function MethodPage() {
   return (
-    <div className="px-10 py-12 max-w-3xl mx-auto">
+    <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 md:px-10 md:py-12">
       <p className="font-mono-num text-xs uppercase tracking-widest text-[var(--color-mineral)] mb-2">
         Transparence
       </p>

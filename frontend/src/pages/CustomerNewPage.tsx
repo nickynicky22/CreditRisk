@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import axios from 'axios'
 import { createCustomer } from '../api/customers'
 import { extractErrorMessage } from '../api/client'
+import { Alert } from '../components/ui/Alert'
 import type {
   CustomerCreate, LiabilityIn, ClientType,
   BusinessStakeholderIn, BusinessFinancialsIn, CompanyTopClientIn, CompanyCommitmentIn,
@@ -434,12 +435,12 @@ export function CustomerNewPage() {
   const isPhysique = form.client_type === 'personne_physique'
 
   return (
-    <div className="px-10 py-12 max-w-4xl mx-auto">
+    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 md:px-10 md:py-12">
       <h1 className="font-display text-2xl mb-6">Nouveau client</h1>
 
       <form onSubmit={handleSubmit} className="space-y-8">
         {/* Type de client */}
-        <div className="flex gap-3">
+        <div className="flex flex-col gap-3 sm:flex-row">
           {(['personne_physique', 'personne_morale'] as ClientType[]).map((t) => (
             <button key={t} type="button" onClick={() => setClientType(t)}
               className="flex-1 px-4 py-3 rounded-sm text-sm font-medium border-2 transition-colors"
@@ -455,7 +456,7 @@ export function CustomerNewPage() {
             {isPhysique ? 'Identité du particulier' : "Immatriculation & caractéristiques de l'entreprise"}
           </legend>
           {isPhysique ? (
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div><label className={labelClass}>Prénom</label><input required className={inputClass} value={form.first_name ?? ''} onChange={(e) => update('first_name', e.target.value)} /></div>
               <div><label className={labelClass}>Nom</label><input required className={inputClass} value={form.last_name ?? ''} onChange={(e) => update('last_name', e.target.value)} /></div>
               <div><label className={labelClass}>Date de naissance</label><input required type="date" className={inputClass} value={form.date_of_birth ?? ''} onChange={(e) => update('date_of_birth', e.target.value)} /></div>
@@ -467,8 +468,8 @@ export function CustomerNewPage() {
               <div><label className={labelClass}>Nationalité</label><input className={inputClass} value={form.nationality ?? ''} onChange={(e) => update('nationality', e.target.value)} /></div>
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-4">
-              <div className="col-span-2"><label className={labelClass}>Raison sociale</label><input required className={inputClass} placeholder="Ex: Société Ivoirienne de Négoce" value={form.company_name ?? ''} onChange={(e) => update('company_name', e.target.value)} /></div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="col-span-1 sm:col-span-2"><label className={labelClass}>Raison sociale</label><input required className={inputClass} placeholder="Ex: Société Ivoirienne de Négoce" value={form.company_name ?? ''} onChange={(e) => update('company_name', e.target.value)} /></div>
               <div><label className={labelClass}>Forme juridique</label>
                 <select required className={inputClass} value={form.legal_form ?? 'SARL'} onChange={(e) => update('legal_form', e.target.value)}>
                   <option value="SARL">SARL (Société à responsabilité limitée)</option>
@@ -501,12 +502,12 @@ export function CustomerNewPage() {
           <legend className="font-display text-base px-2">
             {isPhysique ? 'Coordonnées & Domicile' : 'Coordonnées & Siège social'}
           </legend>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div><label className={labelClass}>Téléphone principal</label><input required className={inputClass} value={form.phone_primary} onChange={(e) => update('phone_primary', e.target.value)} /></div>
             <div><label className={labelClass}>Email</label><input type="email" className={inputClass} value={form.email ?? ''} onChange={(e) => update('email', e.target.value)} /></div>
             <div><label className={labelClass}>Ville</label><input required className={inputClass} value={form.addresses[0].city} onChange={(e) => updateAddress('city', e.target.value)} /></div>
             <div><label className={labelClass}>Commune / Quartier</label><input className={inputClass} value={form.addresses[0].commune ?? ''} onChange={(e) => updateAddress('commune', e.target.value)} /></div>
-            <div className="col-span-2"><label className={labelClass}>Adresse complète (rue, immeuble)</label><input required className={inputClass} value={form.addresses[0].address_line} onChange={(e) => updateAddress('address_line', e.target.value)} /></div>
+            <div className="col-span-1 sm:col-span-2"><label className={labelClass}>Adresse complète (rue, immeuble)</label><input required className={inputClass} value={form.addresses[0].address_line} onChange={(e) => updateAddress('address_line', e.target.value)} /></div>
           </div>
         </fieldset>
 
@@ -523,8 +524,8 @@ export function CustomerNewPage() {
                   {i > 0 && (
                     <button type="button" onClick={() => removeStakeholder(i)} className="absolute top-2 right-2 text-xs text-[var(--color-terracotta)]">Supprimer</button>
                   )}
-                  <div className="grid grid-cols-3 gap-3">
-                    <div className="col-span-2"><label className={labelClass}>Nom et prénom</label><input required className={inputClass} value={st.full_name} onChange={(e) => updateStakeholder(i, 'full_name', e.target.value)} /></div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                    <div className="col-span-1 sm:col-span-2"><label className={labelClass}>Nom et prénom</label><input required className={inputClass} value={st.full_name} onChange={(e) => updateStakeholder(i, 'full_name', e.target.value)} /></div>
                     <div><label className={labelClass}>Fonction</label><input required className={inputClass} placeholder="Gérant, DG, associé…" value={st.role_title} onChange={(e) => updateStakeholder(i, 'role_title', e.target.value)} /></div>
                     <div>
                       <label className={labelClass}>Type de pièce</label>
@@ -534,7 +535,7 @@ export function CustomerNewPage() {
                     </div>
                     <div><label className={labelClass}>N° Pièce d'identité</label><input className={inputClass} value={st.id_document_number ?? ''} onChange={(e) => updateStakeholder(i, 'id_document_number', e.target.value)} /></div>
                     <div><label className={labelClass}>Part du capital (%) — laisser vide si inconnue</label><input type="number" min={0} max={100} className={inputClass} value={st.ownership_percent ?? ''} onChange={(e) => updateStakeholder(i, 'ownership_percent', e.target.value === '' ? undefined : Number(e.target.value))} /></div>
-                    <div className="col-span-3 flex gap-6 pt-2">
+                    <div className="col-span-1 flex gap-6 pt-2 sm:col-span-3">
                       <label className="flex items-center gap-2 text-xs">
                         <input type="checkbox" checked={st.is_legal_representative} onChange={(e) => updateStakeholder(i, 'is_legal_representative', e.target.checked)} />
                         Représentant légal habilité à signer
@@ -582,7 +583,7 @@ export function CustomerNewPage() {
                         </span>
                       )}
                     </div>
-                    <div className="grid grid-cols-3 gap-3 text-xs">
+                    <div className="grid grid-cols-1 gap-3 text-xs sm:grid-cols-3">
                       {FINANCIAL_FIELDS.map((field) => (
                         <div key={String(field.key)}>
                           <label className={labelClass}>{field.label} (FCFA)</label>
@@ -595,7 +596,7 @@ export function CustomerNewPage() {
                         </div>
                       ))}
                     </div>
-                    <div className="grid grid-cols-3 gap-3 mt-3 text-xs">
+                    <div className="grid grid-cols-1 gap-3 mt-3 text-xs sm:grid-cols-3">
                       <div>
                         <label className={labelClass}>Statut de certification</label>
                         <select className={inputClass} value={fin.certification_status} onChange={(e) => updateFinancial(i, 'certification_status', e.target.value)}>
@@ -645,7 +646,7 @@ export function CustomerNewPage() {
             <p className="text-xs text-[var(--color-mineral)] mb-3">
               Laisser vide si le client n'est pas significatif. Ne pas saisir 0 à la place d'une part inconnue.
             </p>
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               {topClients.map((tc, i) => (
                 <div key={i} className="border border-[var(--color-line)] bg-white p-3 rounded-sm">
                   <span className="block font-mono-num text-xs text-[var(--color-mineral)] mb-2 font-medium">Rang #{tc.client_rank}</span>
@@ -670,8 +671,8 @@ export function CustomerNewPage() {
             {commitments.length > 0 ? (
               <div className="space-y-3">
                 {commitments.map((com, i) => (
-                  <div key={i} className="grid grid-cols-6 gap-3 bg-white border border-[var(--color-line)] p-3 rounded-sm items-end">
-                    <div className="col-span-2"><label className={labelClass}>Établissement créancier</label><input required className={inputClass} placeholder="Ex: SGCI, Ecobank..." value={com.creditor_name} onChange={(e) => updateCommitment(i, 'creditor_name', e.target.value)} /></div>
+                  <div key={i} className="grid grid-cols-1 gap-3 bg-white sm:grid-cols-2 md:grid-cols-6 border border-[var(--color-line)] p-3 rounded-sm items-end">
+                    <div className="col-span-1 sm:col-span-2"><label className={labelClass}>Établissement créancier</label><input required className={inputClass} placeholder="Ex: SGCI, Ecobank..." value={com.creditor_name} onChange={(e) => updateCommitment(i, 'creditor_name', e.target.value)} /></div>
                     <div><label className={labelClass}>Type</label>
                       <select className={inputClass} value={com.commitment_type} onChange={(e) => updateCommitment(i, 'commitment_type', e.target.value)}>
                         <option value="credit_moyen_terme">Crédit moyen terme</option>
@@ -707,7 +708,7 @@ export function CustomerNewPage() {
             {documents.length > 0 ? (
               <div className="space-y-3">
                 {documents.map((doc, i) => (
-                  <div key={i} className="grid grid-cols-6 gap-3 bg-white border border-[var(--color-line)] p-3 rounded-sm items-end">
+                  <div key={i} className="grid grid-cols-1 gap-3 bg-white sm:grid-cols-2 md:grid-cols-6 border border-[var(--color-line)] p-3 rounded-sm items-end">
                     <div>
                       <label className={labelClass}>Type</label>
                       <select className={inputClass} value={doc.document_type} onChange={(e) => updateDocument(i, 'document_type', e.target.value)}>
@@ -733,7 +734,7 @@ export function CustomerNewPage() {
                     </div>
                     <div><label className={labelClass}>Expiration</label><input type="date" className={inputClass} value={doc.expiry_date} onChange={(e) => updateDocument(i, 'expiry_date', e.target.value)} /></div>
                     <div><button type="button" onClick={() => removeDocument(i)} className="text-xs text-[var(--color-terracotta)] pb-2">Supprimer</button></div>
-                    <div className="col-span-6"><label className={labelClass}>Motif de rejet / note de vérification (obligatoire si rejeté)</label><input className={inputClass} value={doc.verification_notes} onChange={(e) => updateDocument(i, 'verification_notes', e.target.value)} /></div>
+                    <div className="col-span-1 sm:col-span-2 md:col-span-6"><label className={labelClass}>Motif de rejet / note de vérification (obligatoire si rejeté)</label><input className={inputClass} value={doc.verification_notes} onChange={(e) => updateDocument(i, 'verification_notes', e.target.value)} /></div>
                   </div>
                 ))}
               </div>
@@ -747,7 +748,7 @@ export function CustomerNewPage() {
         {isPhysique && form.household && (
           <fieldset className="bg-[var(--color-ivory-raised)] border border-[var(--color-line)] rounded-sm p-6">
             <legend className="font-display text-base px-2">Situation familiale</legend>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <label className={labelClass}>Situation matrimoniale</label>
                 <select className={inputClass} value={form.household.marital_status} onChange={(e) => updateHousehold('marital_status', e.target.value)}>
@@ -765,7 +766,7 @@ export function CustomerNewPage() {
         {isPhysique && form.employment && (
           <fieldset className="bg-[var(--color-ivory-raised)] border border-[var(--color-line)] rounded-sm p-6">
             <legend className="font-display text-base px-2">Situation professionnelle</legend>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <label className={labelClass}>Statut d'emploi</label>
                 <select className={inputClass} value={form.employment.employment_status} onChange={(e) => updateEmployment('employment_status', e.target.value)}>
@@ -793,7 +794,7 @@ export function CustomerNewPage() {
         {isPhysique && form.income && (
           <fieldset className="bg-[var(--color-ivory-raised)] border border-[var(--color-line)] rounded-sm p-6">
             <legend className="font-display text-base px-2">Revenus du particulier</legend>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div><label className={labelClass}>Revenu mensuel (FCFA)</label><input required type="number" min={0} className={inputClass} value={form.income.monthly_income_fcfa} onChange={(e) => updateIncome('monthly_income_fcfa', Number(e.target.value))} /></div>
               <div><label className={labelClass}>Primes / commissions (FCFA)</label><input type="number" min={0} className={inputClass} value={form.income.bonuses_commissions_fcfa} onChange={(e) => updateIncome('bonuses_commissions_fcfa', Number(e.target.value))} /></div>
             </div>
@@ -803,7 +804,7 @@ export function CustomerNewPage() {
         {isPhysique && (
           <fieldset className="bg-[var(--color-ivory-raised)] border border-[var(--color-line)] rounded-sm p-6">
             <legend className="font-display text-base px-2">Charges fixes mensuelles</legend>
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div><label className={labelClass}>Loyer</label><input type="number" min={0} className={inputClass} value={form.expenses?.rent_fcfa ?? 0} onChange={(e) => updateExpenses('rent_fcfa', Number(e.target.value))} /></div>
               <div><label className={labelClass}>Alimentation</label><input type="number" min={0} className={inputClass} value={form.expenses?.food_fcfa ?? 0} onChange={(e) => updateExpenses('food_fcfa', Number(e.target.value))} /></div>
               <div><label className={labelClass}>Transport</label><input type="number" min={0} className={inputClass} value={form.expenses?.transport_fcfa ?? 0} onChange={(e) => updateExpenses('transport_fcfa', Number(e.target.value))} /></div>
@@ -815,7 +816,7 @@ export function CustomerNewPage() {
           <fieldset className="bg-[var(--color-ivory-raised)] border border-[var(--color-line)] rounded-sm p-6">
             <legend className="font-display text-base px-2">Dettes / crédits en cours (optionnel)</legend>
             {form.liabilities.map((l, i) => (
-              <div key={i} className="grid grid-cols-4 gap-3 mb-3 items-end">
+              <div key={i} className="grid grid-cols-1 gap-3 mb-3 items-end sm:grid-cols-2 md:grid-cols-4">
                 <div><label className={labelClass}>Établissement</label><input required className={inputClass} value={l.creditor_institution} onChange={(e) => updateLiability(i, 'creditor_institution', e.target.value)} /></div>
                 <div><label className={labelClass}>Mensualité (FCFA)</label><input required type="number" min={0} className={inputClass} value={l.monthly_payment_fcfa} onChange={(e) => updateLiability(i, 'monthly_payment_fcfa', Number(e.target.value))} /></div>
                 <div><label className={labelClass}>Solde restant (FCFA)</label><input required type="number" min={0} className={inputClass} value={l.remaining_balance_fcfa} onChange={(e) => updateLiability(i, 'remaining_balance_fcfa', Number(e.target.value))} /></div>
@@ -836,7 +837,7 @@ export function CustomerNewPage() {
           </div>
         )}
 
-        {error && !existingCustomer && <p className="text-sm text-[var(--color-terracotta)]">{error}</p>}
+        {error && !existingCustomer && <Alert>{error}</Alert>}
 
         <button type="submit" disabled={loading} className="w-full bg-[var(--color-charcoal)] text-[var(--color-ivory)] py-3 rounded-sm text-sm font-medium disabled:opacity-40">
           {loading ? 'Enregistrement en cours...' : isPhysique ? 'Créer le client particulier' : "Créer l'entreprise et passer à la demande de crédit"}

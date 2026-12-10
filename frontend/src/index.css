@@ -6,7 +6,8 @@
   --color-ivory: #F4F1EA;
   --color-ivory-raised: #FBFAF6;
   --color-charcoal: #1A1A18;
-  --color-mineral: #8C8B84;
+  /* minéral assombri : contraste ≥ 4,5:1 sur l'ivoire pour le petit texte */
+  --color-mineral: #6F6E66;
   --color-mineral-light: #C9C7BC;
   --color-trust-green: #24493A;
   --color-trust-green-light: #3A6B54;
@@ -22,6 +23,28 @@
   --font-display: 'Space Grotesk', sans-serif;
   --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', monospace;
+}
+
+/* Lien d'évitement : visible seulement au clavier. */
+.skip-link {
+  position: fixed;
+  top: -3rem;
+  left: 1rem;
+  z-index: 50;
+  background: var(--color-charcoal);
+  color: var(--color-ivory);
+  padding: 0.6rem 1rem;
+  font-size: 0.85rem;
+  transition: top 0.15s ease-in-out;
+}
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* Focus toujours visible, même sur fond clair. */
+:focus-visible {
+  outline: 2px solid var(--color-charcoal);
+  outline-offset: 2px;
 }
 
 body {

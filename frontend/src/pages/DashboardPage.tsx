@@ -94,10 +94,10 @@ export function DashboardPage() {
   if (profile) {
     return (
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 md:px-10 md:py-12">
-        <div className="flex items-center justify-between mb-4">
+        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <h1 className="font-display text-2xl">Tableau de bord — {report?.label || profile}</h1>
           {role === 'analyst' && (
-            <Link to="/loans/new" className="bg-[var(--color-charcoal)] text-[var(--color-ivory)] px-4 py-2 rounded-sm text-sm font-medium">
+            <Link to="/loans/new" className="self-start rounded-sm bg-[var(--color-charcoal)] px-4 py-2 text-sm font-medium text-[var(--color-ivory)] sm:self-auto">
               Nouvelle demande de crédit
             </Link>
           )}
@@ -170,9 +170,9 @@ export function DashboardPage() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 md:px-10 md:py-12">
-      <div className="flex items-center justify-between mb-6">
+      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="font-display text-2xl">Tableau de bord</h1>
-        <Link to="/loans/new" className="bg-[var(--color-charcoal)] text-[var(--color-ivory)] px-4 py-2 rounded-sm text-sm font-medium">
+        <Link to="/loans/new" className="self-start rounded-sm bg-[var(--color-charcoal)] px-4 py-2 text-sm font-medium text-[var(--color-ivory)] sm:self-auto">
           Nouvelle demande de crédit
         </Link>
       </div>

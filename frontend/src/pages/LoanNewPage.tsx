@@ -264,7 +264,7 @@ export function LoanNewPage() {
   return (
     <div className="mx-auto max-w-xl px-4 py-8 sm:px-6 md:px-10 md:py-12">
       <h1 className="font-display text-3xl mb-8">Nouvelle demande de crédit</h1>
-      <form onSubmit={handleSubmit} className="space-y-8">
+      <form onSubmit={handleSubmit} noValidate className="space-y-8">
         <div>
           {preselectedCustomerId && selectedCustomer ? (
             <div>
@@ -372,7 +372,7 @@ export function LoanNewPage() {
 
         {error && <Alert>{error}</Alert>}
 
-        <Button type="submit" disabled={loading || !customerId} className="px-6 py-2.5">
+        <Button type="submit" disabled={loading} className="px-6 py-2.5">
           {loading ? 'Analyse en cours...' : 'Analyser le dossier'}
         </Button>
       </form>

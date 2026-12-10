@@ -80,6 +80,31 @@ CI, `.gitignore` et configuration gitleaks.
 - Garde-fou de démarrage : `NOTIFICATIONS_ENABLED=true` exige `SMTP_HOST` et
   `SMTP_FROM` ; `SMTP_SSL` et `SMTP_STARTTLS` sont exclusifs.
 
+## Ce qui a été ajouté au titre de la phase 3.5 (fonctionnalités métier)
+
+Les quatre fonctionnalités principales du cahier des charges sont déjà
+livrées. Cette section les recense, avec leur point d'entrée et leurs limites.
+
+| N° | Fonctionnalité | État | Point d'entrée |
+|---|---|---|---|
+| 3.5.1 | Client et dossier : fiche personne physique et personne morale, refus des doublons, pièces justificatives, co-emprunteur et caution | Livré | `routers/customers.py`, `documents_upload.py`, `participants.py` |
+| 3.5.2 | Analyse et décision : moteur en 9 étapes, capacité de remboursement et stress, TEG/TAEG, taux d'usure, éligibilité, analyse financière, décision de comité | Livré | `services/decision_engine.py`, `affordability.py`, `pricing.py`, `eligibility.py`, `business_analysis.py` |
+| 3.5.3 | Politique et gouvernance : référentiel de règles, versionnement, instantané par dossier, dérogations, délégations, codes de refus, séparation des tâches, journal chaîné | Livré | `rule_registry.py`, `rule_versioning.py`, `derogations.py`, `delegations.py`, `audit.py` |
+| 3.5.4 | Pilotage et reporting : tableau de bord, états mensuels PDF et XLSX, rapport de dossier, résultats observés, équité, qualité des données | Livré | `routers/dashboard.py`, `reporting.py`, `lot4b_completion.py` |
+| 3.5.5 | Fonctionnalités secondaires : sécurité des sessions, MFA, SSO de démonstration, administration des utilisateurs, export des données d'une personne, assistant IA hors décision, notifications email | Livré, avec limites | `auth/`, `mfa.py`, `sso.py`, `users.py`, `ai_assistant.py`, `notifications.py` |
+| 3.5.6 | Intégration globale : 80 routes branchées dans `main.py`, 9 modules d'appel et 11 pages dans l'interface, audit sur chaque action sensible, test du parcours complet | Livré | `app/main.py`, `frontend/src/api/`, `tests/test_lot3c_parcours.py` |
+
+**Limites connues** :
+
+- TEG calculé sur des mensualités constantes ; les flux datés irréguliers ne sont pas gérés.
+- Bureau de crédit simulé ; aucun accès réel à la BCEAO ou à Creditinfo.
+- Détection de fraude limitée à des règles internes.
+- PD, LGD et EAD présents mais non calibrés : ils ne doivent pas être affichés comme des mesures.
+- Matrice de délégation à remplir par la banque ; le contrôle, lui, fonctionne.
+- Antivirus sur les pièces déposées : absent.
+- Core banking et annuaire d'entreprise : non branchés (V1).
+- Notification email : envoi SMTP codé et testé avec un faux serveur, désactivé par défaut, non éprouvé chez un fournisseur réel.
+
 ## Vérifications
 
 | Contrôle | Résultat |
@@ -88,7 +113,6 @@ CI, `.gitignore` et configuration gitleaks.
 | `python -c "import app.main"` | OK |
 | `npm run lint` | 0 erreur, 1 avertissement (fast refresh) |
 | `pytest -q` (suite complète) | 330 réussis, 0 échec |
-| `ruff check app tests` | All checks passed |
 | `npm run build` | OK, 38 fichiers vérifiés par TypeScript |
 | Page de connexion à 390 px | affichée, pas de défilement horizontal |
 | `pytest tests/test_lot_http_endpoints.py` | 3 réussis |

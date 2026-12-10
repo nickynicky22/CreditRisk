@@ -123,6 +123,8 @@ Détail des droits : livrable 3.
 | EF-23 | Imposer la MFA aux rôles décisionnaires | Must | Livré |
 | EF-24 | Exporter le dossier d'une personne (DSAR) | Should | Livré |
 | EF-25 | Import de fichier depuis le core banking | Should | À faire (V1) |
+| EF-26 | Appliquer une machine à états stricte : transitions et rôles autorisés | Must | Livré |
+| EF-27 | Notifier le client à chaque changement de statut | Could | Partiel (envoi SMTP prêt, désactivé par défaut) |
 
 ---
 

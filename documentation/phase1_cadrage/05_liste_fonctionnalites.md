@@ -48,7 +48,7 @@ limite documentée ; `À faire` = absent.
 | F21 | Dérogations : motif écrit, plafond 10 points de DTI, demandeur ≠ approbateur | Livré | M | Must | `derogations.py` |
 | F22 | Codes de refus obligatoires R01–R14 | Livré | S | Must | Contrôle à la décision |
 | F23 | Délégation par rôle et montant | **Partiel** | M | Must | Contrôle présent ; matrice à alimenter par la banque |
-| F24 | Machine à états du dossier | **Partiel** | M | Must | Statuts définis ; transitions encore simplifiées, à durcir |
+| F24 | Machine à états du dossier | Livré | M | Must | 9 statuts, transitions et rôles contrôlés (`statuses_remaining.py`), 13 tests `test_lot2_etats.py` |
 | F25 | Séparation des tâches (nul ne tranche son propre dossier) | Livré | S | Must | Contrôle d'accès par dossier |
 
 ### D. Décision et suivi
@@ -70,7 +70,7 @@ limite documentée ; `À faire` = absent.
 | F33 | États mensuels PDF et XLSX | Livré | M | Should | `/reporting/monthly-states/export.*` |
 | F34 | Rapport de dossier PDF | Livré | M | Should | `GET /loans/{id}/report` |
 | F35 | Contrôle de qualité des données | Livré | S | Could | `/reporting/data-quality` |
-| F36 | Notifications client | **Partiel** | M | Could | Service présent, envoi non industrialisé |
+| F36 | Notifications client | **Partiel** | M | Could | Envoi SMTP codé et testé avec un faux serveur ; désactivé par défaut, non éprouvé chez un fournisseur réel |
 
 ### F. Sécurité et administration
 
@@ -108,8 +108,8 @@ limite documentée ; `À faire` = absent.
 
 | Statut | Nombre | Part |
 |---|---|---|
-| Livré | 36 | 70 % |
-| Partiel | 9 | 18 % |
+| Livré | 37 | 73 % |
+| Partiel | 8 | 16 % |
 | À faire | 6 | 12 % |
 | **Total** | **51** | 100 % |
 
@@ -180,7 +180,7 @@ décaissement.
 ## 6. Ordre de réalisation recommandé
 
 1. **Fermer les Must de sécurité** : F44 (antivirus), F43 (secrets et chiffrement), limitation de débit (2–3 semaines).
-2. **Durcir la gouvernance** : F23, F24, F10 (2–3 semaines).
+2. **Durcir la gouvernance** : F23, F10 (2–3 semaines).
 3. **Préparer l'intégration** : F47 en import de fichier (2 semaines).
 4. **Piloter** : formation, mesure, ajustements (12 semaines).
-5. **Industrialiser** : F46, F48, F15 réel (après le pilote).
+5. **Industrialiser** : F36 (fournisseur email réel), F46, F48, F15 réel (après le pilote).

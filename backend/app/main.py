@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
 from app.config import settings
+from app.errors import register_error_handlers
 from app.observability import configure_logging, request_id_var, set_request_id
 from app.routers import (
     ai, auth, customers, loans, loan_types, dashboard, users, lot2c_governance, reporting,
@@ -185,6 +186,13 @@ def validate_security_configuration(config=settings) -> None:
 
 validate_ai_configuration()
 validate_security_configuration()
+
+from app.services.notifications import validate_notification_configuration  # noqa: E402
+
+validate_notification_configuration()
+
+# Étape 3.3.5 — un seul format de réponse pour toutes les erreurs.
+register_error_handlers(app)
 
 app.add_middleware(
     CORSMiddleware,

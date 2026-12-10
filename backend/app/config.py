@@ -126,6 +126,22 @@ class Settings(BaseSettings):
     synthetic_data_mode: bool = True
     production_mode: bool = False
 
+    # -------------------------------------------------------------------------
+    # Étape 3.3.8 — envoi des notifications client par email (SMTP)
+    # -------------------------------------------------------------------------
+    # Désactivé par défaut : sans configuration, seule la trace d'audit est
+    # écrite et aucun appel réseau n'est fait. Compatible avec tout fournisseur
+    # qui expose un accès SMTP (Brevo, Mailjet, Amazon SES, serveur interne).
+    notifications_enabled: bool = False
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_username: str = ""
+    smtp_password: str = ""
+    smtp_from: str = ""
+    smtp_starttls: bool = True
+    smtp_ssl: bool = False
+    notification_timeout_seconds: float = 10.0
+
     # Seuils par défaut de la politique de crédit (Partie 27), en repli si
     # aucune ligne active n'est trouvée dans decision_rules. Le seuil de DTI
     # n'est plus ici : il vient du référentiel de segment, source unique.

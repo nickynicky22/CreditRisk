@@ -64,6 +64,22 @@ CI, `.gitignore` et configuration gitleaks.
 - Découpage du code par page (`React.lazy` + `Suspense`) et préconnexion aux
   polices. Le paquet d'entrée passe sous 310 kB.
 
+## Ce qui a été ajouté au titre de la phase 3.3 (backend)
+
+- `app/errors.py` — format d'erreur unique : `detail` (message français),
+  `error.code`, `error.request_id`, et `errors[]` pour la validation. Un conflit
+  structuré est renvoyé tel quel. Une erreur imprévue répond 500 sans détail
+  technique ; l'identifiant de requête relie la réponse au journal.
+- Messages de validation traduits : champs manquants, bornes, formats, énumérations.
+- `app/services/notifications.py` — envoi des notifications client par SMTP
+  (`smtplib`, STARTTLS ou SSL). Désactivé par défaut : sans configuration,
+  aucun appel réseau, seule la trace d'audit est écrite.
+- Un changement de statut de dossier tente l'envoi après le commit. Le résultat
+  est tracé (`CLIENT_NOTIFICATION_SENT` ou `CLIENT_NOTIFICATION_FAILED`) et un
+  échec ne défait jamais le statut.
+- Garde-fou de démarrage : `NOTIFICATIONS_ENABLED=true` exige `SMTP_HOST` et
+  `SMTP_FROM` ; `SMTP_SSL` et `SMTP_STARTTLS` sont exclusifs.
+
 ## Vérifications
 
 | Contrôle | Résultat |
@@ -71,6 +87,8 @@ CI, `.gitignore` et configuration gitleaks.
 | `ruff check app tests` | 0 erreur |
 | `python -c "import app.main"` | OK |
 | `npm run lint` | 0 erreur, 1 avertissement (fast refresh) |
+| `pytest -q` (suite complète) | 330 réussis, 0 échec |
+| `ruff check app tests` | All checks passed |
 | `npm run build` | OK, 38 fichiers vérifiés par TypeScript |
 | Page de connexion à 390 px | affichée, pas de défilement horizontal |
 | `pytest tests/test_lot_http_endpoints.py` | 3 réussis |

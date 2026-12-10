@@ -32,6 +32,7 @@ from app.services.eligibility import evaluate_individual_eligibility
 from app.services.audit import write_audit_log
 from app.services.business_analysis import analyze_business
 from app.services.client_notifications import record_client_notification
+from app.services.notifications import deliver_client_email
 from app.services.company_report import build_company_report
 from app.services.pricing import compute_taeg_percent, get_usury_threshold
 from app.services.rule_referential import load_rule_referential
@@ -966,12 +967,29 @@ def change_application_status(application_id: str, payload: StatusTransitionIn, 
     # Elle est écrite dans la même transaction que le changement de statut :
     # pas de statut sans trace de notification.
     notification_type = "décision_prise" if record.to_status in ("approuve", "refuse") else "mise_a_jour_statut"
+    notification_content = f"Dossier {application.id} — statut {record.to_status}."
     record_client_notification(
-        db, application, notification_type,
-        f"Dossier {application.id} — statut {record.to_status}.",
+        db, application, notification_type, notification_content,
         current_user, request_id=request_id,
     )
     db.commit()
+
+    # Étape 3.3.8 — envoi email hors transaction : un canal indisponible ne
+    # défait pas un statut déjà enregistré. Le résultat est tracé à son tour.
+    delivery = deliver_client_email(customer, notification_content)
+    if delivery.attempted:
+        write_audit_log(
+            db, "loan_applications", application.id,
+            "CLIENT_NOTIFICATION_SENT" if delivery.sent else "CLIENT_NOTIFICATION_FAILED",
+            current_user.id,
+            new_values={
+                "canal": "email",
+                "notification_type": notification_type,
+                "resultat": delivery.status,
+            },
+            request_id=request_id,
+        )
+        db.commit()
 
     return {
         "application_id": str(application.id),

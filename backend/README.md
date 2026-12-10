@@ -49,7 +49,7 @@ Points de contrôle : `GET /health` et `GET /health/ready`.
 - `app/services/rule_registry.py` — synchronise `decision_rules` depuis le JSON,
   crée les versions de référence et fournit les IDs appliqués aux décisions.
 - `alembic/versions/` — 14 révisions de schéma.
-- `tests/` — 317 tests, schéma isolé `creditrisk_test`.
+- `tests/` — 330 tests, schéma isolé `creditrisk_test`.
 
 ## Lots 2B/2C/2D/4B
 

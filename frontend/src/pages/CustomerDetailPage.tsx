@@ -204,7 +204,7 @@ export function CustomerDetailPage() {
                 <th className="px-4 py-2 font-medium">Fichier</th>
                 <th className="px-4 py-2 font-medium">Statut</th>
                 <th className="px-4 py-2 font-medium">Expiration</th>
-                <th className="px-4 py-2 font-medium">Fichier</th>
+                <th className="px-4 py-2 font-medium">Action</th>
               </tr>
             </thead>
             <tbody>

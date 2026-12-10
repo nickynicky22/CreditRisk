@@ -70,7 +70,7 @@ limite documentée ; `À faire` = absent.
 | F33 | États mensuels PDF et XLSX | Livré | M | Should | `/reporting/monthly-states/export.*` |
 | F34 | Rapport de dossier PDF | Livré | M | Should | `GET /loans/{id}/report` |
 | F35 | Contrôle de qualité des données | Livré | S | Could | `/reporting/data-quality` |
-| F36 | Notifications client | **Partiel** | M | Could | Envoi SMTP codé et testé avec un faux serveur ; désactivé par défaut, non éprouvé chez un fournisseur réel |
+| F36 | Notifications client et internes | **Partiel** | M | Could | Notifications internes livrées (table, API, page). Envoi email codé et testé avec un faux serveur ; désactivé par défaut, non éprouvé chez un fournisseur réel. Pas de « mot de passe oublié » |
 
 ### F. Sécurité et administration
 

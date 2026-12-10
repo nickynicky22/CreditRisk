@@ -32,6 +32,19 @@ export async function me(): Promise<User> {
   return data
 }
 
+export async function updateProfile(full_name: string): Promise<User> {
+  const { data } = await apiClient.patch<User>('/auth/me', { full_name })
+  return data
+}
+
+export async function changePassword(
+  current_password: string,
+  new_password: string,
+): Promise<{ status: string; revoked_sessions: number }> {
+  const { data } = await apiClient.post('/auth/password', { current_password, new_password })
+  return data
+}
+
 export async function logout(): Promise<void> {
   await apiClient.post('/auth/logout')
 }

@@ -125,6 +125,8 @@ Détail des droits : livrable 3.
 | EF-25 | Import de fichier depuis le core banking | Should | À faire (V1) |
 | EF-26 | Appliquer une machine à états stricte : transitions et rôles autorisés | Must | Livré |
 | EF-27 | Notifier le client à chaque changement de statut | Could | Partiel (envoi SMTP prêt, désactivé par défaut) |
+| EF-28 | Notifier en interne les rôles qui doivent agir | Could | Livré |
+| EF-29 | Gérer son propre compte (nom, mot de passe) | Should | Livré |
 
 ---
 

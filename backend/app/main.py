@@ -11,7 +11,7 @@ from app.errors import register_error_handlers
 from app.observability import configure_logging, request_id_var, set_request_id
 from app.routers import (
     ai, auth, customers, loans, loan_types, dashboard, users, lot2c_governance, reporting,
-    lot4b_completion, participants, documents_upload,
+    lot4b_completion, participants, documents_upload, notifications,
 )
 
 # LOT 5 — journaux JSON sur une ligne, sans donnée personnelle directe.
@@ -305,6 +305,7 @@ app.include_router(documents_upload.router)
 app.include_router(reporting.router)
 app.include_router(users.router)
 app.include_router(ai.router)
+app.include_router(notifications.router)
 
 
 @app.get("/health/live", tags=["Système"])

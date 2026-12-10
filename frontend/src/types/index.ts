@@ -281,6 +281,24 @@ export interface DocumentAttachment {
   is_expired?: boolean
 }
 
+export interface InternalNotification {
+  id: number
+  notification_type: string
+  title: string
+  message: string
+  link?: string | null
+  read_at?: string | null
+  created_at: string
+}
+
+export interface UserSession {
+  id: string
+  created_at: string
+  last_seen_at?: string | null
+  expires_at: string
+  ip_hint?: string | null
+}
+
 export interface LoanType {
   id: number
   code: string

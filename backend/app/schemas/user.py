@@ -48,6 +48,36 @@ class UserUpdateByAdmin(BaseModel):
     is_active: bool | None = None
 
 
+class ProfileUpdateIn(BaseModel):
+    """Mise à jour de son propre profil (nom affiché seulement)."""
+
+    full_name: str = Field(min_length=2, max_length=255)
+
+
+class PasswordChangeIn(BaseModel):
+    """Changement de mot de passe par l'utilisateur lui-même."""
+
+    current_password: str = Field(min_length=1, max_length=128)
+    new_password: str = Field(min_length=8, max_length=128)
+
+
+class AdminPasswordResetIn(BaseModel):
+    """Réinitialisation d'un mot de passe par un administrateur."""
+
+    new_password: str = Field(min_length=8, max_length=128)
+
+
+class UserSessionOut(BaseModel):
+    """Session active d'un compte, vue par l'administration."""
+
+    model_config = ConfigDict(from_attributes=True)
+    id: UUID
+    created_at: datetime
+    last_seen_at: datetime | None = None
+    expires_at: datetime
+    ip_hint: str | None = None
+
+
 class UserOut(BaseModel):
     """Vue d'un compte. `email` est typé `str` et non `EmailStr` : la validation
     d'adresse vaut pour l'entrée, pas pour la sortie."""

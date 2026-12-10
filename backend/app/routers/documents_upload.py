@@ -10,6 +10,7 @@ from pathlib import Path
 from fastapi import (
     APIRouter, Depends, File, Form, HTTPException, Request, UploadFile, status,
 )
+from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
 from app.auth.access import ensure_customer_access
@@ -32,6 +33,13 @@ ALLOWED_SIGNATURES = {
 ALLOWED_DOCUMENT_TYPES = {
     "cni", "passeport", "titre_sejour", "justificatif_domicile", "bulletin_salaire",
     "releve_bancaire", "contrat_travail", "avis_imposition", "photo", "autre",
+}
+
+MEDIA_TYPES = {
+    ".pdf": "application/pdf",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".png": "image/png",
 }
 
 
@@ -105,3 +113,49 @@ async def upload_document(
         "status": row.status,
         "expiry_date": row.expiry_date.isoformat() if row.expiry_date else None,
     }
+
+
+@router.get("/{customer_id}/documents/{document_id}/download")
+def download_document(
+    customer_id: uuid.UUID,
+    document_id: uuid.UUID,
+    request: Request,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Renvoie le fichier après contrôle d'accès à la fiche client.
+
+    Le chemin stocké n'est jamais exposé : il est relu en base et vérifié comme
+    étant bien sous la racine de stockage, pour qu'une valeur altérée ne serve
+    pas à lire un autre fichier du serveur.
+    """
+    customer = db.query(Customer).filter(Customer.id == customer_id).first()
+    if customer is None:
+        raise HTTPException(status_code=404, detail="Client introuvable.")
+    ensure_customer_access(current_user, customer, request)
+
+    doc = (
+        db.query(DocumentAttachment)
+        .filter(DocumentAttachment.id == document_id, DocumentAttachment.customer_id == customer.id)
+        .first()
+    )
+    if doc is None:
+        raise HTTPException(status_code=404, detail="Justificatif introuvable.")
+
+    path = Path(doc.file_path).resolve()
+    if STORAGE_ROOT.resolve() not in path.parents:
+        raise HTTPException(status_code=404, detail="Justificatif introuvable.")
+    if not path.is_file():
+        raise HTTPException(status_code=404, detail="Fichier introuvable sur le serveur.")
+
+    write_audit_log(
+        db, "document_attachments", doc.id, "CONSULTATION", current_user.id,
+        new_values={"document_type": doc.document_type, "download": True},
+        request_id=getattr(request.state, "request_id", None),
+    )
+    db.commit()
+    return FileResponse(
+        path,
+        media_type=MEDIA_TYPES.get(path.suffix.lower(), "application/octet-stream"),
+        filename=doc.file_name,
+    )

@@ -274,11 +274,11 @@ class DocumentAttachmentIn(BaseModel):
 
 
 class DocumentAttachmentOut(BaseModel):
+    # Le chemin de stockage reste interne : il n'est jamais renvoyé au client.
     model_config = ConfigDict(from_attributes=True)
     id: UUID
     document_type: str
     file_name: str
-    file_path: str
     status: str
     verification_notes: Optional[str] = None
     expiry_date: Optional[date] = None

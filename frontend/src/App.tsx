@@ -16,6 +16,8 @@ const LoanDetailPage = lazy(() => import('./pages/LoanDetailPage').then((m) => (
 const ReportsPage = lazy(() => import('./pages/ReportsPage').then((m) => ({ default: m.ReportsPage })))
 const AdminUsersPage = lazy(() => import('./pages/AdminUsersPage').then((m) => ({ default: m.AdminUsersPage })))
 const MethodPage = lazy(() => import('./pages/MethodPage').then((m) => ({ default: m.MethodPage })))
+const NotificationsPage = lazy(() => import('./pages/NotificationsPage').then((m) => ({ default: m.NotificationsPage })))
+const AccountPage = lazy(() => import('./pages/AccountPage').then((m) => ({ default: m.AccountPage })))
 
 function PageLoading() {
   return (
@@ -49,6 +51,8 @@ export default function App() {
               <Route path="/reports" element={<ReportsPage />} />
               <Route path="/admin/users" element={<AdminUsersPage />} />
               <Route path="/methodologie" element={<MethodPage />} />
+              <Route path="/notifications" element={<NotificationsPage />} />
+              <Route path="/compte" element={<AccountPage />} />
             </Route>
           </Routes>
         </Suspense>

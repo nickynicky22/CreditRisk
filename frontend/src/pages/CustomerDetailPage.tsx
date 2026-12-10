@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { exportCustomer, getCustomer, listCustomerDocuments, uploadCustomerDocument } from '../api/customers'
+import { downloadCustomerDocument, exportCustomer, getCustomer, listCustomerDocuments, uploadCustomerDocument } from '../api/customers'
 import { extractErrorMessage } from '../api/client'
 import { useAuth } from '../context/AuthContext'
 import type { CustomerDetail, DocumentAttachment } from '../types'
@@ -44,6 +44,7 @@ export function CustomerDetailPage() {
   const [uploading, setUploading] = useState(false)
   const [uploadError, setUploadError] = useState<string | null>(null)
   const [uploadNotice, setUploadNotice] = useState<string | null>(null)
+  const [downloadingId, setDownloadingId] = useState<string | null>(null)
 
   function loadDocuments(customerId: string) {
     listCustomerDocuments(customerId)
@@ -84,6 +85,25 @@ export function CustomerDetailPage() {
       setUploadError(extractErrorMessage(err))
     } finally {
       setUploading(false)
+    }
+  }
+
+  async function handleDownload(doc: DocumentAttachment) {
+    if (!customer) return
+    setDownloadingId(doc.id)
+    setError(null)
+    try {
+      const blob = await downloadCustomerDocument(customer.id, doc.id)
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = doc.file_name
+      link.click()
+      URL.revokeObjectURL(url)
+    } catch (err) {
+      setError(extractErrorMessage(err))
+    } finally {
+      setDownloadingId(null)
     }
   }
 
@@ -184,11 +204,12 @@ export function CustomerDetailPage() {
                 <th className="px-4 py-2 font-medium">Fichier</th>
                 <th className="px-4 py-2 font-medium">Statut</th>
                 <th className="px-4 py-2 font-medium">Expiration</th>
+                <th className="px-4 py-2 font-medium">Fichier</th>
               </tr>
             </thead>
             <tbody>
               {documents.length === 0 && (
-                <tr><td colSpan={4} className="px-4 py-5 text-center text-[var(--color-mineral)]">Aucune pièce déposée.</td></tr>
+                <tr><td colSpan={5} className="px-4 py-5 text-center text-[var(--color-mineral)]">Aucune pièce déposée.</td></tr>
               )}
               {documents.map((doc) => (
                 <tr key={doc.id} className="border-t border-[var(--color-line)]">
@@ -201,12 +222,18 @@ export function CustomerDetailPage() {
                     </span>
                   </td>
                   <td className="px-4 py-2 text-xs text-[var(--color-mineral)]">{doc.expiry_date ? formatDate(doc.expiry_date) : '—'}</td>
+                  <td className="px-4 py-2">
+                    <button type="button" onClick={() => handleDownload(doc)} disabled={downloadingId === doc.id}
+                      className="text-xs underline underline-offset-2 disabled:opacity-40">
+                      {downloadingId === doc.id ? 'Téléchargement...' : 'Télécharger'}
+                    </button>
+                  </td>
                 </tr>
               ))}
             </tbody>
         </TableShell>
         <p className="text-xs text-[var(--color-mineral)] mt-2">
-          Le chemin de stockage du fichier n'est pas exposé dans cette vue. La vérification d'une pièce est une action distincte, non proposée ici.
+          Le téléchargement est contrôlé par l'API : seuls les rôles autorisés sur la fiche peuvent ouvrir la pièce.
         </p>
       </section>
 

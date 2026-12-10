@@ -30,6 +30,18 @@ export async function uploadCustomerDocument(id: string, formData: FormData): Pr
   return data
 }
 
+// Étape 3.6.4 — téléchargement d'une pièce, après contrôle d'accès côté API.
+export async function downloadCustomerDocument(
+  customerId: string,
+  documentId: string,
+): Promise<Blob> {
+  const { data } = await apiClient.get<Blob>(
+    `/customers/${customerId}/documents/${documentId}/download`,
+    { responseType: 'blob' },
+  )
+  return data
+}
+
 // LOT 2D — export du dossier réservé aux rôles conformité/audit côté API.
 export async function exportCustomer(id: string): Promise<Blob> {
   const { data } = await apiClient.get<Blob>(`/customers/${id}/export`, { responseType: 'blob' })

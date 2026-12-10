@@ -38,7 +38,7 @@ def _config() -> Config:
 @pytest.mark.skipif(not POSTGRES, reason="PostgreSQL requis pour vérifier la chaîne")
 def test_alembic_a_une_seule_tete():
     heads = ScriptDirectory.from_config(_config()).get_heads()
-    assert heads == ["0014_audit_action_vocabulary"], f"têtes multiples : {heads}"
+    assert heads == ["0015_internal_notifications"], f"têtes multiples : {heads}"
 
 
 @pytest.mark.skipif(not POSTGRES, reason="PostgreSQL requis pour vérifier la chaîne")
@@ -80,7 +80,7 @@ def test_upgrade_head_reproduit_le_schema_des_modeles():
                     ),
                     {"schema": schema},
                 ).scalar()
-                assert tables == 76, f"{tables} tables créées au lieu de 76"
+                assert tables == 77, f"{tables} tables créées au lieu de 77"
 
                 context = MigrationContext.configure(
                     conn, opts={"compare_type": True}

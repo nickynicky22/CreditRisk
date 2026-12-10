@@ -33,6 +33,7 @@ from app.services.audit import write_audit_log
 from app.services.business_analysis import analyze_business
 from app.services.client_notifications import record_client_notification
 from app.services.notifications import deliver_client_email
+from app.services.internal_notifications import notify_application_transition
 from app.services.company_report import build_company_report
 from app.services.pricing import compute_taeg_percent, get_usury_threshold
 from app.services.rule_referential import load_rule_referential
@@ -972,6 +973,8 @@ def change_application_status(application_id: str, payload: StatusTransitionIn, 
         db, application, notification_type, notification_content,
         current_user, request_id=request_id,
     )
+    # Étape 3.6.3 — notification interne aux rôles qui doivent agir.
+    notify_application_transition(db, application, customer, current_user, record.to_status)
     db.commit()
 
     # Étape 3.3.8 — envoi email hors transaction : un canal indisponible ne

@@ -1,6 +1,7 @@
-import { useState } from 'react'
-import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { getUnreadCount } from '../api/notifications'
 
 const baseNavItems: { to: string; label: string; end?: boolean }[] = [
   { to: '/', label: 'Tableau de bord', end: true },
@@ -12,12 +13,25 @@ const baseNavItems: { to: string; label: string; end?: boolean }[] = [
 export function Layout() {
   const { role, logout } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [unread, setUnread] = useState(0)
+
+  // Le compteur se rafraîchit à chaque changement de page, sans interrogation
+  // périodique : une seule requête légère par navigation.
+  useEffect(() => {
+    getUnreadCount()
+      .then(setUnread)
+      .catch(() => setUnread(0))
+  }, [location.pathname])
+
   // Le back-office n'a pas accès au reporting ; l'administration ne voit que les comptes.
   const navItems = [
     ...baseNavItems,
     ...(role && role !== 'back_office' ? [{ to: '/reports', label: 'Rapports' }] : []),
+    { to: '/notifications', label: unread > 0 ? `Notifications (${unread})` : 'Notifications' },
     ...(role === 'admin' ? [{ to: '/admin/users', label: 'Comptes' }] : []),
+    { to: '/compte', label: 'Mon compte' },
   ]
 
   async function handleLogout() {

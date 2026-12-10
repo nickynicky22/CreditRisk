@@ -1,4 +1,5 @@
 import logging
+from datetime import datetime, timezone
 from uuid import UUID
 
 from fastapi import APIRouter, Body, Depends, HTTPException, Request, Response, status
@@ -16,6 +17,8 @@ from app.schemas.user import (
     MfaChallengeIn,
     MfaConfirmIn,
     MfaEnrollOut,
+    PasswordChangeIn,
+    ProfileUpdateIn,
     SessionRevokeIn,
     SsoGroupMappingIn,
     Token,
@@ -345,6 +348,62 @@ def revoke_sessions(
 @router.get("/me", response_model=UserOut)
 def me(current_user: User = Depends(get_current_user)):
     return current_user
+
+
+@router.patch("/me", response_model=UserOut)
+def update_me(
+    payload: ProfileUpdateIn,
+    request: Request,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Change son propre nom affiché. Le rôle et l'agence restent réservés à l'admin."""
+    old_name = current_user.full_name
+    current_user.full_name = payload.full_name.strip()
+    write_audit_log(
+        db, "users", current_user.id, "UPDATE_USER", current_user.id,
+        old_values={"full_name": old_name},
+        new_values={"full_name": current_user.full_name},
+        request_id=_request_id(request),
+    )
+    db.commit()
+    db.refresh(current_user)
+    return current_user
+
+
+@router.post("/password")
+def change_password(
+    payload: PasswordChangeIn,
+    request: Request,
+    response: Response,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Change son mot de passe. Les autres sessions sont révoquées."""
+    if not verify_password(payload.current_password, current_user.password_hash):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Mot de passe actuel incorrect.",
+        )
+    validate_password_strength(payload.new_password)
+    if verify_password(payload.new_password, current_user.password_hash):
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Le nouveau mot de passe doit être différent de l'ancien.",
+        )
+    current_user.password_hash = hash_password(payload.new_password)
+    current_user.password_changed_at = datetime.now(timezone.utc)
+    revoked = revoke_all_user_sessions(db, current_user.id, reason="changement_mot_de_passe")
+    # La session courante est relancée : l'utilisateur reste connecté, les autres non.
+    session, token = create_session(db, current_user, request)
+    set_session_cookie(response, token)
+    write_audit_log(
+        db, "users", current_user.id, "UPDATE_USER", current_user.id,
+        new_values={"password_changed": True, "revoked_sessions": revoked},
+        request_id=_request_id(request),
+    )
+    db.commit()
+    return {"status": "ok", "revoked_sessions": revoked, "session_id": str(session.id)}
 
 
 # ---------------------------------------------------------------------------

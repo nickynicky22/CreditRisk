@@ -36,6 +36,7 @@ from app.models.governance import (
 
 from app.models.lot_versions import RuleVersion, Derogation
 from app.models.security import LoginAttempt, AuthSession
+from app.models.notification import InternalNotification
 
 __all__ = [
     "User", "RegulatoryUsuryRate", "RegulatoryCapitalRatio", "LoanType",
@@ -57,6 +58,6 @@ __all__ = [
     "PortfolioExposure", "PortfolioSegment", "ObservedResult",
     "Model", "ModelVersion", "ModelMonitoring", "ModelPrediction", "FairnessAuditResult",
     "AuditLog", "ModelApproval", "DataQualityCheck",
-    "LoginAttempt", "AuthSession",
+    "LoginAttempt", "AuthSession", "InternalNotification",
     "RuleVersion", "Derogation",
 ]

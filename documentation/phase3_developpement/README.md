@@ -105,6 +105,36 @@ livrées. Cette section les recense, avec leur point d'entrée et leurs limites.
 - Core banking et annuaire d'entreprise : non branchés (V1).
 - Notification email : envoi SMTP codé et testé avec un faux serveur, désactivé par défaut, non éprouvé chez un fournisseur réel.
 
+## Ce qui a été ajouté au titre de la phase 3.6 (fonctionnalités transversales)
+
+L'authentification, les erreurs et les journaux étaient déjà complets. Trois
+manques ont été comblés, et un défaut de sécurité corrigé.
+
+- **Téléchargement des pièces** — `GET /customers/{id}/documents/{doc_id}/download`
+  contrôle l'accès à la fiche, puis renvoie le fichier. Le chemin de stockage est
+  vérifié comme étant sous `storage/documents`. Chaque téléchargement écrit une
+  trace `CONSULTATION`.
+- **Chemin de stockage masqué** — `file_path` ne figure plus dans les réponses
+  de l'API. Seuls le nom d'origine et le type de pièce sont exposés.
+- **Mon compte** — `PATCH /auth/me` change le nom affiché, `POST /auth/password`
+  change le mot de passe après vérification de l'ancien. Les autres sessions du
+  compte sont révoquées ; la session courante est relancée. Page `/compte`.
+- **Administration** — `GET /users/{id}/sessions` liste les sessions actives,
+  `POST /users/{id}/reset-password` réinitialise un mot de passe et révoque les
+  sessions. Un administrateur ne peut pas réinitialiser le sien par cette voie.
+  La page Comptes affiche ces deux actions.
+- **Notifications internes** — table `internal_notifications` (migration `0015`),
+  API `/notifications` (liste, compteur non lu, marquage lu), page
+  `/notifications` et compteur dans la navigation. Un dossier transmis pour
+  revue ou validation notifie les superviseurs de son agence ; un dossier
+  d'entreprise notifie aussi la direction PME. L'auteur de l'action n'est jamais
+  notifié.
+
+**Limites qui restent** : notification cliente par email désactivée par défaut
+(voir 3.3.8) ; pas d'antivirus sur les pièces déposées ; pas de récupération de
+mot de passe par email (« mot de passe oublié »), la réinitialisation passe par
+un administrateur.
+
 ## Vérifications
 
 | Contrôle | Résultat |
@@ -112,7 +142,7 @@ livrées. Cette section les recense, avec leur point d'entrée et leurs limites.
 | `ruff check app tests` | 0 erreur |
 | `python -c "import app.main"` | OK |
 | `npm run lint` | 0 erreur, 1 avertissement (fast refresh) |
-| `pytest -q` (suite complète) | 330 réussis, 0 échec |
+| `pytest -q` (suite complète) | 335 réussis, 0 échec |
 | `npm run build` | OK, 38 fichiers vérifiés par TypeScript |
 | Page de connexion à 390 px | affichée, pas de défilement horizontal |
 | `pytest tests/test_lot_http_endpoints.py` | 3 réussis |

@@ -142,6 +142,22 @@ class Settings(BaseSettings):
     smtp_ssl: bool = False
     notification_timeout_seconds: float = 10.0
 
+    # -------------------------------------------------------------------------
+    # Mode démonstration sans authentification
+    # -------------------------------------------------------------------------
+    # Désactivable par DEMO_MODE_ENABLED=false (aucune route /demo/session).
+    # Chaque visiteur reçoit un schéma PostgreSQL isolé creditrisk_demo_<hex>,
+    # supprimé à la sortie ou à l'expiration. Aucun accès aux données réelles.
+    demo_mode_enabled: bool = True
+    demo_session_cookie_name: str = "creditrisk_demo_session"
+    demo_session_inactivity_minutes: int = 30
+    demo_session_absolute_minutes: int = 120
+    demo_max_active_sessions: int = 20
+    demo_max_sessions_per_ip: int = 3
+    demo_rate_limit_per_minute: int = 10
+    demo_schema_prefix: str = "creditrisk_demo_"
+    demo_registry_schema: str = "creditrisk_demo"
+
     # Seuils par défaut de la politique de crédit (Partie 27), en repli si
     # aucune ligne active n'est trouvée dans decision_rules. Le seuil de DTI
     # n'est plus ici : il vient du référentiel de segment, source unique.

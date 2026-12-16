@@ -91,6 +91,11 @@ class UserOut(BaseModel):
     is_active: bool
     mfa_enabled: bool = False
     created_at: datetime
+    # Mode démonstration : vrais uniquement pour la session de démo.
+    is_demo: bool = False
+    # "account" (compte démo) ou "guest" (démo libre), None pour un compte réel.
+    demo_mode: str | None = None
+    demo_expires_at: datetime | None = None
 
 
 class Token(BaseModel):

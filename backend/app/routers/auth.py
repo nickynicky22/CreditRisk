@@ -8,6 +8,7 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.auth.dependencies import get_current_user
+from app.demo.guards import deny_in_demo
 from app.auth.security import create_access_token, decode_access_token, hash_password, verify_password
 from app.config import settings
 from app.database import get_db
@@ -312,6 +313,13 @@ def confirm_mfa(
 @router.post("/logout")
 def logout(request: Request, response: Response, db: Session = Depends(get_db)):
     """Déconnexion : révocation de la session serveur et effacement du cookie."""
+    # Mode démonstration : on révoque la session de démo et on supprime son schéma.
+    if getattr(request.state, "demo_session", None) is not None:
+        from app.demo.service import clear_demo_cookie, revoke_demo_session
+
+        revoke_demo_session(request.state.demo_session, reason="deconnexion")
+        clear_demo_cookie(response)
+        return {"status": "ok"}
     token = request.cookies.get(settings.session_cookie_name)
     claims = decode_access_token(token) if token else None
     session_id = claims.get("jti") if claims else None
@@ -322,7 +330,7 @@ def logout(request: Request, response: Response, db: Session = Depends(get_db)):
     return {"status": "ok"}
 
 
-@router.post("/sessions/revoke")
+@router.post("/sessions/revoke", dependencies=[Depends(deny_in_demo)])
 def revoke_sessions(
     request: Request,
     payload: SessionRevokeIn | None = Body(default=None),
@@ -350,7 +358,7 @@ def me(current_user: User = Depends(get_current_user)):
     return current_user
 
 
-@router.patch("/me", response_model=UserOut)
+@router.patch("/me", response_model=UserOut, dependencies=[Depends(deny_in_demo)])
 def update_me(
     payload: ProfileUpdateIn,
     request: Request,
@@ -371,7 +379,7 @@ def update_me(
     return current_user
 
 
-@router.post("/password")
+@router.post("/password", dependencies=[Depends(deny_in_demo)])
 def change_password(
     payload: PasswordChangeIn,
     request: Request,

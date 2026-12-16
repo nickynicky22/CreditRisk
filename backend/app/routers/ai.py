@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 from app.auth.access import ensure_application_access
 from app.auth.dependencies import get_current_user
 from app.database import get_db
+from app.demo.guards import deny_in_demo
 from app.models import (
     AffordabilityAssessment, CreditDecision, CreditScore, Customer, DecisionRule,
     LoanApplication, User,
@@ -25,7 +26,11 @@ from app.services.rule_referential import load_rule_referential
 
 logger = logging.getLogger("creditrisk.ai")
 
-router = APIRouter(prefix="/ai", tags=["Assistant IA (hors décision)"])
+router = APIRouter(
+    prefix="/ai",
+    tags=["Assistant IA (hors décision)"],
+    dependencies=[Depends(deny_in_demo)],
+)
 
 
 class LoanSummaryOut(BaseModel):

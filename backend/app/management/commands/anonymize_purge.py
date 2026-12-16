@@ -17,7 +17,7 @@ from datetime import datetime, timedelta
 
 from sqlalchemy import func
 
-from app.database import get_db, Base, engine
+from app.database import SessionLocal, Base, engine
 from app.models import LoanApplication, CreditDecision, Customer
 from app.services.statuses import calculate_retention_period, should_anonymize
 
@@ -25,7 +25,7 @@ from app.services.statuses import calculate_retention_period, should_anonymize
 def run_anonymization_purge() -> dict:
     """Exécuter la purge d'anonymisation planifiée."""
     
-    db = next(get_db())
+    db = SessionLocal()
     
     try:
         # Récupérer toutes les décisions de crédit avec leur date de décision

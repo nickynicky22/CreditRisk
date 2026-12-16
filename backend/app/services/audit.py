@@ -125,6 +125,12 @@ def _next_chain(db: Session) -> tuple[int, str]:
 
 
 def _export_entry(row: AuditLog) -> None:
+    # Mode démonstration : le journal reste dans le schéma de démo, aucun export
+    # vers un fichier ou un SIEM réel.
+    from app.demo.context import is_demo_request
+
+    if is_demo_request():
+        return
     mode = (getattr(settings, "audit_export_mode", "json") or "json").strip().lower()
     if mode in ("none", "off", "disabled", ""):
         return

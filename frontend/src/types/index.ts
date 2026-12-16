@@ -15,11 +15,35 @@ export interface User {
   is_active: boolean
   created_at: string
   mfa_enabled?: boolean
+  // Mode démonstration : vrais uniquement pour la session de démo.
+  is_demo?: boolean
+  // 'account' = compte de démonstration ; 'guest' = mode démo libre.
+  demo_mode?: DemoMode | null
+  demo_expires_at?: string | null
 }
+
+export type DemoMode = 'account' | 'guest'
 
 // LOT 1 — le jeton n'est plus renvoyé dans le corps : il est porté par un cookie
 // HttpOnly. Seul le rôle est transmis pour l'affichage après connexion.
 // LOT 5B — peut porter un défi MFA avant création de session complète.
+export interface DemoSessionInfo {
+  demo: boolean
+  mode: DemoMode
+  role: Role
+  user: {
+    id: string
+    email: string
+    full_name: string
+    role: Role
+    agency: string | null
+  }
+  expires_at: string
+  absolute_expires_at: string
+  inactivity_minutes: number
+  message: string
+}
+
 export interface Token {
   token_type: string
   role: Role

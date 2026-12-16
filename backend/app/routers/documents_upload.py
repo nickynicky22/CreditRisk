@@ -16,6 +16,7 @@ from sqlalchemy.orm import Session
 from app.auth.access import ensure_customer_access
 from app.auth.dependencies import get_current_user, require_write_role
 from app.database import get_db
+from app.demo.guards import deny_in_demo
 from app.models import Customer, DocumentAttachment, User
 from app.services.audit import write_audit_log
 
@@ -44,7 +45,7 @@ MEDIA_TYPES = {
 
 
 @router.post("/{customer_id}/documents/upload", status_code=201,
-             dependencies=[Depends(require_write_role)])
+             dependencies=[Depends(deny_in_demo), Depends(require_write_role)])
 async def upload_document(
     customer_id: uuid.UUID,
     request: Request,
@@ -115,7 +116,7 @@ async def upload_document(
     }
 
 
-@router.get("/{customer_id}/documents/{document_id}/download")
+@router.get("/{customer_id}/documents/{document_id}/download", dependencies=[Depends(deny_in_demo)])
 def download_document(
     customer_id: uuid.UUID,
     document_id: uuid.UUID,

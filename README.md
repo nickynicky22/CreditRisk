@@ -66,6 +66,15 @@ caches et dépendances. La procédure de rotation des secrets est décrite dans
   d'équité par segment et produit, rejeu du jeu de recette.
 - **6** — présente documentation, réécrite à partir du code et des tests.
 
+## Mode démonstration
+
+La page de connexion propose deux modes : **Accès rapide à la démo** (compte de
+démonstration dédié) et **Tester sans compte** (mode démo libre). Les deux
+ouvrent une session sans identifiant, isolée dans un schéma PostgreSQL propre au
+visiteur et supprimée à la sortie ou à l'expiration. Voir
+`documentation/mode_demo.md` et la section « Mode démonstration » de
+`backend/.env.example`.
+
 ## Limites connues
 
 - Le bureau de crédit est simulé (aucun accès BCEAO/Creditinfo réel).

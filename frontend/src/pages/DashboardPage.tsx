@@ -135,8 +135,8 @@ export function DashboardPage() {
                 <ul className="space-y-1 text-sm">
                   {report.dossiers.slice(0, 30).map((d: any) => (
                     <li key={d.id} className="flex justify-between border-t border-[var(--color-line)] py-1">
-                      <span>{String(d.id).slice(0, 8)}… — {d.status || ''}</span>
-                      <span className="font-mono-num">{d.requested_amount_fcfa ?? ''} — {d.delai_jours != null ? `${d.delai_jours} j` : ''}</span>
+                      <span>{String(d.id).slice(0, 8)}… — {d.statut || d.status || ''}</span>
+                      <span className="font-mono-num">{d.montant_fcfa ?? d.requested_amount_fcfa ?? ''} — {d.delai_jours != null ? `${d.delai_jours} j` : ''}</span>
                     </li>
                   ))}
                   {report.dossiers.length === 0 && <li className="text-[var(--color-mineral)]">Aucun dossier.</li>}

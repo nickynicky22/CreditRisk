@@ -1,6 +1,6 @@
 import { lazy, Suspense } from 'react'
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
-import { AuthProvider } from './context/AuthContext'
+import { BrowserRouter, Navigate, Routes, Route } from 'react-router-dom'
+import { AuthProvider, useAuth } from './context/AuthContext'
 import { ProtectedRoute } from './components/ProtectedRoute'
 import { Layout } from './components/Layout'
 import { LoginPage } from './pages/LoginPage'
@@ -18,6 +18,13 @@ const AdminUsersPage = lazy(() => import('./pages/AdminUsersPage').then((m) => (
 const MethodPage = lazy(() => import('./pages/MethodPage').then((m) => ({ default: m.MethodPage })))
 const NotificationsPage = lazy(() => import('./pages/NotificationsPage').then((m) => ({ default: m.NotificationsPage })))
 const AccountPage = lazy(() => import('./pages/AccountPage').then((m) => ({ default: m.AccountPage })))
+
+/** Routes réservées aux comptes réels : en démo, retour au tableau de bord. */
+function RealAccountOnly({ children }: { children: React.ReactNode }) {
+  const { isDemo } = useAuth()
+  if (isDemo) return <Navigate to="/" replace />
+  return <>{children}</>
+}
 
 function PageLoading() {
   return (
@@ -49,10 +56,10 @@ export default function App() {
               <Route path="/loans/new" element={<LoanNewPage />} />
               <Route path="/loans/:id" element={<LoanDetailPage />} />
               <Route path="/reports" element={<ReportsPage />} />
-              <Route path="/admin/users" element={<AdminUsersPage />} />
+              <Route path="/admin/users" element={<RealAccountOnly><AdminUsersPage /></RealAccountOnly>} />
               <Route path="/methodologie" element={<MethodPage />} />
               <Route path="/notifications" element={<NotificationsPage />} />
-              <Route path="/compte" element={<AccountPage />} />
+              <Route path="/compte" element={<RealAccountOnly><AccountPage /></RealAccountOnly>} />
             </Route>
           </Routes>
         </Suspense>

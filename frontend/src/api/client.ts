@@ -15,7 +15,11 @@ apiClient.interceptors.response.use(
   (error) => {
     if (error.response?.status === 401 && window.location.pathname !== '/login') {
       // Plus rien à effacer côté stockage : le cookie est géré par le serveur.
-      window.location.href = '/login'
+      // Une session de démonstration expirée renvoie vers la connexion avec un
+      // message dédié, pour proposer de relancer la démo.
+      const detail = error.response?.data?.detail
+      const demoExpired = typeof detail === 'string' && detail.toLowerCase().includes('démonstration')
+      window.location.href = demoExpired ? '/login?demo=expired' : '/login'
     }
     return Promise.reject(error)
   }

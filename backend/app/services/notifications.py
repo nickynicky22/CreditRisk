@@ -39,6 +39,11 @@ class DeliveryResult:
 
 def notifications_configured(config=settings) -> bool:
     """Vrai seulement si l'envoi est activé et qu'un expéditeur est défini."""
+    # Mode démonstration : jamais de véritable email, même si SMTP est configuré.
+    from app.demo.context import is_demo_request
+
+    if is_demo_request():
+        return False
     sender = (config.smtp_from or config.smtp_username or "").strip()
     return bool(config.notifications_enabled and config.smtp_host.strip() and sender)
 

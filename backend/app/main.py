@@ -3,15 +3,18 @@ import time
 import uuid
 
 from fastapi import FastAPI, Request, Response
+from starlette.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
 from app.config import settings
+from app.demo.context import reset_demo_request, set_demo_request
+from app.demo import service as demo_service
 from app.errors import register_error_handlers
 from app.observability import configure_logging, request_id_var, set_request_id
 from app.routers import (
     ai, auth, customers, loans, loan_types, dashboard, users, lot2c_governance, reporting,
-    lot4b_completion, participants, documents_upload, notifications,
+    lot4b_completion, participants, documents_upload, notifications, demo,
 )
 
 # LOT 5 — journaux JSON sur une ligne, sans donnée personnelle directe.
@@ -279,6 +282,54 @@ async def request_id_middleware(request: Request, call_next):
         request_id_var.reset(token)
 
 
+_FORCE_REAL_DB_PREFIXES = ("/auth/login", "/auth/register", "/auth/mfa/", "/auth/sso/")
+
+
+async def demo_mode_middleware(request: Request, call_next):
+    """Résout la session de démonstration (cookie HttpOnly) avant les routeurs.
+
+    * un cookie de démo valide attache la requête au schéma isolé du visiteur ;
+    * un cookie invalide ou expiré n'est jamais une preuve d'autorisation : la
+      requête protégée reçoit 401 avec un message explicite « démonstration » ;
+    * les routes d'authentification réelle (login, register, MFA, SSO) forcent
+      la base réelle via ``request.state.force_real_db``.
+    """
+    path = request.url.path
+    demo = None
+    request.state.demo_session = None
+    request.state.demo_expired = False
+    request.state.force_real_db = any(
+        path.startswith(prefix) for prefix in _FORCE_REAL_DB_PREFIXES
+    )
+    if not path.startswith("/demo") and not path.startswith("/health"):
+        token = request.cookies.get(settings.demo_session_cookie_name)
+        if token:
+            try:
+                demo = await run_in_threadpool(demo_service.resolve_demo_session, token)
+            except Exception:
+                logger.warning("demo_session_resolution_failed", exc_info=False)
+                demo = None
+            request.state.demo_session = demo
+            request.state.demo_expired = demo is None
+    context_token = set_demo_request(demo is not None)
+    try:
+        return await call_next(request)
+    finally:
+        reset_demo_request(context_token)
+
+
+app.middleware("http")(demo_mode_middleware)
+
+
+@app.on_event("startup")
+def _startup_demo_cleanup() -> None:
+    """Purge les sessions de démonstration expirées au démarrage (best effort)."""
+    try:
+        demo_service.purge_expired_demo_sessions()
+    except Exception:
+        logger.warning("demo_startup_purge_failed", exc_info=False)
+
+
 @app.on_event("startup")
 def _startup() -> None:
     # Les migrations Alembic sont la seule autorité de schéma : plus aucun DDL
@@ -305,6 +356,7 @@ app.include_router(documents_upload.router)
 app.include_router(reporting.router)
 app.include_router(users.router)
 app.include_router(ai.router)
+app.include_router(demo.router)
 app.include_router(notifications.router)
 
 

@@ -28,6 +28,7 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login", auto_error=False)
 
 
 def get_current_user(
+    request: Request,
     token: str | None = Depends(oauth2_scheme),
     session_token: str | None = Cookie(default=None, alias=settings.session_cookie_name),
     db: Session = Depends(get_db),
@@ -37,6 +38,32 @@ def get_current_user(
     # Un en-tête Authorization explicite prime sur le cookie : c'est ce qui permet
     # à un client scripté (ou à un test) d'épingler une identité précise. Le
     # navigateur, lui, n'envoie que le cookie.
+    # Mode démonstration : session de démo valide (cookie opaque vérifié côté
+    # serveur par le middleware) -> compte fictif « analyst » du schéma de démo.
+    # Aucun rôle privilégié n'est jamais accordé par cette voie.
+    if getattr(request.state, "demo_session", None) is not None:
+        from app.demo.service import DEMO_USER_ID, DEMO_USER_ROLE
+
+        demo_user = db.query(User).filter(User.id == DEMO_USER_ID).first()
+        if demo_user is None or not demo_user.is_active or demo_user.role != DEMO_USER_ROLE:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Session de démonstration invalide.",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
+        # Attributs lus par UserOut (schéma de réponse) : jamais stockés en base.
+        demo_user.is_demo = True
+        demo_user.demo_mode = request.state.demo_session.mode
+        demo_user.demo_expires_at = request.state.demo_session.expires_at
+        return demo_user
+    if getattr(request.state, "demo_expired", False):
+        from app.demo.service import DEMO_EXPIRED_DETAIL
+
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=DEMO_EXPIRED_DETAIL,
+            headers={"WWW-Authenticate": "Bearer"},
+        )
     token = token or session_token
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,

@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from sqlalchemy.orm import Session
 
 from app.database import get_db
+from app.demo.guards import deny_in_demo
 from app.models import AuthSession, User
 from app.pagination import Page, apply_page, page_params, set_page_headers
 from app.schemas.user import (
@@ -16,7 +17,11 @@ from app.services.audit import write_audit_log
 from app.services.password_policy import validate_password_strength
 from app.services.sessions import revoke_all_user_sessions
 
-router = APIRouter(prefix="/users", tags=["Utilisateurs (admin)"])
+router = APIRouter(
+    prefix="/users",
+    tags=["Utilisateurs (admin)"],
+    dependencies=[Depends(deny_in_demo)],
+)
 
 
 @router.post("", response_model=UserOut, status_code=status.HTTP_201_CREATED, dependencies=[Depends(require_admin)])

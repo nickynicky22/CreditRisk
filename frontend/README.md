@@ -1,7 +1,7 @@
 # CreditRisk AI — Frontend
 
 Interface React pour la plateforme d'analyse de risque de crédit, alignée sur
-le backend v2 (65 tables, moteur de décision en 9 étapes).
+le backend v2 (76 tables, moteur de décision en 9 étapes).
 
 ## Démarrage rapide
 

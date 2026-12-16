@@ -1,34 +1,90 @@
 # CreditRisk AI
 
-Application d'instruction du risque de crédit pour personnes physiques et
-personnes morales : collecte du dossier, KYC, bureau de crédit, capacité de
-remboursement, scoring, politique de crédit, décision humaine tracée, suivi des
-résultats observés et gouvernance des règles.
+Application web d'instruction du risque de crédit pour personnes physiques et
+personnes morales : collecte du dossier, KYC, capacité de remboursement,
+scoring par règles, décision humaine tracée, suivi des résultats observés et
+gouvernance des règles.
 
-## Architecture réelle
+**Essayez la démonstration sans compte** : sur la page de connexion, cliquez
+sur « Accès rapide à la démo » ou « Tester sans compte ». Aucun identifiant,
+aucune donnée personnelle. Les données affichées sont fictives et isolées.
 
-- **Backend** : FastAPI (Python), SQLAlchemy, PostgreSQL.
-- **Authentification** : sessions serveur, rôles métier, MFA, périmètre d'agence.
-- **Migrations** : Alembic, 14 révisions (dernière : `0014_audit_action_vocabulary`).
-- **Base** : 76 tables.
-- **Tests** : 317 tests backend (pytest), exécutés contre un schéma PostgreSQL
-  isolé `creditrisk_test`.
-- **Interface** : dossier `frontend/` ; le backend expose l'API consommée.
+![Page de connexion avec les trois accès](documentation/captures/01_connexion.png)
 
-## Démarrage backend
+## Les trois accès
+
+| Accès | Pour qui | Fonctionnement |
+| --- | --- | --- |
+| **Se connecter** | Utilisateurs réels | Email, mot de passe, MFA pour les rôles privilégiés, sessions serveur |
+| **Accès rapide à la démo** | Visiteurs pressés | Un clic, compte de démonstration dédié, tableau de bord immédiat |
+| **Tester sans compte** | Visiteurs qui veulent tester | Un clic, session temporaire sans authentification classique |
+
+Les deux modes de démo reposent sur un schéma PostgreSQL propre au visiteur,
+supprimé à la sortie ou à l'expiration (30 min d'inactivité, 120 min au total).
+Les actions sensibles (comptes, mots de passe, IA, pièces jointes, emails) sont
+refusées côté serveur. Voir [`documentation/mode_demo.md`](documentation/mode_demo.md).
+
+![Tableau de bord en compte démo](documentation/captures/02_compte_demo.png)
+![Liste des clients fictifs](documentation/captures/03_clients.png)
+![Tableau de bord en mode démo libre](documentation/captures/04_demo_libre.png)
+
+## Fonctionnalités
+
+- **Clients** : personnes physiques et morales, KYC, fiche détaillée, pièces.
+- **Demandes de crédit** : saisie complète, TEG et contrôle d'usure, capacité de
+  remboursement, garanties, scoring et politique de crédit par règles versionnées.
+- **Décision** : rôles et périmètres (analyste, superviseur, direction PME, comité,
+  back-office, conformité, audit), séparation des tâches, double validation
+  entreprise, historique des transitions et journal d'audit.
+- **Résultats et reporting** : suivi des remboursements, résultats observés,
+  rapport d'équité, indicateurs avec formule, période et population.
+- **Gouvernance** : référentiel de règles versionné, dérogations plafonnées,
+  notifications internes.
+- **Interface React** responsive (ordinateur, tablette, mobile).
+
+## Stack technique
+
+- **Backend** : FastAPI (Python 3.11), SQLAlchemy, PostgreSQL, Alembic.
+- **Frontend** : React 19, TypeScript, Vite, Tailwind CSS v4, Recharts.
+- **Sécurité** : sessions serveur en cookie HttpOnly, MFA TOTP, verrouillage
+  anti-force brute, permissions par rôle, isolation des schémas PostgreSQL.
+- **Qualité** : 324 tests backend (pytest), lint ruff et oxlint, CI GitHub
+  (tests PostgreSQL, build frontend, audit des dépendances, gitleaks, Docker).
+
+## Démarrage local
+
+Prérequis : Python 3.11+, PostgreSQL, Node.js 22+.
+
+### Backend
 
 ```bash
 cd backend
 python -m venv venv
 venv/Scripts/activate          # Windows
 pip install -r requirements.txt
-# renseigner backend/.env (DATABASE_URL, SECRET_KEY, etc.)
+cp .env.example .env            # renseigner DATABASE_URL et JWT_SECRET_KEY
 python -m alembic upgrade head
+python scripts/apply_seed.py    # charger le référentiel
 uvicorn app.main:app --reload
 ```
 
-Documentation OpenAPI désactivée par défaut ; l'activer explicitement avec
-`API_DOCS_ENABLED=true` hors production.
+### Frontend
+
+```bash
+cd frontend
+cp .env.example .env            # VITE_API_BASE_URL=http://localhost:8000
+npm install
+npm run dev
+```
+
+Ouvrir <http://localhost:5173>, puis cliquer sur « Accès rapide à la démo ».
+
+### Docker (optionnel)
+
+```bash
+cp deploy/dev.env.example deploy/dev.env   # renseigner POSTGRES_PASSWORD et JWT_SECRET_KEY
+docker compose --env-file deploy/dev.env up --build
+```
 
 ## Tests
 
@@ -37,43 +93,54 @@ cd backend
 ./venv/Scripts/python.exe -m pytest -q
 ```
 
-Les tests utilisent le schéma `creditrisk_test`, jamais les données de
-développement. Voir `backend/tests/conftest.py`.
+Les tests utilisent le schéma PostgreSQL isolé `creditrisk_test`, jamais les
+données de développement.
 
-## Archive livrable propre
+## Architecture du projet
 
-```bash
-python scripts/build_clean_archive.py --output dist/creditrisk-ai-clean.zip --check
+```
+backend/     API FastAPI, modèles, services métier, migrations Alembic, tests
+frontend/    Interface React / TypeScript / Vite
+deploy/      Exemples de configuration d'environnement et certificats de dev
+documentation/  Cadrage, conception, développement, audit, captures, mode démo
+scripts/     Archive livrable propre, sauvegarde, restauration, tests de charge
+.github/     Workflow CI
 ```
 
-L'archive exclut les secrets (`.env`), certificats, sauvegardes, bases locales,
-caches et dépendances. La procédure de rotation des secrets est décrite dans
-`documentation/exploitation/rotation_secrets.md`.
+Repères de base : 76 tables, 15 migrations Alembic (tête :
+`0015_internal_notifications`).
+
+## Sécurité et données
+
+- Aucun secret n'est suivi dans le dépôt : les `.env` locaux sont ignorés.
+  La CI exécute gitleaks sur l'historique complet.
+- Les mots de passe sont hachés, jamais stockés en clair.
+- La documentation OpenAPI reste désactivée par défaut et jamais en production.
+- La démo ne copie aucune table nominative : seules les tables de référence
+  (règles, types de prêt, barèmes) sont recopiées dans le schéma isolé.
+- Les emails et exports réels sont désactivés en contexte de démonstration.
+
+## Documentation
+
+- `documentation/mode_demo.md` — fonctionnement et sécurité des modes de démo.
+- `documentation/phase1_cadrage/README.md` — livrables de la phase 1.
+- `documentation/phase2_conception/README.md` — livrables de la phase 2.
+- `documentation/phase3_developpement/README.md` — environnements et conventions.
+- `documentation/lot6_dossier_documentaire_et_recette.md` — recette et limites.
+- `backend/README.md` — exploitation du backend.
 
 ## Lots livrés
 
 - **2B** — éligibilité des personnes physiques : âge, domiciliation du salaire,
-  ancienneté, CDD, titre de séjour, incidents, nombre d'engagements, plage
-  produit. Les seuils sont lus dans
-  `backend/app/referentiel/business_rules_pm_2026_1.json`.
-- **2C** — versionnement persistant des règles (création par le rôle Risques,
-  approbation par un second rôle), dérogations plafonnées à 10 points de DTI,
-  code de refus obligatoire (R01–R14), taux de dérogation corrigé.
-- **2D** — dépôt de pièces contrôlé (PDF/JPEG/PNG, 5 Mo, stockage hors racine
-  publique), blocage des pièces expirées ou rejetées, KYC bloquant, participants
-  co-emprunteur/caution.
-- **4B** — saisie des résultats observés, concordance analyste/outil, rapport
-  d'équité par segment et produit, rejeu du jeu de recette.
-- **6** — présente documentation, réécrite à partir du code et des tests.
-
-## Mode démonstration
-
-La page de connexion propose deux modes : **Accès rapide à la démo** (compte de
-démonstration dédié) et **Tester sans compte** (mode démo libre). Les deux
-ouvrent une session sans identifiant, isolée dans un schéma PostgreSQL propre au
-visiteur et supprimée à la sortie ou à l'expiration. Voir
-`documentation/mode_demo.md` et la section « Mode démonstration » de
-`backend/.env.example`.
+  ancienneté, CDD, titre de séjour, incidents, engagements, plage produit.
+- **2C** — versionnement persistant des règles, dérogations plafonnées à 10
+  points de DTI, code de refus obligatoire (R01–R14).
+- **2D** — dépôt de pièces contrôlé (PDF/JPEG/PNG, 5 Mo), pièces expirées ou
+  rejetées bloquées, KYC bloquant, participants.
+- **4B** — résultats observés, concordance analyste/outil, rapport d'équité,
+  rejeu du jeu de recette.
+- **6** — documentation réécrite à partir du code et des tests.
+- **Démo** — deux modes de démonstration isolés et sécurisés.
 
 ## Limites connues
 
@@ -83,19 +150,11 @@ visiteur et supprimée à la sortie ou à l'expiration. Voir
 - Le rejeu du jeu de recette contrôle la cohérence des attendus et la version du
   référentiel ; il ne reconstitue pas un dossier complet pour chaque entrée.
 - L'IA cloud est désactivée par défaut et interdite sur des données réelles.
+- La démo utilise un seul rôle (`analyst`) et n'offre pas de suppression de
+  clients ou de dossiers (l'application n'expose aucune route de suppression).
+- La démo a besoin du privilège PostgreSQL `CREATE` sur la base ; il peut être
+  retiré en production si la démo est désactivée (`DEMO_MODE_ENABLED=false`).
 
-## Documentation
+## Licence
 
-- `documentation/phase1_cadrage/README.md` — livrables de la phase 1 : idée,
-  étude de marché, analyse des utilisateurs, proposition de valeur, liste des
-  fonctionnalités, MVP, faisabilité, coûts et délais.
-- `documentation/phase2_conception/README.md` — livrables de la phase 2 :
-  cahier des charges, user stories, rôles et permissions, parcours,
-  arborescence, wireframes, maquettes, prototype, architecture, schéma de
-  base, API, règles métier, sécurité, tests et planning.
-- `documentation/phase3_developpement/README.md` — environnement de
-  développement, conventions de code, Git et environnements local, test,
-  staging et production.
-- `documentation/lot6_dossier_documentaire_et_recette.md` — dossier documentaire,
-  recette et limites.
-- `backend/README.md` — exploitation du backend.
+[MIT](LICENSE) — Johan Nicky.

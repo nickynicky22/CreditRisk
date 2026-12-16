@@ -120,6 +120,11 @@ Repères de base : 76 tables, 15 migrations Alembic (tête :
   (règles, types de prêt, barèmes) sont recopiées dans le schéma isolé.
 - Les emails et exports réels sont désactivés en contexte de démonstration.
 
+## Mise en ligne
+
+Guide complet : [`documentation/deploiement.md`](documentation/deploiement.md)
+(Docker, PostgreSQL, HTTPS, migrations, sauvegarde, mise à jour).
+
 ## Documentation
 
 - `documentation/mode_demo.md` — fonctionnement et sécurité des modes de démo.

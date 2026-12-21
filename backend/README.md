@@ -44,12 +44,12 @@ Points de contrôle : `GET /health` et `GET /health/ready`.
   participants, dépôt de pièces).
 - `app/services/` — moteur de décision, éligibilité, politique, tarification,
   versionnement, dérogations, suivi.
-- `app/models/` — modèle de données SQLAlchemy (76 tables).
+- `app/models/` — modèle de données SQLAlchemy (77 tables).
 - `app/referentiel/` — référentiel versionné des règles, source unique des seuils.
 - `app/services/rule_registry.py` — synchronise `decision_rules` depuis le JSON,
   crée les versions de référence et fournit les IDs appliqués aux décisions.
-- `alembic/versions/` — 14 révisions de schéma.
-- `tests/` — 335 tests, schéma isolé `creditrisk_test`.
+- `alembic/versions/` — 16 révisions de schéma (tête : `0016_drop_legacy_role_check`).
+- `tests/` — 324 tests, schéma isolé `creditrisk_test`.
 
 ## Lots 2B/2C/2D/4B
 

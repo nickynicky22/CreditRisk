@@ -107,8 +107,8 @@ scripts/     Archive livrable propre, sauvegarde, restauration, tests de charge
 .github/     Workflow CI
 ```
 
-Repères de base : 76 tables, 15 migrations Alembic (tête :
-`0015_internal_notifications`).
+Repères de base : 77 tables, 16 migrations Alembic (tête :
+`0016_drop_legacy_role_check`).
 
 ## Sécurité et données
 

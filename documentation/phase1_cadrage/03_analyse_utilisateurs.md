@@ -30,7 +30,6 @@ affirmation sur les besoins doit être lue comme une hypothèse.
 
 | Élément | Description |
 |---|---|
-| Contexte | 10 à 40 dossiers par mois, mélange de particuliers et de PME, pression sur le délai |
 | Objectif | Monter un dossier complet, calculer juste, proposer une décision défendable |
 | Tâches actuelles | Collecte des pièces par e-mail, ressaisie dans un tableur, calcul manuel du TEG, rédaction d'une note |
 | Douleurs | Pièces manquantes découvertes tard ; recalcul du TEG à chaque changement de taux ; seuils différents selon le chef d'agence ; obligation de justifier un refus sans base écrite |
@@ -43,11 +42,9 @@ affirmation sur les besoins doit être lue comme une hypothèse.
 
 | Élément | Description |
 |---|---|
-| Objectif | Homogénéité entre agences, maîtrise du risque, délai |
 | Douleurs | Décisions hétérogènes, impossibilité de comparer les pratiques, dérogations non tracées |
 | Attentes | Tableau de bord par agence, taux d'accord, taux de dérogation, dossiers en retard |
 | Craintes | Perdre la souplesse commerciale, être responsable d'un outil qu'il ne comprend pas |
-| Mesure de succès | Écart de taux d'accord entre agences, délai médian |
 | Rôle dans le produit | `supervisor` / `admin` selon l'organisation |
 
 ### 2.3 Membre du comité de crédit
@@ -68,7 +65,6 @@ affirmation sur les besoins doit être lue comme une hypothèse.
 | Objectif | KYC complet avant instruction, traçabilité des vérifications, absence de données dispersées |
 | Douleurs | Vérifications faites après l'analyse, preuves non conservées, pièces expirées |
 | Attentes | KYC bloquant, statut des pièces, journal des vérifications, périmètre d'accès |
-| Craintes | Un outil qui contourne le blocage pour tenir un délai commercial |
 | Mesure de succès | Nombre de dossiers instruits avec KYC incomplet (cible : 0) |
 | Rôle dans le produit | `compliance_officer` |
 
@@ -89,9 +85,7 @@ affirmation sur les besoins doit être lue comme une hypothèse.
 |---|---|
 | Objectif | Installer sans risque, maîtriser les accès, éviter toute sortie de données |
 | Douleurs | Projets qui exigent un cloud étranger, secrets en clair, absence de MFA, dépendances non maîtrisées |
-| Attentes | Installation documentée, PostgreSQL, SSO, MFA, sauvegardes testées, pas de LLM par défaut |
 | Craintes | Un éditeur qui ne peut pas répondre à un questionnaire sécurité |
-| Mesure de succès | Délai d'homologation, nombre de vulnérabilités critiques |
 | Rôle dans le produit | Administrateur technique, pas décideur |
 
 ### 2.7 Direction générale
@@ -102,7 +96,6 @@ affirmation sur les besoins doit être lue comme une hypothèse.
 | Douleurs | Pas de vision consolidée, provisions subies, délais commerciaux |
 | Attentes | Indicateurs mensuels, comparaison entre segments, preuve d'équité |
 | Craintes | Un projet informatique sans retour mesurable |
-| Mesure de succès | Taux de défaut, délai, coût par dossier |
 | Rôle dans le produit | Lecture des rapports de direction |
 
 ---
@@ -153,7 +146,6 @@ Objectif : moins de 10 minutes pour reconstituer la décision.
 
 | N° | Hypothèse | Importance | Comment la tester | Signal d'infirmation |
 |---|---|---|---|---|
-| B1 | Le délai d'instruction est un irritant majeur | **P0** | Mesurer le délai réel sur 20 dossiers | Délai déjà < 48 h et non contesté |
 | B2 | Les décisions sont hétérogènes entre analystes | **P0** | Faire trancher 5 dossiers identiques par 3 analystes | Décisions identiques |
 | B3 | L'audit demande des preuves de rejouabilité | **P0** | Question F7 du questionnaire v2 | « Le journal applicatif suffit » |
 | B4 | Le calcul du TEG est une source d'erreur | **P1** | Recalculer 10 dossiers récents | TEG déjà contrôlé par un outil |
@@ -196,7 +188,6 @@ une moyenne, un établissement financier ou une IMF).
 
 1. Décrivez le dernier dossier de crédit que vous avez instruit, de la
    réception à la décision.
-2. Combien de temps a-t-il pris ? Qu'est-ce qui a allongé le délai ?
 3. Où sont les règles que vous appliquez ? Qui peut les changer ?
 4. Comment calculez-vous le taux d'endettement et le TEG ? Avec quel outil ?
 5. Comment justifiez-vous un refus à un client ? À un auditeur ?
@@ -213,7 +204,6 @@ une moyenne, un établissement financier ou une IMF).
 
 | Thème | Verbatim | Fréquence | Impact | Décision |
 |---|---|---|---|---|
-| Délai | | | | |
 | Hétérogénéité | | | | |
 | Preuve / audit | | | | |
 | Calcul TEG | | | | |
@@ -225,7 +215,6 @@ une moyenne, un établissement financier ou une IMF).
 
 | Critère | Seuil | Décision si non atteint |
 |---|---|---|
-| B1 confirmé par ≥ 4 analystes | ≥ 4 / 6 | Repositionner sur la preuve, pas le délai |
 | B3 confirmé par ≥ 2 auditeurs | ≥ 2 | Réduire la promesse de rejouabilité |
 | B7 accepté par ≥ 4 analystes | ≥ 4 / 6 | Ajouter un score indicatif explicitement non décisionnel |
 | B8 : au moins 2 acheteurs citent ≥ 8 M FCFA/an | ≥ 2 | Revoir le modèle économique |

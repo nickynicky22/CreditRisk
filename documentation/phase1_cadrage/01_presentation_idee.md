@@ -18,7 +18,6 @@ rejouable, pour les banques et établissements financiers de l'UEMOA.
 | **Utilisateurs** | Analystes crédit, comité de crédit, conformité, audit interne, direction des engagements |
 | **Problème** | Le dossier de crédit est instruit sur des règles non écrites, dans des tableurs, sans preuve rejouable de la décision |
 | **Solution** | Un dossier unique, des calculs déterministes, des règles versionnées et approuvées, une décision humaine tracée, un suivi des résultats observés |
-| **Ce que ce n'est pas** | Ni un modèle de scoring statistique, ni un LLM qui décide, ni un core banking |
 | **État** | Prototype avancé et testé (317 tests), non encore validé par une banque |
 | **Modèle économique** | Licence annuelle par établissement + mise en œuvre ; trois scénarios à valider (livrable 8) |
 
@@ -45,7 +44,6 @@ l'analyste. Conséquences observables :
 | Un refus ne peut pas être expliqué deux ans plus tard | Pas de version de règles ni d'instantané par dossier | Rejet en contrôle interne et en audit |
 | Le taux effectif global est mal calculé | Frais et assurance exclus, ou taux proportionnel au lieu d'actuariel | Dossier usuraire accepté, ou client solvable refusé |
 | Les pertes ne sont pas expliquées | Aucun suivi fiable des résultats observés | Impossible de calibrer un futur modèle |
-| Le délai d'instruction est long | Saisie multiple, pièces manquantes, allers-retours | Coût par dossier élevé, abandon du client |
 
 ### 2.2 Formulation du problème
 
@@ -55,7 +53,6 @@ l'analyste. Conséquences observables :
 > changement de politique.**
 
 C'est un problème de **preuve et de cohérence**, pas un problème
-d'intelligence artificielle. C'est ce qui rend le produit défendable : il ne
 promet pas de mieux prédire, il promet de mieux démontrer.
 
 ### 2.3 Ce qui a changé dans l'environnement (2025–2026)
@@ -100,7 +97,6 @@ crédit aux PME, et qui n'a pas de moteur de décision industrialisé.
 | Conformité / LBC-FT | KYC bloquant, preuve de vérification | Des données personnelles dispersées |
 | Audit interne | Rejouer une décision, voir qui a décidé et à quel titre | Un journal modifiable |
 | DSI / RSSI | Installation maîtrisée, pas de sortie de données | Un cloud non autorisé, des secrets en clair |
-| Direction | Délai, taux d'accord, qualité du portefeuille | Un projet qui ne produit pas de chiffres |
 
 Détail des besoins, parcours et objections : livrable 3
 (`03_analyse_utilisateurs.md`).
@@ -134,7 +130,6 @@ Client (PP/PM) ─▶ Dossier ─▶ Moteur en 9 étapes ─▶ Décision humain
 
 ### 4.2 Les trois règles de conception
 
-1. **Aucune décision par un composant non versionné.** L'IA, si elle est
    activée, rédige ; elle ne décide pas et ne produit aucun chiffre.
 2. **Tout calcul est déterministe et rejouable.** Mêmes entrées, même
    version de règles, même résultat au centime.
@@ -168,7 +163,6 @@ Trois promesses mesurables :
 |---|---|---|
 | **Cohérence** | Une même règle donne le même résultat pour tous les analystes | Écart de décision entre analystes sur un jeu de dossiers tests |
 | **Preuve** | Toute décision se rejoue avec les règles de l'époque | 100 % des décisions avec version de règles + instantané |
-| **Délai** | Moins d'allers-retours et de ressaisie | Délai médian de décision avant/après |
 
 Détail, avantages par rôle et objections : livrable 4
 (`04_proposition_valeur.md`).
@@ -182,7 +176,6 @@ Détail, avantages par rôle et objections : livrable 4
 | Objectif | Indicateur | Cible | Point de départ |
 |---|---|---|---|
 | Décisions traçables | % de décisions avec version de règles et auteur | 100 % | 100 % dans le prototype |
-| Délai d'instruction | Délai médian dépôt → décision | −30 % | À mesurer chez la banque |
 | Qualité de dossier | % de dossiers complets à la première soumission | ≥ 80 % | À mesurer |
 | Contestation interne | % de décisions non expliquables en audit | 0 | Non mesuré |
 | Adoption | Analystes actifs / analystes formés | ≥ 80 % à 3 mois | 0 |
@@ -234,7 +227,6 @@ des **[Hypothèses]** à confronter à trois acheteurs avant tout engagement.
 | Reporting | tableau de bord, états mensuels PDF/XLSX, export client, rapport de dossier |
 | Suivi | résultats observés, équité, rejeu de recette, contrôle des variables interdites |
 | Interface | React/Vite, 11 pages, 11 rôles applicatifs |
-| IA | hors chemin de décision, désactivée par défaut, interdite sur données réelles |
 | Limites | bureau de crédit simulé, PD/LGD/EAD non calibrées, pas de core banking connecté |
 
 Ce qui reste avant un pilote défendable est estimé à **2 à 3 mois** dans
@@ -249,7 +241,6 @@ livrable 8.
 |---|---|---|---|
 | H1 | Les banques acceptent un outil installé chez elles plutôt qu'un SaaS | Modèle d'hébergement et coûts à revoir | 3 entretiens DSI/RSSI |
 | H2 | Le contrôle interne exige réellement la rejouabilité | Une partie de la valeur s'effondre | Question F7 du questionnaire v2 |
-| H3 | Le délai d'instruction est un irritant assez fort pour payer | Argument commercial principal fragilisé | Mesure du délai chez 2 prospects |
 | H4 | Une licence de 10–20 M FCFA/an est acceptable | Modèle économique à revoir | Test de prix auprès de 3 acheteurs |
 | H5 | Les seuils seront fournis par la banque | L'outil reste une démonstration | Livraison de la politique de crédit |
 
@@ -262,7 +253,6 @@ livrable 8.
 | Poursuivre vers un pilote | oui / non / attendre | **Oui, sous condition** des validations H1–H5 |
 | Périmètre du pilote | PP seule / PP + PM / tout | **PP + PM en instruction, PM en analyse financière limitée** |
 | Hébergement | chez la banque / cloud local / cloud étranger | **chez la banque ou centre de données ivoirien** |
-| IA | dans la décision / hors décision / aucune | **hors décision, désactivée par défaut** |
 
 Tant que les hypothèses H1 à H5 ne sont pas testées, le projet reste un
 **produit techniquement prêt, commercialement non validé**.

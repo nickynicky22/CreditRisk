@@ -10,15 +10,12 @@ registre). La revue porte sur le diff non commité et sur les tests exécutés.
 
 | # | Sévérité | Fichier | Constat | Correctif |
 |---|---|---|---|---|
-| 1 | Haute | `backend/app/routers/loans.py` | `DELAI_DEPASSE` était réécrit à chaque consultation et à chaque transition, gonflant le journal chaîné. | Vérification d'une entrée existante pour le dossier avant écriture ; test `test_alerte_delai_non_dupliquee`. |
 | 2 | Haute | `backend/app/auth/access.py` | Une fiche `is_related_party` était refusée en consultation directe (403) mais restait visible dans les listes de clients et de dossiers pour un rôle non habilité. | Filtre SQL dans `scope_customers` et `scope_applications` ; test `test_personne_liee_absente_des_listes`. |
 | 3 | Moyenne | `backend/app/routers/loans.py` | Le changement de statut était commité avant l'écriture de `CLIENT_NOTIFICATION` : un échec de notification laissait un statut sans trace. | Les deux écritures sont dans la même transaction ; un seul `commit()` final. |
-| 4 | Moyenne | `backend/app/services/processing_register.py` | Le registre affirmait « aucun transfert » alors que `AI_MODE=gemini` peut envoyer des éléments à un fournisseur cloud. | Mention explicite du mode gemini, désactivé par défaut et réservé aux données synthétiques ; traitement IA ajouté au registre. |
 | 5 | Basse | `backend/app/services/lot2c_governance.py` | `trace_notification` n'était appelé nulle part et utilisait `datetime.utcnow()` (naïf). | Méthode morte retirée ; la trace réelle est écrite par `client_notifications.py`. |
 
 ## 2. Points acceptés ou limites
 
-- **Jours ouvrés vs calendaires** : `verifier_delai_traitement` compte des
   jours calendaires alors que le libellé parle de « jours ouvrés ». Le calcul
   n'a pas été changé : il faudrait un calendrier de jours fériés validé par la
   banque. Le libellé doit être corrigé ou le calcul remplacé avant production.
@@ -41,7 +38,6 @@ registre). La revue porte sur le diff non commité et sur les tests exécutés.
 |---|---|
 | `pytest tests/test_lot2e_complements.py tests/test_p2_migration_chain.py tests/test_lots_2c_2d_4b.py -q` | **22 réussis, 0 échec** |
 | Chaîne Alembic sur schéma jetable (incluse ci-dessus) | **5 réussis** : une tête 0012, 76 tables, zéro écart, objets 0006–0008 couverts |
-| Suite complète après application de 0012 (`AI_MODE=disabled`) | **315 tests, sortie 0** |
 | `alembic check` sur la base réelle | **vert** avec `postgres` et `creditrisk_app` : « No new upgrade operations detected. » |
 
 ## 4. Verdict

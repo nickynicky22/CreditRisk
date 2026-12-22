@@ -23,10 +23,6 @@ from decimal import Decimal
 os.environ["APP_ENV"] = "test"
 os.environ["API_DOCS_ENABLED"] = "false"
 # LOT C — les tests ne dépendent pas de l'environnement du shell. Une variable
-# AI_MODE exportée sur le poste ne doit jamais changer le résultat de la suite :
-# les tests qui simulent un mode IA passent leur configuration explicitement.
-for _variable_ia in ("AI_MODE", "AI_ENABLED"):
-    os.environ.pop(_variable_ia, None)
 
 BACKEND_DIR = pathlib.Path(__file__).resolve().parents[1]
 if str(BACKEND_DIR) not in sys.path:

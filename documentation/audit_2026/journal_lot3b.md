@@ -1,7 +1,6 @@
 # Journal du LOT 3B — Personnes morales : ratios et règles
 
 Date : 4 novembre 2026.
-Périmètre : analyse financière déterministe des personnes morales. **Aucune IA,
 aucun score unique, aucune probabilité de défaut.** La décision reste humaine.
 
 ---
@@ -63,7 +62,6 @@ Précisions de méthode :
   borne dépasse déjà 50 % ; sinon elle est `non_evaluable`.
 - **Couverture** : les garanties sans valeur estimée ou sans quotité sont
   exclues et signalées ; la couverture est alors partielle (borne inférieure).
-  Aucun frais de réalisation ni délai de vente n'est déduit.
 - **Liquidité** : la part à court terme de la dette financière est absente du
   modèle ; le ratio ne vaut que si les dettes fournisseurs représentent le
   passif court terme.

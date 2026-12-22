@@ -59,7 +59,6 @@ au profit de la chaîne Alembic unique (bloc D, révision
 
 ```bash
 cd backend
-AI_MODE=disabled ./venv/Scripts/python.exe -m pytest tests/test_lot3a_personnes_morales.py
 # 10 passed, 1 warning
 ```
 

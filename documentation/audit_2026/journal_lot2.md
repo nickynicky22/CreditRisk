@@ -3,7 +3,6 @@
 Date : 29 octobre 2026, complété le 30 octobre 2026 après audit de la base réelle,
 puis le 1er novembre 2026 après application effective des migrations.
 Périmètre validé : **particuliers uniquement** ; personnes morales au lot suivant ;
-IA limitée aux indicateurs sur données synthétiques ; hébergement local supposé,
 à confirmer avec une banque.
 
 ---
@@ -181,12 +180,7 @@ table de journal et le déclencheur ; la descente restaure `approved` /
 ```bash
 # Prérequis : 0002a (doublon), puis 0001, 0002, 0003 — en tant que propriétaire.
 # 0002a était nécessaire sur cette base ; sur une base sans doublon, il ne fait rien.
-psql -U postgres -d creditrisk_ai -f backend/scripts/migrations/0002a_lot2_doublon_identite.sql
-psql -U postgres -d creditrisk_ai -f backend/scripts/migrations/0001_p0_correctifs.sql
-psql -U postgres -d creditrisk_ai -f backend/scripts/migrations/0002_lot2_teg_identite_etats.sql
-psql -U postgres -d creditrisk_ai -f backend/scripts/migrations/0003_lot1_perimetres.sql
 # retour arrière de 0002
-psql -U postgres -d creditrisk_ai -f backend/scripts/migrations/0002_lot2_teg_identite_etats_rollback.sql
 ```
 
 Avertissements :
@@ -232,7 +226,6 @@ depuis PgAdmin, dans cet ordre : `0002a` (doublon d'identité) → `0001` → `0
    sur leurs séquences) et `ALTER DEFAULT PRIVILEGES` ajouté à `grants.sql` ;
    les migrations 0001 et 0002 portent désormais le même bloc, pour que les
    prochaines installations ne dépendent pas d'une étape manuelle.
-6. **Essai réel après migration** : API démarrée sur `creditrisk_ai` —
    `GET /health` → 200, démarrage sans erreur ; deux échecs d'authentification
    (`adminbanque@gmail.com` et un compte inconnu) → 401 et **deux lignes
    écrites dans `login_attempts`**, ce qui prouve que le verrouillage de compte
@@ -271,7 +264,6 @@ depuis PgAdmin, dans cet ordre : `0002a` (doublon d'identité) → `0001` → `0
     manque ou est vide, applique les fichiers dans l'ordre et vérifie le
     schéma. Mode `-DryRun` validé ; l'échec sans mot de passe est propre (code
     de sortie 1, message explicite). L'exécution complète demande le mot de
-    passe `postgres`, que je n'ai pas : voir §7.
 
 ## 6. Ce qui reste à décider / à faire
 
@@ -286,7 +278,6 @@ depuis PgAdmin, dans cet ordre : `0002a` (doublon d'identité) → `0001` → `0
 
 ## 7. Ce qui n'a pas pu être vérifié
 
-1. **Aucun essai dans un navigateur** : interface vérifiée par compilation
    TypeScript et par les contrats d'API, pas par un parcours visuel. Le build
    frontend (`npm run build`) passe (code de sortie 0).
 2. **Dossier réel de bout en bout non rejoué** : les tests couvrent l'API, mais
@@ -295,7 +286,6 @@ depuis PgAdmin, dans cet ordre : `0002a` (doublon d'identité) → `0001` → `0
 3. **Connexion réussie non rejouée** : le mot de passe du seul compte existant
    n'est pas connu ; seuls des échecs d'authentification ont été exécutés. Le
    parcours complet connexion → saisie → transition → décision reste couvert par
-   les tests, pas par un essai manuel sur `creditrisk_ai`.
 4. **Convention TEG non validée par la conformité** : le calcul est cohérent et
    testé, il n'est pas encore « la » méthode de la banque.
 5. **`migrate.ps1` non exécuté de bout en bout** : sans le mot de passe
@@ -310,7 +300,6 @@ depuis PgAdmin, dans cet ordre : `0002a` (doublon d'identité) → `0001` → `0
    aucun plafond de délégation par montant n'est implémenté.
 8. **Concurrence** : les transitions sont protégées par verrou de ligne et par le
    déclencheur, mais aucun test de charge n'a été exécuté.
-9. **Retour arrière de schéma (0002) non rejoué sur `creditrisk_ai`** : il est
    testé sur schéma isolé et sur une copie du schéma réel, pas sur la base de
    développement ; y revenir demanderait de refaire les traductions de statut
    (`approuve` → `approved`) et laisserait les colonnes de 0001 en place.

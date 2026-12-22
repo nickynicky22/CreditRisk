@@ -143,7 +143,6 @@ ne vérifiait que le comité ; l'accès admin est couvert par le nouveau test
    restent `NULL` sur les données existantes : le seul compte n'a pas d'agence,
    aucune ne peut donc être déduite.
 2. **Aucun PDF** : la vue imprimable couvre le besoin fonctionnel, pas un format
-   PDF signé. Un vrai export demandera une bibliothèque et devra réutiliser le
    contrôle d'accès existant.
 3. **CSRF** : le cookie est `SameSite=Strict` mais il n'y a pas encore de jeton
    anti-CSRF explicite (voir comparatif).

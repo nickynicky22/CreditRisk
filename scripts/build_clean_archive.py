@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Construit l'archive livrable propre de CreditRisk AI.
+"""Construit l'archive livrable propre de CreditRisk.
 
 L'archive ne contient que le code, les tests, la documentation et les modèles
 de configuration. Sont exclus, quel que soit leur emplacement :
@@ -133,7 +133,7 @@ def check_archive(archive: Path) -> list[str]:
 
 def _default_output() -> Path:
     stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
-    return PROJECT_ROOT / "dist" / f"CreditRisk_AI_clean_{stamp}.zip"
+    return PROJECT_ROOT / "dist" / f"CreditRisk_clean_{stamp}.zip"
 
 
 def main(argv: list[str] | None = None) -> int:

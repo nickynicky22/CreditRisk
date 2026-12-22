@@ -11,7 +11,6 @@ développement de **CreditRisk** (étape 3.1).
 
 ## Dépôt
 
-- GitHub : https://github.com/nickynicky22/creditrisk-ai (privé)
 - Branche principale : `main`
 - CI : `.github/workflows/ci.yml` (lint, tests PostgreSQL, build frontend,
   audit des dépendances, détection de secrets, images Docker)
@@ -91,7 +90,7 @@ livrées. Cette section les recense, avec leur point d'entrée et leurs limites.
 | 3.5.2 | Analyse et décision : moteur en 9 étapes, capacité de remboursement et stress, TEG/TAEG, taux d'usure, éligibilité, analyse financière, décision de comité | Livré | `services/decision_engine.py`, `affordability.py`, `pricing.py`, `eligibility.py`, `business_analysis.py` |
 | 3.5.3 | Politique et gouvernance : référentiel de règles, versionnement, instantané par dossier, dérogations, délégations, codes de refus, séparation des tâches, journal chaîné | Livré | `rule_registry.py`, `rule_versioning.py`, `derogations.py`, `delegations.py`, `audit.py` |
 | 3.5.4 | Pilotage et reporting : tableau de bord, états mensuels PDF et XLSX, rapport de dossier, résultats observés, équité, qualité des données | Livré | `routers/dashboard.py`, `reporting.py`, `lot4b_completion.py` |
-| 3.5.5 | Fonctionnalités secondaires : sécurité des sessions, MFA, SSO de démonstration, administration des utilisateurs, export des données d'une personne, assistant IA hors décision, notifications email | Livré, avec limites | `auth/`, `mfa.py`, `sso.py`, `users.py`, `ai_assistant.py`, `notifications.py` |
+| 3.5.5 | Fonctionnalités secondaires : sécurité des sessions, MFA, SSO de démonstration, administration des utilisateurs, export des données d'une personne, notifications email | Livré, avec limites | `auth/`, `mfa.py`, `sso.py`, `users.py`, `notifications.py` |
 | 3.5.6 | Intégration globale : 80 routes branchées dans `main.py`, 9 modules d'appel et 11 pages dans l'interface, audit sur chaque action sensible, test du parcours complet | Livré | `app/main.py`, `frontend/src/api/`, `tests/test_lot3c_parcours.py` |
 
 **Limites connues** :

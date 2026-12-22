@@ -59,7 +59,6 @@ Aucune formule financière ni calcul du TEG n'a été modifié.
 
 ```bash
 cd backend
-AI_MODE=disabled ./venv/Scripts/python.exe -m pytest tests/test_lot2d_features.py
 # 10 passed, 1 warning
 ```
 

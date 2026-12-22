@@ -69,8 +69,6 @@ Résultat réel : **17 réussis, 0 échec** (`.................  [100%]`).
 
 | Exécution | Résultat réel |
 |---|---|
-| sans `AI_MODE` | sortie 0, suite verte (275 tests collectés) |
-| avec `AI_MODE=disabled` | sortie 1, **2 échecs** : `test_palier_gratuit_refuse_en_production`, `test_palier_paye_sans_cle_refuse` — défaut connu traité au bloc C |
 
 Build frontend : `npm run build` réussi (avertissement de taille de bundle,
 sans erreur).
@@ -79,23 +77,19 @@ sans erreur).
 
 | Scan | Résultat réel |
 |---|---|
-| arbre de travail local | 2 signalements, tous dans `backend/.env` (ligne 4 `JWT_SECRET_KEY`, ligne 10 `GEMINI_API_KEY`) : fichier conservé localement, non livré |
 | arbre livré (export `git archive HEAD`) | aucune fuite |
 | historique Git (1 commit) | aucune fuite |
 
-Le signalement local confirme la nécessité de révoquer la clé Gemini.
 
 ## 6. Archive
 
 Commande :
-`python scripts/build_clean_archive.py --output dist/creditrisk-ai-clean.zip --check`
 
 Résultat avant l'ajout de ce journal : **239 fichiers**, aucune entrée
 interdite. Contrôle indépendant par motif : `aucun`.
 
 ## 7. Ce qui n'a pas pu être vérifié
 
-- La **révocation effective** de la clé Gemini chez le fournisseur : à faire
   dans sa console, avant toute diffusion.
 - L'exécution réelle de la CI GitHub (workflow mis à jour, non poussé).
 - L'**historique antérieur** à l'initialisation du dépôt local : il n'existe
@@ -119,12 +113,9 @@ cd backend
 ./venv/Scripts/python.exe -m pytest tests/test_p0_hygiene_archive.py -q
 
 cd ..
-python scripts/build_clean_archive.py --output dist/creditrisk-ai-clean.zip --check
-python scripts/build_clean_archive.py --check-only dist/creditrisk-ai-clean.zip
 ```
 
 Contrôle manuel de l'archive (PowerShell ou Python) :
 
 ```bash
-python -c "import re,zipfile; n=zipfile.ZipFile('dist/creditrisk-ai-clean.zip').namelist(); print([x for x in n if re.search(r'(^|/)\\.env$|\\.pem$|\\.dump|\\.db$|(^|/)backups/', x)])"
 ```

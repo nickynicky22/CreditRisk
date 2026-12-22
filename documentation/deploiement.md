@@ -13,8 +13,8 @@ FastAPI et un proxy nginx (HTTPS + fichiers statiques React).
 - Le dépôt cloné sur le serveur :
 
 ```bash
-git clone https://github.com/nickynicky22/creditrisk-ai.git
-cd creditrisk-ai
+git clone https://github.com/nickynicky22/CreditRisk.git
+cd CreditRisk
 ```
 
 ## 1. Variables d'environnement
@@ -31,7 +31,7 @@ Renseigner toutes les valeurs :
 | --- | --- |
 | `POSTGRES_USER` | `creditrisk` |
 | `POSTGRES_PASSWORD` | mot de passe fort, 16 caractères minimum (`openssl rand -hex 24`) |
-| `POSTGRES_DB` | `creditrisk_ai` |
+| `POSTGRES_DB` | `creditrisk` |
 | `JWT_SECRET_KEY` | secret aléatoire, 32 caractères minimum (`openssl rand -hex 32`) |
 | `SERVER_NAME` | nom de domaine public, par exemple `creditrisk.mondomaine.com` |
 | `HTTP_PORT` / `HTTPS_PORT` | `80` et `443` |
@@ -120,8 +120,8 @@ docker compose --env-file deploy/prod.env -f docker-compose.prod.yml up -d --bui
 4. Migrations à jour et référentiel chargé.
 5. `/healthz` et `/api/health/ready` répondent.
 6. Connexion classique refusée avec un mauvais mot de passe.
-7. « Accès rapide à la démo » et « Tester sans compte » ouvrent une session
-   avec les données fictives et le bon badge.
+7. « Accès rapide à la démo » ouvre une session avec les données fictives et
+   le bon badge.
 8. Sauvegarde planifiée et testée.
 9. Lien public ajouté dans la fiche « Website » du dépôt GitHub et dans le
    portfolio.

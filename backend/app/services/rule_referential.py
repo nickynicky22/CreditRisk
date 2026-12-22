@@ -2,9 +2,8 @@
 
 Le moteur de décision lit déjà ``decision_rules`` et ``regulatory_usury_rates``.
 Ce module ne remplace pas ces tables : il en prend un instantané, calcule une
-empreinte et expose une version stable pour le dossier. Le prompt de l'IA ne
-contient aucun seuil écrit en dur : il reçoit cet instantané, et la réponse
-d'explication rappelle la version utilisée.
+empreinte et expose une version stable pour le dossier. La version est enregistrée
+avec la décision et rappelée dans la réponse de l'API.
 
 Une modification de seuil, d'activation ou de taux d'usure change l'empreinte
 et donc la version. La version est enregistrée avec la décision
@@ -23,8 +22,7 @@ from sqlalchemy.orm import Session
 from app.models import DecisionRule, RegulatoryUsuryRate
 from app.services.pricing import get_usury_threshold
 
-# Bornes de l'indice de risque. Elles appartiennent au référentiel, pas au
-# prompt : le texte envoyé au fournisseur les reçoit comme des données.
+# Bornes de l'indice de risque, propres au référentiel.
 SCORE_MIN = 300
 SCORE_MAX = 850
 

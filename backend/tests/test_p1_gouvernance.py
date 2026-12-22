@@ -1,12 +1,10 @@
 """
-Tests P1 — gouvernance des indicateurs et de la configuration IA.
+Tests P1 — gouvernance des indicateurs.
 
-Trois comportements attendus :
+Deux comportements attendus :
   1. l'API n'expose plus la PD, la LGD ni la perte attendue (aucune n'est calibrée) ;
   2. la règle PD_MAX n'est pas évaluée tant qu'aucune PD calibrée n'existe, même si
-     la règle est active en base ;
-  3. l'application refuse de démarrer en production avec un fournisseur d'IA dont le
-     palier autorise la réutilisation des données.
+     la règle est active en base.
 """
 from decimal import Decimal
 

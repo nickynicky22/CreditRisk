@@ -20,7 +20,7 @@ interface AuthContextValue {
   isReady: boolean
   /** Vrai pendant toute la session de démonstration (badge et restrictions UI). */
   isDemo: boolean
-  /** 'account' = compte de démonstration ; 'guest' = mode démo libre. */
+  /** Mode de démonstration (compte démo). */
   demoMode: DemoMode | null
   demoExpiresAt: string | null
   canWrite: boolean
@@ -30,7 +30,7 @@ interface AuthContextValue {
   isDecisionMaker: boolean
   login: (email: string, password: string) => Promise<LoginResult>
   verifyMfa: (challenge: string, code: string) => Promise<void>
-  startDemo: (mode?: DemoMode) => Promise<void>
+  startDemo: () => Promise<void>
   resetDemo: () => Promise<string>
   exitDemo: () => Promise<void>
   logout: () => Promise<void>
@@ -61,7 +61,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (cancelled) return
         setRole(user.role)
         setIsDemo(!!user.is_demo)
-        setDemoMode(user.is_demo ? (user.demo_mode ?? 'guest') : null)
+        setDemoMode(user.is_demo ? (user.demo_mode ?? 'account') : null)
         setDemoExpiresAt(user.demo_expires_at ?? null)
       })
       .catch(() => {
@@ -99,8 +99,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setRole(result.role)
   }, [])
 
-  const startDemo = useCallback(async (mode: DemoMode = 'guest') => {
-    const info = await apiStartDemo(mode)
+  const startDemo = useCallback(async () => {
+    const info = await apiStartDemo()
     setRole(info.role)
     setIsDemo(true)
     setDemoMode(info.mode)

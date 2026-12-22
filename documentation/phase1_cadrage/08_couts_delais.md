@@ -204,7 +204,6 @@ sont optimistes et doivent être testées.
 
 ### 6.2 Ce qui allonge réellement
 
-| Cause | Délai supplémentaire |
 |---|---|
 | Politique de crédit non fournie | +2 à 6 semaines |
 | Récépissé ARTCI | +4 à 12 semaines **[Hypothèse]** |

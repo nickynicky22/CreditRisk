@@ -16,7 +16,6 @@ from app.config import settings
 from app.demo.service import (
     DEMO_EXPIRED_DETAIL,
     DEMO_MODE_ACCOUNT,
-    DEMO_MODE_GUEST,
     DEMO_USER_AGENCY,
     DEMO_USER_EMAIL,
     DEMO_USER_ID,
@@ -46,8 +45,8 @@ class DemoUserOut(BaseModel):
 
 class DemoSessionOut(BaseModel):
     demo: bool = True
-    # "account" : compte de démonstration ; "guest" : mode démo libre.
-    mode: str = DEMO_MODE_GUEST
+    # Mode de démonstration unique.
+    mode: str = DEMO_MODE_ACCOUNT
     role: str
     user: DemoUserOut
     expires_at: datetime
@@ -60,7 +59,7 @@ class DemoConfigOut(BaseModel):
     enabled: bool
     inactivity_minutes: int
     absolute_minutes: int
-    modes: list[str] = [DEMO_MODE_ACCOUNT, DEMO_MODE_GUEST]
+    modes: list[str] = [DEMO_MODE_ACCOUNT]
 
 
 def _demo_user() -> DemoUserOut:
@@ -105,7 +104,7 @@ def demo_config():
         enabled=bool(settings.demo_mode_enabled),
         inactivity_minutes=int(settings.demo_session_inactivity_minutes),
         absolute_minutes=int(settings.demo_session_absolute_minutes),
-        modes=[DEMO_MODE_ACCOUNT, DEMO_MODE_GUEST],
+        modes=[DEMO_MODE_ACCOUNT],
     )
 
 
@@ -113,7 +112,6 @@ def demo_config():
 def start_demo_session(
     request: Request,
     response: Response,
-    mode: str = Query(default=DEMO_MODE_GUEST, pattern="^(account|guest)$"),
 ):
     """Crée une session de démonstration isolée et pose son cookie HttpOnly.
 
@@ -122,13 +120,9 @@ def start_demo_session(
     Les deux modes utilisent le même schéma isolé par visiteur ; aucun
     identifiant n'est demandé au visiteur côté navigateur.
     """
-    session, token = create_demo_session(request, mode)
+    session, token = create_demo_session(request)
     set_demo_cookie(response, token)
-    message = (
-        "Compte de démonstration activé. Les données affichées sont fictives."
-        if session.mode == DEMO_MODE_ACCOUNT
-        else "Session de démonstration libre initialisée. Les modifications sont temporaires."
-    )
+    message = "Compte de démonstration activé. Les données affichées sont fictives."
     return _session_out(session, message)
 
 

@@ -77,7 +77,6 @@ Endpoints exposés : `POST /lot2c/version` et `/lot2c/versions`,
 
 ```bash
 cd backend
-AI_MODE=disabled ./venv/Scripts/python.exe -m pytest tests/test_lots_2c_2d_4b.py
 # 8 passed, 2 warnings (dépréciation Starlette sur HTTP_422, sans effet)
 ```
 

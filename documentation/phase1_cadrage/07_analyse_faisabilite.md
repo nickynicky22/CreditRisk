@@ -34,7 +34,6 @@ base légale du traitement.
 | Le backend démarre et sert l'API | `GET /health`, `GET /health/ready` |
 | La base se construit par migrations | 14 révisions Alembic, dernière `0014_audit_action_vocabulary` |
 | Le moteur de décision fonctionne | 9 étapes journalisées dans `decision_engine_steps` |
-| Les calculs sont testés | 317 tests, sortie 0, `AI_MODE=disabled` |
 | La sécurité de base est en place | Verrouillage, MFA, rôles, en-têtes, journal chaîné |
 | L'interface fonctionne | React/Vite, 11 pages, 5 rôles, build de production |
 
@@ -150,7 +149,6 @@ doit pas être financé comme s'il avait déjà des clients.
 
 ### 5.1 Ce que la banque doit fournir
 
-| Livrable | Délai réaliste | Impact si absent |
 |---|---|---|
 | Politique de crédit datée | 2 à 4 semaines | Seuils `draft`, pas de production |
 | Grille de délégation | 2 à 4 semaines | Décision sans base |
@@ -166,7 +164,6 @@ doit pas être financé comme s'il avait déjà des clients.
 | Installation | Procédure testée sur machine vierge |
 | Formation | 2 sessions analystes + 1 session administrateur |
 | Documentation | Guide utilisateur, guide admin, runbook |
-| Support | Canal unique, délai de réponse contractuel |
 | Sauvegarde | Procédure et test de restauration |
 | Mise à jour | Procédure de version et retour arrière |
 
@@ -188,7 +185,6 @@ doit pas être financé comme s'il avait déjà des clients.
 |---|---|---|
 | Plafond d'usure 14 % / 24 % | **Vérifié** dans le dossier d'audit ; date d'entrée en vigueur à confirmer | Attacher la décision et la note de service |
 | Loi n°2013-450 (données personnelles) | **Vérifiée** | Identifier le responsable de traitement |
-| Transfert hors Côte d'Ivoire (art. 26) | **Principe vérifié** | Aucun LLM externe en production ; autorisation si un jour utilisé |
 | Déclaration / autorisation ARTCI | **À obtenir de la banque** | Récépissé daté avant données réelles |
 | Conservation | **À définir** | Politique écrite et purge outillée |
 | Définition du défaut | **À obtenir** | Préalable à tout suivi statistique |

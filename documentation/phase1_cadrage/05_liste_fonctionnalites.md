@@ -95,11 +95,9 @@ limite documentée ; `À faire` = absent.
 | F48 | BIC réel (API Creditinfo) | **À faire** | L | Should (V1) | Simulation uniquement |
 | F49 | Gestion documentaire externe | **À faire** | M | Could | Stockage local UUID |
 
-### H. IA
 
 | Réf. | Fonctionnalité | Statut | Complexité | Priorité | Preuve / limite |
 |---|---|---|---|---|---|
-| F50 | Assistant IA hors décision (synthèse, reformulation) | Livré | M | Could | Désactivé par défaut, interdit sur données réelles |
 | F51 | Modèle statistique de défaut | **À faire** | L | Won't (12 mois) | Impossible sans historique |
 
 ---

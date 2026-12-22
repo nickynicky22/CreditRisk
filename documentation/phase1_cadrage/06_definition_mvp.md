@@ -56,7 +56,6 @@ un plafond de montant).
 | Recouvrement, comptabilité, décaissement | Hors périmètre | Jamais |
 | Multi-tenant SaaS | Contraintes ARTCI | V2 éventuelle |
 | OCR des pièces | Confort, pas preuve | V2 |
-| IA générative en production | Transfert de données | Différé |
 | Notifications client industrialisées | Non bloquant | V1 |
 
 ### 2.3 Le test des trois questions
@@ -67,7 +66,6 @@ Pour chaque fonctionnalité, trois questions :
 2. **Sans elle, la banque peut-elle démarrer ?** Si non → Must.
 3. **Sans elle, le pilote mesure-t-il quelque chose ?** Si non → Should.
 
-Ce filtre a conduit à exclure l'IA, le score et les intégrations du MVP.
 
 ---
 
@@ -141,7 +139,6 @@ coût dans le livrable 8), soit 8 à 9 semaines à deux personnes.
 6. **15–17 min** : dérogation — motif, plafond, second approbateur.
 7. **17–19 min** : audit — rejeu d'une décision antérieure, journal chaîné.
 8. **19–20 min** : ce que l'outil refuse de faire (pas de PD inventée, pas
-   d'IA décisionnelle).
 
 **Règle de démonstration** : ne jamais montrer un chiffre non calculé. Si une
 donnée manque, l'écran doit dire « non disponible », pas « 0 ».
@@ -157,7 +154,6 @@ donnée manque, l'écran doit dire « non disponible », pas « 0 ».
 | Erreurs de calcul bloquantes | 0 | Recette + contrôle indépendant |
 | Temps de reconstitution d'une décision | < 10 min | Test avec un auditeur |
 | Adoption | ≥ 80 % des analystes formés | Journal de connexion |
-| Délai médian | −30 % vs baseline | Mesure avant/après |
 | Incidents critiques | 0 | Journal d'incidents |
 | Satisfaction analystes | ≥ 3,5 / 5 | Questionnaire à 3 mois |
 

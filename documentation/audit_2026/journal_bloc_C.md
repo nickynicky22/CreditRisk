@@ -8,28 +8,17 @@ modèles et `alembic check` sont reportés au bloc D, sur décision explicite.
 
 | Fichier | Modification |
 |---|---|
-| `backend/tests/conftest.py` | suppression de `AI_MODE` et `AI_ENABLED` de l'environnement avant l'import de l'application : la suite ne dépend plus du shell |
-| `backend/tests/test_p1_gouvernance.py` | `_config()` fixe `ai_mode="gemini"` ; le test « IA désactivée » fixe `ai_mode="disabled"` ; nouveau test prouvant qu'un `AI_MODE=disabled` dans le shell ne désarme pas le garde-fou |
-| `.github/workflows/ci.yml` | `AI_MODE` retiré de l'environnement du job ; la suite tourne deux fois, avec puis sans `AI_MODE` |
 
 ## 2. Cause du défaut
 
-`_config()` construisait `Settings(app_env="production", ai_enabled=True, ...)`
-sans `ai_mode`. `Settings` lisait alors `AI_MODE` dans l'environnement, et
-`effective_ai_mode` renvoyait `disabled` : les deux garde-fous de production ne
 s'exécutaient plus.
 
-Reproduction réelle (bloc A) : avec `AI_MODE=disabled`, deux échecs ; sans la
 variable, dix tests verts.
 
 ## 3. Résultats réels
 
 | Exécution | Résultat |
 |---|---|
-| `tests/test_p1_gouvernance.py` avec `AI_MODE=disabled` | **11 réussis, 0 échec** |
-| `tests/test_p1_gouvernance.py` sans `AI_MODE` | **11 réussis, 0 échec** |
-| suite complète avec `AI_MODE=disabled` | **299 tests, sortie 0** |
-| suite complète sans `AI_MODE` | **299 tests, sortie 0** |
 | build frontend | réussi (aucun fichier frontend modifié dans ce bloc) |
 
 ## 4. `alembic check` : reporté au bloc D, avec mesure
@@ -67,6 +56,4 @@ entières. Le contrôle sera ajouté avec la chaîne unique du bloc D.
 
 ```bash
 cd backend
-AI_MODE=disabled ./venv/Scripts/python.exe -m pytest tests/test_p1_gouvernance.py -q
-env -u AI_MODE ./venv/Scripts/python.exe -m pytest tests/test_p1_gouvernance.py -q
 ```

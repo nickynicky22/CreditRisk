@@ -1,8 +1,5 @@
-# Mission 5 — Cadrage de la question de l'IA
 
-**Question posée** : quelle place donner à l'intelligence artificielle dans un outil d'aide à la décision de crédit destiné à une banque de l'UMOA ?
 
-**Réponse courte** : l'IA n'est pas le problème, et ce n'est pas la solution. La valeur d'un tel outil vient des **règles explicites, des calculs justes et de la traçabilité**. Un modèle de langage peut, au mieux, **rédiger** ce que les règles ont décidé. Il ne peut pas le **décider** — et il ne doit jamais en avoir l'apparence.
 
 **Le piège à éviter absolument** : produire un « score bancaire » en pondérant des règles choisies arbitrairement (0,3 × endettement + 0,2 × stabilité + …). Ce n'est pas un modèle. C'est une opinion avec une décimale. Aucun nombre de tests unitaires ne la transformera en mesure.
 
@@ -12,19 +9,15 @@
 
 | Élément | Réalité dans le code |
 |---|---|
-| Calculs d'endettement, de reste à vivre, de stabilité | **Déterministes**, sans IA. C'est le socle, et c'est la bonne partie. |
-| Avis (score, niveau de risque, décision suggérée, explication) | Produit par **Gemini** via `google-genai`, avec repli sur des règles locales si l'appel échoue. |
 | Champs `pd_estimate`, `lgd_estimate`, `expected_loss_fcfa` | **Présents et affichés**, mais non calibrés : ce sont des sorties de règles ou de modèle de langage. |
 | Seuils dans le prompt | Écrits **en dur** dans le prompt, en plus de la base. Deux sources de vérité = divergence garantie. |
 | Palier gratuit | Le fournisseur peut réutiliser les données. **Incompatible** avec des données de clients. |
 
-**Le problème n'est pas « l'IA se trompe »**. Le problème est qu'aujourd'hui l'outil **présente une opinion comme une mesure** : un rapport PDF qui affiche « PD 12,4 % » et « perte attendue 248 000 FCFA » laisse croire à une fréquence observée. C'est ce point précis qui disqualifierait l'outil devant un responsable du risque, bien plus que l'usage d'un LLM.
 
 ---
 
 ## 2. Les quatre options
 
-### Option A — Règles métier seules (aucune IA)
 
 **Principe** : la banque écrit ses règles ; l'outil les applique, calcule les indicateurs, et l'analyste décide. Aucun modèle.
 
@@ -35,7 +28,6 @@
 | **Données nécessaires** | Aucun historique requis. C'est l'option accessible **aujourd'hui**. |
 | **Validation requise** | Validation **métier** des règles (comité de crédit), pas validation statistique. |
 | **Réglementaire** | Aucune question de transfert de données. Aucune question de fournisseur. |
-| **Délai** | Immédiat (c'est l'état actuel du socle). |
 | **Verdict** | **Base obligatoire de toute architecture.** C'est l'option à consolider d'abord. |
 
 **Ce qu'il faut faire pour la rendre défendable** : versionner les règles, les faire approuver, figer un snapshot par dossier, supprimer les seuils écrits en dur dans le prompt.
@@ -51,7 +43,6 @@
 | **Données nécessaires** | Dossiers + résultats observés + caractéristiques **au moment de la décision** (pas mises à jour après) ; profondeur de 3 à 5 ans ; contrôle qualité documenté. |
 | **Validation requise** | Validation **indépendante** : discrimination (AUC/Gini), stabilité, calibration (écart prévu/réalisé par classe), analyse des variables, test de robustesse, documentation de développement, revue périodique. |
 | **Réglementaire** | Explicabilité et non-discrimination à démontrer ; le modèle doit pouvoir être rejoué. |
-| **Délai** | 6 à 12 mois après disponibilité des données (collecte, nettoyage, développement, validation). |
 | **Verdict** | **Seule option qui produit une vraie PD.** À ne pas démarrer avant que la banque ait fourni l'historique et accepté la définition du défaut. |
 
 **Point dur** : aujourd'hui la banque n'a rien fourni. Un modèle statistique est donc **impossible** — pas difficile, impossible. Le dire clairement est plus utile que de livrer une régression logistique sur 40 lignes synthétiques.
@@ -71,7 +62,6 @@
 
 ### Option D — Modèle externe avec pseudonymisation
 
-**Principe** : appel à un fournisseur (Gemini, GPT, autre), avec suppression ou remplacement des identifiants directs avant l'envoi.
 
 | Critère | Évaluation |
 |---|---|
@@ -86,7 +76,6 @@
 
 ## 3. Comparaison synthétique
 
-| | A. Règles | B. Statistique | C. LLM local | D. LLM externe |
 |---|---|---|---|---|
 | Produit une PD | non | **oui** | non | non |
 | Données historiques requises | non | **oui (massives)** | non | non |
@@ -103,7 +92,6 @@
 
 ### 4.1 Trajectoire en trois temps
 
-**Temps 1 — maintenant : Option A, proprement.** Supprimer l'avis de LLM du chemin de décision. L'outil calcule, applique des règles versionnées, affiche un résultat, laisse l'analyste décider. Aucune IA dans la décision. Cela ne demande **aucune donnée nouvelle** et rend l'outil immédiatement présentable.
 
 **Temps 2 — pendant le pilote : préparation de B.** Instrumenter la collecte : décision, motif, résultat observé à 6/12/18/24 mois, statut de remboursement. C'est la seule façon d'avoir un jour un modèle. Le pilote doit être conçu comme une **machine à produire des données de résultat**, pas seulement comme une démonstration.
 
@@ -111,18 +99,15 @@
 
 ### 4.2 Rôle résiduel du modèle de langage
 
-Un LLM peut être utile, **hors décision**, pour :
 - rédiger une **synthèse** du dossier à partir de données déjà calculées (avec vérification humaine) ;
 - expliquer en langage clair un refus, à partir du **résultat des règles** (le texte explique, il ne juge pas) ;
 - aider à **qualifier** un motif de refus saisi en texte libre (catégorisation), avec contrôle.
 
-Dans ces trois usages, le LLM ne produit **aucun chiffre**. C'est la règle qui rend son usage défendable : *le modèle de langage n'a pas le droit d'inventer un nombre*.
 
 ### 4.3 Ce qu'il faut retirer de l'interface et des rapports
 
 | À retirer | Pourquoi | Remplacer par |
 |---|---|---|
-| « Score IA 78/100 » | note sans échelle ni calibration | résultat des règles (nombre de règles passées/échouées) |
 | « PD 12,4 % » | fréquence non observée | « non disponible : aucun modèle calibré » |
 | « Perte attendue 248 000 FCFA » | calcul EAD × PD × LGD sur des entrées fictives | rien, ou un calcul explicite **si** PD et LGD sont sourcées |
 | « Décision suggérée : refus » | déplace la responsabilité | « règle bloquante : DTI 0,41 > 0,33 (version R-2026-03, approuvée le …) » |
@@ -131,7 +116,6 @@ Ce retrait n'est pas une régression : c'est ce qui distingue un outil de démon
 
 ---
 
-## 5. Conditions à remplir avant tout usage d'IA en production
 
 1. **Palier payant obligatoire** si un fournisseur externe est utilisé. Le code doit **refuser de démarrer** en production si la configuration correspond au palier gratuit. Aucune donnée de client réel vers un service qui se réserve le droit de réutiliser les données.
 2. **Aucune donnée identifiante** dans un prompt : ni nom, ni pièce d'identité, ni adresse, ni date de naissance exacte, ni numéro de compte. Test automatisé sur le payload envoyé.
@@ -145,7 +129,6 @@ Ce retrait n'est pas une régression : c'est ce qui distingue un outil de démon
 
 ## 6. Ce qu'il ne faut pas promettre
 
-- « Notre IA détecte les bons clients » : non démontré, non démontrable sans historique.
 - « Score calibré sur les données du marché » : il n'existe pas de données de marché accessibles pour ce projet.
 - « Explicable, donc conforme » : l'explicabilité ne remplace ni la validation du modèle ni la base légale du traitement.
 - « Anonymisé, donc hors périmètre » : la pseudonymisation n'est pas l'anonymisation. Une donnée pseudonymisée reste une donnée personnelle.

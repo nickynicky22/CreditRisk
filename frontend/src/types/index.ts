@@ -17,12 +17,12 @@ export interface User {
   mfa_enabled?: boolean
   // Mode démonstration : vrais uniquement pour la session de démo.
   is_demo?: boolean
-  // 'account' = compte de démonstration ; 'guest' = mode démo libre.
+  // Mode de démonstration (compte démo).
   demo_mode?: DemoMode | null
   demo_expires_at?: string | null
 }
 
-export type DemoMode = 'account' | 'guest'
+export type DemoMode = 'account'
 
 // LOT 1 — le jeton n'est plus renvoyé dans le corps : il est porté par un cookie
 // HttpOnly. Seul le rôle est transmis pour l'affichage après connexion.
@@ -594,7 +594,7 @@ export interface DecisionEngineResult {
   score_final?: number
   risk_level: RiskLevel
   // PD, LGD et perte attendue ne sont volontairement pas exposées : aucune n'est
-  // calibrée sur des résultats observés (cf. documentation/audit_2026/05_cadrage_IA.md).
+  // calibrée sur des résultats observés.
   // LOT 3C — null pour une personne morale : aucun indice unique n'est calculé.
   affordability: AffordabilityOut | null
   stress_scenarios?: StressScenario[]

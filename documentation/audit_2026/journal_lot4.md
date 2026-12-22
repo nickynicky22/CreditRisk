@@ -1,11 +1,8 @@
-# Journal du LOT 4 — IA et explicabilité
 
 Date : 5 novembre 2026.
 Périmètre : l'indice de risque et la décision suggérée restent calculés par le
-moteur de règles déterministe. L'IA ne fait qu'expliquer un dossier déjà
 instruit : elle ne décide pas, ne reçoit aucun identifiant et ne peut pas
 contredire les règles. Trois modes sont configurables (désactivé par défaut,
-local, Gemini réservé aux données synthétiques), avec repli local sur toute
 défaillance.
 
 ---
@@ -17,24 +14,18 @@ défaillance.
 | Fichier | Rôle |
 |---|---|
 | `backend/app/services/rule_referential.py` | Instantané versionné du référentiel personnes physiques : règles, seuils, taux d'usure, bornes de l'indice, empreinte SHA-256 et code de version (`PP-<date>-<8 hex>`). Le prompt ne lit que cet instantané. |
-| `backend/app/services/ai_assistant.py` | Interface `ExplanationProvider`, fournisseurs `LocalProvider` et `GeminiProvider`, schéma de sortie strict, détection de contradiction, repli par modèle de texte, classification des erreurs (quota, délai, réseau, HTTP, réponse invalide). |
-| `backend/app/services/ai_rate_limit.py` | Limite proactive de débit par utilisateur : fenêtres glissantes minute et jour, calcul du `Retry-After`. |
-| `backend/app/routers/ai.py` | `POST /ai/loans/{application_id}/summary` : renvoie séparément le résultat des règles et le texte d'explication, signale et journalise les contradictions. |
 | `backend/tests/test_lot4_ia.py` | 13 tests, aucun appel réseau réel (transport remplacé ou interdit). |
 
 ### Backend — fichiers modifiés
 
 | Fichier | Modification |
 |---|---|
-| `backend/app/config.py` | `AI_MODE`, `AI_DATA_CLASSIFICATION`, `AI_TIMEOUT_SECONDS`, `AI_RATE_LIMIT_PER_MINUTE`, `AI_RATE_LIMIT_PER_DAY`, paramètres du fournisseur local et de Gemini. Mode désactivé et données « réelles » par défaut. |
-| `backend/app/main.py` | `validate_ai_configuration()` au démarrage (trois modes, palier payant en production, clé requise, cloud interdit sur données réelles) et montage du routeur `ai`. |
 | `backend/app/services/decision_engine.py` | L'indice est nommé `risk_index` ; l'explication issue des règles annonce « indice de risque issu de règles, sans probabilité de défaut calibrée » et la version du référentiel. |
 | `backend/app/services/risk_models.py` | `compute_risk_index()` remplace le « score de crédit » ; `compute_credit_score()` conservé comme alias interne, jamais utilisé dans un libellé utilisateur. |
 | `backend/app/schemas/application.py` | `risk_index` exposé ; `score_final` conservé pour les clients historiques ; PD, LGD et perte attendue volontairement absentes du contrat. |
 | `backend/app/routers/loans.py` | Résultats d'instruction et de liste alignés sur `risk_index` ; instantané du référentiel transmis. |
 | `backend/app/routers/dashboard.py` | `average_risk_index` et `average_risk_index_by_client_type` ; le compteur `company_without_score` alimente « dossiers sans indice unique ». |
 | `backend/tests/test_p1_gouvernance.py` | Garde-fou de palier complété par la classification des données (cloud refusé sur données réelles). |
-| `backend/.env.example` | Bloc IA documenté : modes, classification, délais, limites de débit, fournisseur local, Gemini, palier. |
 
 ### Frontend — fichiers créés ou modifiés
 
@@ -52,7 +43,6 @@ défaillance.
 
 ---
 
-## 2. Principe : les règles décident, l'IA explique
 
 Le moteur de règles produit, pour chaque dossier :
 
@@ -63,7 +53,6 @@ Le moteur de règles produit, pour chaque dossier :
 - la **décision suggérée** ;
 - la **version du référentiel** utilisée et son empreinte.
 
-L'IA reçoit ces faits sous forme structurée et produit uniquement un texte
 d'explication. La réponse de l'API sépare explicitement les deux :
 
 | Champ | Origine | Autorité |
@@ -72,21 +61,17 @@ d'explication. La réponse de l'API sépare explicitement les deux :
 | `rules.risk_index`, `rules.risk_level` | moteur de règles | fait foi |
 | `rules.blocking_rule_codes` | moteur de règles | fait foi |
 | `rules.referential_version` | instantané du dossier | traçabilité |
-| `summary`, `structured` | IA ou modèle de texte local | explicatif seulement |
 | `alignment`, `conflict` | contrôle de cohérence | signalement |
 | `fallback` | service | indique le repli |
 | `usage` | fournisseur | métadonnée, valeurs numériques seulement |
 
-Le routeur ne modifie jamais `credit_decisions`. Si le texte de l'IA contredit
 les règles :
 
 1. le résultat des règles reste celui renvoyé et affiché ;
 2. `alignment` vaut `contradicts` et `conflict.detected` vaut `true`, avec un
    message lisible par l'analyste ;
-3. une ligne d'audit `AI_CONTRADICTION` est écrite avec la version du
    référentiel, la décision suggérée, les codes de règles bloquantes, la
    décision effective, le fournisseur et le modèle, et l'identifiant de requête ;
-4. l'événement est journalisé (`AI_CONTRADICTION`).
 
 Déclencheurs de contradiction : position `conteste_les_regles` déclarée par le
 modèle ; recommandation positive alors que la décision est un refus, un
@@ -101,37 +86,19 @@ manuelle ; recommandation positive alors qu'une règle bloquante est en échec.
 | Mode | Réseau | Données acceptées | Condition d'activation | Usage |
 |---|---|---|---|---|
 | `disabled` (défaut) | aucun | toutes | rien à configurer | explication par modèle de texte local |
-| `local` | fournisseur local compatible OpenAI | réelles ou synthétiques | `AI_LOCAL_BASE_URL` non vide | Ollama, vLLM, etc. sur le réseau de la banque |
-| `gemini` | cloud | **synthétiques uniquement** | `GEMINI_API_KEY`, `AI_DATA_CLASSIFICATION=synthetic`, palier payant en production | démonstration, recette |
 
 Variables lues au démarrage :
 
 ```ini
-AI_MODE=disabled                      # disabled | local | gemini
-AI_DATA_CLASSIFICATION=real           # real | synthetic
-AI_TIMEOUT_SECONDS=8
-AI_RATE_LIMIT_PER_MINUTE=6
-AI_RATE_LIMIT_PER_DAY=100
-AI_LOCAL_BASE_URL=http://127.0.0.1:11434/v1
-AI_LOCAL_MODEL=qwen2.5:7b
-AI_LOCAL_API_KEY=
-GEMINI_API_KEY=
-GEMINI_MODEL=gemini-flash-latest
-AI_PROVIDER_TIER=free                 # free | paid
 ```
 
 Le garde-fou est double :
 
-1. **au démarrage** — `validate_ai_configuration()` refuse un mode inconnu, un
-   mode local sans URL, Gemini sans clé, Gemini sur données réelles, et en
    production un palier gratuit (réutilisation des données par le fournisseur) ;
 2. **à l'exécution** — `explain_loan()` revérifie la classification avant tout
    appel cloud et bascule sur le repli local avec
    `fallback.reason = "cloud_refused_real_data"`.
 
-`AI_ENABLED` et `AI_PROVIDER` restent acceptés pour une configuration
-historique : si `AI_MODE` est vide et `AI_ENABLED=true`, le mode Gemini est
-retenu. Une valeur `AI_MODE` inconnue fait échouer le démarrage plutôt que
 d'être ignorée silencieusement.
 
 ---
@@ -158,7 +125,6 @@ Toute défaillance déclenche le repli local, pas seulement un quota :
 | cloud refusé sur données réelles | `cloud_refused_real_data` |
 | fournisseur non configuré | `not_configured` |
 | réponse vide, non JSON ou hors schéma | `invalid_response` |
-| délai dépassé | `timeout` |
 | erreur réseau | `network` |
 | quota réellement dépassé | `quota` |
 | autre erreur HTTP | `http_error` |
@@ -191,8 +157,6 @@ règle est le seul texte libre transmis ; il provient du référentiel
 d'administration, pas de la saisie client.
 
 **Journalisation** : les prompts ne sont jamais écrits en clair. La ligne
-`AI_PROMPT` porte le mode, la version du référentiel, l'empreinte SHA-256 du
-prompt et son nombre de caractères. `AI_SUMMARY` ajoute le fournisseur, le
 modèle, le motif de repli et l'identifiant de requête. Aucun contenu de prompt
 n'est archivé.
 
@@ -244,13 +208,10 @@ La fiche de méthode (`/methodologie`) expose :
 
 ## 7. Limite proactive de débit
 
-`ai_rate_limit.py` applique deux fenêtres glissantes par utilisateur
 authentifié :
 
 | Fenêtre | Valeur par défaut | Variable |
 |---|---:|---|
-| minute | 6 requêtes | `AI_RATE_LIMIT_PER_MINUTE` |
-| jour | 100 requêtes | `AI_RATE_LIMIT_PER_DAY` |
 
 Le contrôle a lieu **avant** tout accès fournisseur. Une limite dépassée
 renvoie `429` avec un en-tête `Retry-After` (secondes restantes dans la minute,
@@ -292,12 +253,9 @@ appelée.
 | Aucun identifiant | ni nom, ni email, ni identifiant client/dossier dans la requête sérialisée au fournisseur |
 | Injection | `</DOSSIER>` unique, `<script>` neutralisé, instruction hostile conservée comme donnée |
 | Réponse JSON invalide | `fallback.reason=invalid_response`, décision des règles inchangée |
-| Délai dépassé | `fallback.reason=timeout` |
 | Erreur réseau | `fallback.reason=network` |
 | 401 avec le mot « quota » | classé `http_error`, pas `quota` |
 | 429 | classé `quota` |
-| Contradiction | `alignment=contradicts`, `conflict.detected=true`, règle bloquante citée, décision des règles conservée, ligne `AI_CONTRADICTION` en audit |
-| Garde-fou données réelles | Gemini sur `AI_DATA_CLASSIFICATION=real` refusé au démarrage |
 | Mode local sur données réelles | accepté |
 | Limite par minute | deux requêtes acceptées, la troisième renvoie 429 avec `Retry-After` |
 
@@ -305,7 +263,6 @@ appelée.
 
 ## 9. Limites et points à valider
 
-1. **Aucun fournisseur réel n'a été appelé.** Les adaptateurs local et Gemini
    sont couverts par un faux transport ; le contrat, les en-têtes et le corps
    sont vérifiés, pas la réponse d'un service en exploitation. À rejouer en
    recette avec le fournisseur retenu.
@@ -328,7 +285,6 @@ appelée.
    peu spécifique ; il ne remplace pas une explication rédigée par un analyste.
 7. **Conditions contractuelles du cloud.** Le palier payant et la garantie de
    non-réutilisation des données doivent être confirmés avec le fournisseur ;
-   le code ne peut vérifier que la variable `AI_PROVIDER_TIER`.
 8. **Pas d'archivage du prompt.** Seules l'empreinte et la taille sont
    journalisées. Un prompt contesté ne peut pas être reconstitué à partir des
    journaux ; c'est un choix de minimisation, pas une capacité d'audit du
@@ -355,7 +311,6 @@ Aucune migration de schéma pour ce lot.
   `credit_decisions.rules_snapshot`, colonne déjà présente.
 - Le mode est une configuration d'environnement ; un changement de mode ou de
   seuil impose un redémarrage de l'API.
-- Retour arrière : `AI_MODE=disabled` suffit à supprimer tout appel réseau. Les
   décisions et leurs instantanés déjà enregistrés restent lisibles.
 - Les nouveaux réglages sont documentés dans `backend/.env.example` ; aucune
   valeur de secret n'y figure.

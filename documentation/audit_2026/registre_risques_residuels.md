@@ -16,7 +16,6 @@ immédiat).
 | # | Risque | Gravité | État / preuve | Ce qu'il faudrait |
 |---|---|---|---|---|
 | R1 | Aucun modèle statistique calibré : pas de PD, LGD ni perte attendue observées | Élevé | PD/LGD/perte attendue retirées de l'API et des écrans (P1-5) ; règle `PD_MAX` neutralisée. Aucun générateur de PDF ne subsiste dans le code. | Un historique de dossiers et de résultats observés, puis une validation de modèle par le risque. |
-| R2 | Le score affiché reste un avis d'assistant, pas une mesure | Moyen | Le score est un indicateur ; `analysis_reliable = false` quand les données manquent. Aucune mention de « probabilité » dans l'interface. | Retirer ou requalifier explicitement tout score dans les documents remis au client. |
 | R3 | Les seuils du référentiel (0,40 / 0,33 / 0,45, 70 000 FCFA, 30 000 par personne à charge) ne sont pas approuvés par la banque | Élevé | Lus dans `business_rules_pm_2026_1.json`, jamais codés en dur (test dédié). | Approbation formelle d'une version initiale par le comité de crédit (LOT 2C). |
 | R4 | Durées de conservation (10 ans / 5 ans / 3 ans) non vérifiées juridiquement | Moyen | Codées dans `calculate_retention_period` ; `01_verification_faits.md` les classe **[À confirmer]**. | Politique de conservation de la banque, puis paramétrage. |
 | R5 | Aucune analyse financière des personnes morales (ratios, DSCR, BFR, notation) | Élevé | Le LOT 3A livre la donnée (13 agrégats, 3 exercices) ; le LOT 3B couvre les ratios, pas la notation. | Chantier P2-8, après validation du moteur de règles versionné. |
@@ -26,7 +25,6 @@ immédiat).
 
 | # | Risque | Gravité | État / preuve | Ce qu'il faudrait |
 |---|---|---|---|---|
-| R7 | Tout appel à un modèle externe est un transfert hors de Côte d'Ivoire soumis à autorisation (loi n°2013-450, art. 26) | Élevé | `AI_ENABLED=false` par défaut ; palier gratuit interdit en production ; registre des traitements mentionne le transfert possible en mode `gemini`. | Décision de conformité et, si l'IA est activée, autorisation ARTCI. |
 | R8 | Aucun récépissé ou autorisation ARTCI n'est joint au dossier | Élevé | Registre des traitements généré (`registre_traitements.md`), durées et destinataires étiquetés « hypothèse ». | La banque, déjà déclarante, produit ses récépissés. |
 | R9 | Envoi de la notification client non prouvé | Moyen | `CLIENT_NOTIFICATION` journalisé dans la même transaction que le changement de statut ; mention « sous 48 heures ». Aucun canal SMS/email branché. | Brancher un canal et conserver la preuve de réception. |
 | R10 | Export d'un dossier (DSAR) réservé à la conformité et à l'audit, mais procédure de remise non définie | Moyen | `GET /customers/{id}/export`, journalisé `EXPORT_DOSSIER`, sans chemin de stockage. | Procédure signée de remise et de vérification d'identité du demandeur. |

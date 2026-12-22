@@ -23,7 +23,7 @@ BACKEND_DIR = Path(__file__).resolve().parents[1]
 ENV_EXAMPLE = BACKEND_DIR / ".env.example"
 
 STRONG_JWT = "Hk8Qw2Lm9Rt4Vx7Zb3Nc6Pa1Sd5Fg0JrT"
-STRONG_DB_URL = "postgresql+psycopg2://creditrisk_app:Q7mVb2Lx9Rt4Kd8Z@localhost:5432/creditrisk_ai"
+STRONG_DB_URL = "postgresql+psycopg2://creditrisk_app:Q7mVb2Lx9Rt4Kd8Z@localhost:5432/creditrisk"
 
 
 def _make_account(test_session_factory, role="analyst", agency="AG-L"):
@@ -167,7 +167,7 @@ class TestExpositionHttp:
 
 
 def _extra():
-    return dict(jwt_secret_key=STRONG_JWT, database_url=STRONG_DB_URL, ai_enabled=False)
+    return dict(jwt_secret_key=STRONG_JWT, database_url=STRONG_DB_URL)
 
 
 # ---------------------------------------------------------------------------

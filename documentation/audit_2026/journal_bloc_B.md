@@ -42,8 +42,6 @@ Résultat réel : **échec de collecte** — `ImportError: cannot import name 'r
 | Exécution | Résultat réel |
 |---|---|
 | tests du bloc B seuls | **23 réussis, 0 échec** |
-| suite complète sans `AI_MODE` | **298 tests collectés, sortie 0** |
-| suite complète avec `AI_MODE=disabled` | sortie 1, **2 échecs** : les deux tests du bloc C, inchangés |
 | build frontend (`npm run build`) | réussi |
 
 Le test HTTP crée un client salarié à 200 000 FCFA, un prêt de 1 500 000 FCFA
@@ -93,7 +91,6 @@ Commande à exécuter avec le rôle administrateur :
 
 ```bash
 cd backend
-DATABASE_URL='postgresql+psycopg2://<proprietaire>:<mot_de_passe>@localhost:5432/creditrisk_ai' \
   python -m alembic upgrade head
 ```
 

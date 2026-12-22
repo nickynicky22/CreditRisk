@@ -40,7 +40,6 @@ Aucun modèle statistique n'est entraîné ni affiché dans ce lot.
 
 ```bash
 cd backend
-AI_MODE=disabled ./venv/Scripts/python.exe -m pytest tests/test_lot4b_features.py
 # 21 passed, 1 warning
 ```
 

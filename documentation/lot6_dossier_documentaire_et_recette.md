@@ -15,7 +15,6 @@ l'API exposée par le backend.
 | Santé | `GET /health`, `GET /health/ready` |
 
 Mise à jour du 6 décembre 2026 : la suite complète compte **317 tests réussis**
-(sortie 0, 196,34 s, `AI_MODE=disabled`) et la chaîne Alembic va jusqu'à
 `0014_audit_action_vocabulary`. Deux migrations ont été ajoutées après une
 vérification navigateur : `0013_audit_chain_sequence` (séquence de chaînage de
 l'audit et colonnes `credit_decisions.notification_sent_at` / `deadline`) et
@@ -95,4 +94,3 @@ python -c "import app.main"
 - Le rejeu du jeu de recette vérifie les attendus et la cohérence du référentiel,
   pas la réexécution complète des dix dossiers.
 - L'échantillon d'équité est signalé comme non fiable en dessous de 30 dossiers.
-- L'IA cloud est désactivée par défaut et interdite sur des données réelles.

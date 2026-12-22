@@ -40,12 +40,9 @@ DEMO_USER_ROLE = "analyst"
 
 DEMO_DISABLED_DETAIL = "Le mode démonstration est désactivé."
 
-# Deux modes de démonstration, tous deux isolés dans leur propre schéma :
-#   * ``account`` : accès rapide avec le compte de démonstration dédié ;
-#   * ``guest``   : mode démo libre, sans authentification classique.
+# Un seul mode de démonstration, isolé dans son propre schéma :
+#   * ``account`` : accès rapide avec le compte de démonstration dédié.
 DEMO_MODE_ACCOUNT = "account"
-DEMO_MODE_GUEST = "guest"
-DEMO_MODES = (DEMO_MODE_ACCOUNT, DEMO_MODE_GUEST)
 DEMO_EXPIRED_DETAIL = (
     "Session de démonstration expirée. Relancez la démonstration pour continuer."
 )
@@ -83,7 +80,7 @@ class DemoSession:
     created_at: datetime
     expires_at: datetime
     absolute_expires_at: datetime
-    mode: str = DEMO_MODE_GUEST
+    mode: str = DEMO_MODE_ACCOUNT
 
 
 _registry_ready = False
@@ -160,12 +157,12 @@ def _registry_statements() -> list[str]:
             revoked_at TIMESTAMPTZ NULL,
             revoke_reason VARCHAR(120) NULL,
             ip_hash VARCHAR(64) NULL,
-            mode VARCHAR(16) NOT NULL DEFAULT 'guest'
+            mode VARCHAR(16) NOT NULL DEFAULT 'account'
         )
         """,
         # Registre déjà créé avant l'ajout des deux modes.
         f'ALTER TABLE "{schema}".demo_sessions '
-        "ADD COLUMN IF NOT EXISTS mode VARCHAR(16) NOT NULL DEFAULT 'guest'",
+        "ADD COLUMN IF NOT EXISTS mode VARCHAR(16) NOT NULL DEFAULT 'account'",
         f'CREATE INDEX IF NOT EXISTS ix_demo_sessions_expires_at '
         f'ON "{schema}".demo_sessions (expires_at)',
         f'CREATE INDEX IF NOT EXISTS ix_demo_sessions_active '
@@ -445,12 +442,8 @@ def purge_expired_demo_sessions() -> int:
 # Opérations de session
 # ---------------------------------------------------------------------------
 
-def create_demo_session(request: Request, mode: str = DEMO_MODE_GUEST) -> tuple[DemoSession, str]:
-    if mode not in DEMO_MODES:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail="Mode de démonstration inconnu (attendu : account ou guest).",
-        )
+def create_demo_session(request: Request) -> tuple[DemoSession, str]:
+    mode = DEMO_MODE_ACCOUNT
     if not settings.demo_mode_enabled:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=DEMO_DISABLED_DETAIL)
     ensure_registry()
@@ -525,7 +518,7 @@ def _insert_demo_session(
     expires_at: datetime,
     absolute_expires_at: datetime,
     ip_hash: str,
-    mode: str = DEMO_MODE_GUEST,
+    mode: str = DEMO_MODE_ACCOUNT,
 ) -> tuple[DemoSession, str]:
     try:
         with engine.begin() as conn:
@@ -617,7 +610,7 @@ def resolve_demo_session(token: str | None) -> DemoSession | None:
                 created_at=_as_utc(row["created_at"]),
                 expires_at=new_expires_at,
                 absolute_expires_at=absolute_expires_at,
-                mode=row.get("mode") or DEMO_MODE_GUEST,
+                mode=row.get("mode") or DEMO_MODE_ACCOUNT,
             )
     if expired_schema is not None:
         _drop_schema(expired_schema)
@@ -711,7 +704,7 @@ def reset_demo_session(session: DemoSession) -> DemoSession:
         created_at=_as_utc(row["created_at"]),
         expires_at=expires_at,
         absolute_expires_at=absolute_expires_at,
-        mode=row.get("mode") or session.mode,
+        mode=row.get("mode") or DEMO_MODE_ACCOUNT,
     )
 
 

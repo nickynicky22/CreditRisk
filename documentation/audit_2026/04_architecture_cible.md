@@ -199,7 +199,6 @@ Pour chaque règle : `rule_code`, valeur observée, seuil, opérateur, résultat
 
 ### 5.4 Neutralisation immédiate à prévoir
 
-La règle `PD_MAX = 0,20` compare un seuil présenté comme prudentiel à une « PD » produite par un modèle de langage. C'est **circulaire** : une sortie d'IA n'est pas une probabilité de défaut. Cette règle doit être désactivée (statut `draft`) tant qu'aucune PD calibrée n'existe. La conserver active donne une fausse apparence de rigueur quantitative.
 
 ---
 

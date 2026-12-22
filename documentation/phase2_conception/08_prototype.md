@@ -75,7 +75,6 @@ cohérentes entre écrans pour que la démonstration tienne.
 | 5–9 | Dossier PME | Ratios, règles, version de référentiel |
 | 9–12 | Décision | Séparation des tâches, motif obligatoire |
 | 12–14 | Audit | Rejeu, chaîne, instantané |
-| 14–15 | Limites | Pas de PD inventée, pas d'IA décisionnelle |
 
 **Règle** : ne jamais montrer un chiffre qui ne serait pas calculable par
 l'application réelle.
@@ -140,7 +139,6 @@ sécurité.
 | Hiérarchie | L'action principale est-elle évidente ? |
 | Confiance | Les chiffres et leurs sources sont-ils lisibles ? |
 | Décision | Les contrôles de séparation sont-ils compréhensibles ? |
-| Limites | Les absences (PD, IA) sont-elles explicites ? |
 
 Le prototype doit être testé avec 3 à 5 utilisateurs avant d'être considéré
 comme validé. **Ce test n'a pas encore été réalisé** (voir livrable 3 de la

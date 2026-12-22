@@ -121,7 +121,7 @@ class DelegationEnforcement:
 class RefusMotifs:
     """
     Motifs de refus codifiés (14 codes paramétrables).
-    Un refus exige un code. Aucun motif libre n'est produit par l'IA.
+    Un refus exige un code. Aucun motif libre n'est généré automatiquement.
     """
     
     # The 14 coded refusal reasons (parameterized in JSON référentiel)

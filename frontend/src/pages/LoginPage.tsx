@@ -17,7 +17,7 @@ export function LoginPage() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
-  const [demoLoading, setDemoLoading] = useState<'account' | 'guest' | null>(null)
+  const [demoLoading, setDemoLoading] = useState<'account' | null>(null)
   const [demoEnabled, setDemoEnabled] = useState(true)
   const [challenge, setChallenge] = useState<string | null>(null)
   const [mfaCode, setMfaCode] = useState('')
@@ -55,11 +55,11 @@ export function LoginPage() {
     }
   }
 
-  async function handleDemo(mode: 'account' | 'guest') {
+  async function handleDemo() {
     setError(null)
-    setDemoLoading(mode)
+    setDemoLoading('account')
     try {
-      await startDemo(mode)
+      await startDemo()
       navigate('/')
     } catch (err) {
       setError(extractErrorMessage(err))
@@ -179,15 +179,15 @@ export function LoginPage() {
             <span className="h-px flex-1 bg-[var(--color-line)]" />
           </div>
           <h2 id="decouvrir-titre" className="mt-4 text-center font-display text-lg text-[var(--color-charcoal)]">
-            Trois façons d’accéder à CreditRisk
+            Deux façons d’accéder à CreditRisk
           </h2>
           <p className="mt-1 text-center text-xs text-[var(--color-mineral)]">
-            Les deux modes de démonstration utilisent uniquement des données fictives et isolées.
+            Le mode de démonstration utilise uniquement des données fictives et isolées.
           </p>
 
           {error && <div className="mt-4"><Alert>{error}</Alert></div>}
 
-          <div className="mt-6 grid gap-4 md:grid-cols-3">
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
             {/* OPTION A — connexion classique */}
             <div className="flex flex-col rounded-sm border border-[var(--color-line)] bg-[var(--color-ivory)] p-5 transition-colors hover:border-[var(--color-charcoal)]">
               <p className="font-mono-num text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-[var(--color-mineral)]">
@@ -240,7 +240,7 @@ export function LoginPage() {
                 <Button
                   type="button"
                   disabled={busy || !demoEnabled}
-                  onClick={() => handleDemo('account')}
+                  onClick={() => handleDemo()}
                   className="w-full py-2.5"
                 >
                   {demoLoading === 'account' ? 'Préparation de la démo...' : 'Accès rapide à la démo'}
@@ -253,32 +253,6 @@ export function LoginPage() {
               </div>
             </div>
 
-            {/* OPTION C — mode démo libre */}
-            <div className="flex flex-col rounded-sm border border-[var(--color-line)] bg-[var(--color-ivory)] p-5 transition-colors hover:border-[var(--color-charcoal)]">
-              <p className="font-mono-num text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-[var(--color-mineral)]">
-                Option C
-              </p>
-              <h3 className="mt-1 font-display text-base text-[var(--color-charcoal)]">Mode démo libre</h3>
-              <p className="mt-1 text-xs leading-relaxed text-[var(--color-mineral)]">
-                Pour tester l’application sans aucun compte, avec une session temporaire et sécurisée.
-              </p>
-              <ul className="mt-3 space-y-1 text-xs text-[var(--color-mineral)]">
-                <li>· Aucune information personnelle</li>
-                <li>· Formulaires et pages testables</li>
-                <li>· Modifications temporaires</li>
-              </ul>
-              <div className="mt-auto pt-4">
-                <Button
-                  type="button"
-                  variant="secondary"
-                  disabled={busy || !demoEnabled}
-                  onClick={() => handleDemo('guest')}
-                  className="w-full py-2.5"
-                >
-                  {demoLoading === 'guest' ? 'Initialisation...' : 'Tester sans compte'}
-                </Button>
-              </div>
-            </div>
           </div>
         </section>
       </div>

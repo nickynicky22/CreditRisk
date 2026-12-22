@@ -405,11 +405,11 @@ def test_two_demo_visitors_are_isolated(demo_client, test_session_factory):
 
 
 # ---------------------------------------------------------------------------
-# 5 bis. Les deux modes de démonstration (compte démo / démo libre)
+# 5 bis. Le mode de démonstration (compte démo)
 # ---------------------------------------------------------------------------
 
-def test_quick_access_account_mode_uses_dedicated_demo_account(demo_client):
-    response = demo_client.post("/demo/session", params={"mode": "account"})
+def test_quick_access_demo_mode_uses_dedicated_demo_account(demo_client):
+    response = demo_client.post("/demo/session")
     assert response.status_code == 201, response.text
     body = response.json()
     assert body["mode"] == "account"
@@ -439,19 +439,6 @@ def test_quick_access_account_mode_uses_dedicated_demo_account(demo_client):
     assert demo_client.delete("/demo/session").status_code == 200
     assert demo_client.get("/auth/me").status_code == 401
 
-
-def test_guest_mode_is_labelled_guest_and_invalid_mode_rejected(demo_client):
-    response = demo_client.post("/demo/session", params={"mode": "guest"})
-    assert response.status_code == 201, response.text
-    assert response.json()["mode"] == "guest"
-    me = demo_client.get("/auth/me")
-    assert me.status_code == 200
-    assert me.json()["is_demo"] is True
-    assert me.json()["demo_mode"] == "guest"
-    assert demo_client.delete("/demo/session").status_code == 200
-
-    invalid = demo_client.post("/demo/session", params={"mode": "admin"})
-    assert invalid.status_code == 422
 
 
 def test_real_account_has_no_demo_mode(demo_client, accounts):

@@ -5,7 +5,7 @@ API FastAPI d'instruction du crédit, adossée à PostgreSQL.
 ## Prérequis
 
 - Python 3.11+
-- PostgreSQL 18 (base `creditrisk_ai`)
+- PostgreSQL 18 (base `creditrisk`)
 - Rôles : `creditrisk_app` (applicatif, sans DDL) et un rôle administrateur pour
   les migrations.
 
@@ -23,7 +23,7 @@ Si le rôle applicatif n'a pas le droit DDL, lancer la migration avec le rôle
 administrateur :
 
 ```bash
-DATABASE_URL='postgresql+psycopg2://<admin>:<mot_de_passe>@localhost:5432/creditrisk_ai' \
+DATABASE_URL='postgresql+psycopg2://<admin>:<mot_de_passe>@localhost:5432/creditrisk' \
   python -m alembic upgrade head
 ```
 
@@ -86,4 +86,4 @@ de référence depuis `public`. Aucune donnée de développement n'est modifiée
 
 - Bureau de crédit simulé.
 - PD/LGD/EAD non calibrées, non exposées comme mesures bancaires.
-- IA cloud interdite sur données réelles ; mode par défaut sans appel réseau.
+

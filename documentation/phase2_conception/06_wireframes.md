@@ -52,7 +52,6 @@ Convention : `[ ]` bouton, `( )` champ, `▸` navigation, `▤` tableau,
 │                                                                    │
 │  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐              │
 │  │ ◐ 42     │ │ ◐ 18     │ │ ◐ 3,2 j  │ │ ◐ 61 %   │              │
-│  │ en cours │ │ décisions│ │ délai    │ │ accord   │              │
 │  └──────────┘ └──────────┘ └──────────┘ └──────────┘              │
 │                                                                    │
 │  Répartition par statut                  Derniers dossiers         │

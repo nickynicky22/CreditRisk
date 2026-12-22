@@ -32,7 +32,6 @@
 | **Réversibilité et sortie** (récupération des données en fin de contrat) | Sans clause, la banque ne signe pas. Question devenue un point de blocage contractuel, pas un détail. | **I8** |
 | **Capacité de la banque à fournir un historique** (profondeur, qualité, volume) | Détermine s'il y a un jour un modèle statistique, ou si l'outil reste à base de règles. | **E2, E3, E4** |
 | **Délégation de pouvoir chiffrée** (qui peut approuver jusqu'à quel montant) | Conditionne la machine à états du dossier : sans grille, on ne sait pas quand un dossier doit remonter. | **B3** |
-| **Traitement des données sensibles et des incidents** (violation de données : qui notifie, à qui, sous quel délai) | Obligation opérationnelle qui doit être écrite dans le contrat et outillée. | **J6, K6** |
 | **Critères de sortie du pilote** en cas d'échec (arrêt, retour arrière) | Un pilote sans clause d'arrêt n'est pas un pilote. | **I9** |
 
 ### 1.2 Questions ambiguës de la v1 (reformulées)
@@ -61,12 +60,10 @@
 
 ## 2. A — Périmètre, objectifs, décision
 
-- **A1 [P0]** Quel problème l'outil doit-il résoudre, en une phrase mesurable ? (« réduire le délai d'instruction de X à Y », « homogénéiser les décisions entre agences », autre.)
 - **A2 [P0]** Quel périmètre : consommation aux particuliers, crédit aux entreprises, les deux ? Quels produits exactement (crédit à la consommation, découvert, leasing, crédit d'investissement, escompte) ?
 - **A3 [P0]** L'outil **aide** ou **décide** ? Si un agent contredit l'outil, doit-il motiver ? La motivation est-elle conservée ?
 - **A4 [P1]** Quels sont les volumes : dossiers par mois, par agence, pics saisonniers ?
 - **A5 [P1]** Qui sont les utilisateurs : chargés d'affaires, analystes crédit, comité, contrôle permanent ? Combien par rôle ?
-- **A6 [P2]** Quels indicateurs permettront de dire, au bout de six mois, que l'outil a réussi ? (délai, taux d'accord, taux de défaut, coût par dossier)
 - **A7 [P2]** Quels sont les outils déjà en place que celui-ci ne doit pas concurrencer (moteur de scoring existant, progiciel de crédit, tableur central) ?
 
 ## 3. B — Politique de crédit et délégations
@@ -74,7 +71,6 @@
 - **B1 [P0]** La politique de crédit en vigueur : référence, date de version, responsable de son approbation. Pouvez-vous en transmettre la version applicable ?
 - **B2 [P0]** Quels **critères d'éligibilité** sont bloquants (âge, ancienneté, statut professionnel, incident de paiement, interdiction bancaire) et lesquels sont seulement pondérés ?
 - **B3 [P0]** **Grille de délégation** : quel rôle peut approuver jusqu'à quel montant, seul, et à partir de quel montant faut-il un comité ? Cette grille est-elle la même pour les particuliers et les entreprises ?
-- **B4 [P0]** Un dossier refusé peut-il être représenté ? Sous quelles conditions, après quel délai, avec quelle trace de la première décision ?
 - **B5 [P1]** Quelles **dérogations** sont autorisées (dépassement de taux d'endettement, dépassement de limite) et qui les signe ?
 - **B6 [P1]** Quelles sont les règles de **renouvellement** et de **rééchelonnement** d'un crédit, et doivent-elles passer par le même outil ?
 - **B7 [P2]** La politique distingue-t-elle des **segments** (salariés, fonctionnaires, commerçants, PME) avec des règles propres ? Lesquelles ?
@@ -136,9 +132,7 @@
 - **G3 [P0]** **Authentification** : annuaire d'entreprise (LDAP/Active Directory) obligatoire ? MFA exigée ? Quelle politique de mot de passe, de session, de révocation ?
 - **G4 [P0]** **Chiffrement** : en transit (TLS, quelle version), au repos (disque, base, sauvegardes) ? Qui détient les clés ?
 - **G5 [P1]** **Homologation** : quel processus de mise en service (dossier, comité, tests d'intrusion) ? Qui signe ?
-- **G6 [P1]** **Tests d'intrusion** : par qui (interne, prestataire agréé), à quelle fréquence, avec quel périmètre, et quel délai de correction des vulnérabilités critiques ?
 - **G7 [P2]** Journalisation : quelles exigences de piste d'audit, quelle durée de conservation, quel raccordement à la supervision de sécurité (SIEM) ?
-- **G8 [P2]** Sauvegarde et continuité : quelle perte de données maximale (RPO) et quel délai de reprise (RTO) ? Site de secours ? Tests de restauration à quelle fréquence ?
 - **G9 [P3]** Environnements (développement, test, préproduction, production) : quelles règles d'accès aux données, qui déploie, quelle procédure de changement ?
 - **G10 [P3]** Gestion des vulnérabilités et des correctifs : délais imposés, exigences sur les composants open source, politique de fin de support.
 
@@ -157,11 +151,8 @@
 - **I1 [P0]** Cadre contractuel : accord de confidentialité, objet (pilote ou démonstration), propriété intellectuelle, **qui est responsable des décisions** prises avec l'outil.
 - **I2 [P1]** Qui finance l'hébergement, l'usage d'un modèle externe, les audits de sécurité et la validation des modèles ?
 - **I3 [P2]** Intégrations attendues (système central, gestion documentaire, annuaire, messagerie) : standards d'interface, contraintes réseau, fenêtres de maintenance.
-- **I4 [P2]** Niveau de service : disponibilité, plages horaires, support, délai de correction — **mesurés par qui, avec quel outil, et quelle conséquence en cas de manquement** ?
-- **I5 [P1]** Critères d'acceptation du pilote : trois natures au minimum — **métier** (délai d'instruction, taux d'accord), **risque** (taux de défaut comparé au témoin), **exploitation** (disponibilité, incidents). Un seuil chiffré pour chacun.
 - **I6 [P2]** Formation, documentation, accompagnement du changement : qui est formé, combien de temps, avec quel support ?
 - **I7 [P3]** Assurance et responsabilité en cas d'erreur de l'outil.
-- **I8 [P1]** **Réversibilité** : en fin de contrat, comment la banque récupère ses données (format, délai, exhaustivité) et obtient la preuve de leur destruction ?
 - **I9 [P1]** **Clause d'arrêt** du pilote : à quels signaux arrête-t-on, qui décide, comment revient-on au processus manuel ?
 
 ## 11. J — Protection des données (section nouvelle)
@@ -171,15 +162,12 @@
 - **J3 [P0]** Ce traitement relève-t-il, selon vous, d'une **déclaration** ou d'une **autorisation** ? Sur quelle base légale ?
 - **J4 [P0]** Un **transfert hors de Côte d'Ivoire** (appel à un modèle externe, hébergement à l'étranger) est-il envisageable ? Sous quelles conditions internes, et faut-il une autorisation préalable ?
 - **J5 [P1]** **Durées de conservation** applicables aux dossiers de crédit, aux pièces justificatives, aux journaux d'audit et aux données de suivi. Que doit faire l'outil à l'expiration : supprimer, anonymiser, archiver ?
-- **J6 [P1]** **Violation de données** : qui notifie, à qui, dans quel délai, avec quel contenu ? Quel rôle pour le fournisseur ?
-- **J7 [P1]** **Droits des personnes** (accès, rectification, opposition) : qui traite les demandes, dans quel délai, avec quel outil ?
 - **J8 [P2]** **Minimisation** : quelles données sont réellement nécessaires ? La banque accepterait-elle de ne pas transmettre certaines données à l'outil (numéro de compte, adresse exacte, pièce d'identité scannée) ?
 
 ## 12. K — Sécurité opérationnelle et incidents
 
 - **K1 [P1]** Qui, côté banque, peut **arrêter** l'outil en cas d'incident, et selon quelle procédure ?
 - **K2 [P1]** Quel **mode dégradé** est acceptable : retour au tableur, à la procédure papier, à un calcul manuel ? Qui l'autorise ?
-- **K3 [P1]** Quels **incidents** doivent être déclarés à la banque, dans quel délai (incident de sécurité, indisponibilité, erreur de calcul, écart de décision) ?
 - **K4 [P2]** Comment les **journaux** de l'outil sont-ils transmis à la banque, à quelle fréquence, sous quel format ?
 - **K5 [P2]** Qui **administre** l'outil (comptes, rôles, paramètres) : la banque ou le fournisseur ? Avec quelle séparation des tâches ?
 - **K6 [P2]** Un **audit** de la banque ou de son superviseur peut-il être réalisé chez le fournisseur ? Avec quel préavis et quel périmètre ?

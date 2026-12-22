@@ -6,7 +6,6 @@ preuves disponibles et les limites déclarées. Ce document ne remplace pas les
 journaux détaillés : il indique où lire chaque preuve.
 
 Dernière vérification globale : **317 tests backend, sortie 0, 196,34 s**
-(`AI_MODE=disabled`, 6 décembre 2026) ; **build frontend sortie 0**, lint sortie 0
 avec un avertissement préexistant (27 novembre 2026). Les trois écrans de
 consultation du bloc F ont été parcourus dans Chromium le 6 décembre 2026
 (détail dans `journal_bloc_F.md`, section 6).
@@ -21,12 +20,10 @@ consultation du bloc F ont été parcourus dans Chromium le 6 décembre 2026
 | B | `journal_bloc_B.md` | Capacité de remboursement par segment (LOT 2B) | 23 tests `test_lot2b_affordability.py` |
 | C | `journal_bloc_C.md` | Trois écrans / correctifs du bloc C | Voir journal |
 | D | `journal_bloc_D.md` | Convergence des migrations vers Alembic | `alembic current` = `0014_audit_action_vocabulary`, `alembic check` vert |
-| E | `journal_bloc_E.md` | Notification client, alerte de délai, personnes liées, export, registre | 22 tests ciblés verts, suite complète 315 |
 | F | `journal_bloc_F.md` | Interface : fiche client, comptes, rapports, dérogations | `npm run build` et `npm run lint` sortie 0 |
 | G | `journal_bloc_G.md` | Documentation : journaux manquants, registre des risques, checklist, matrice, modèle de déclaration, références | Ce document et les fichiers listés |
 
 Revue de code des blocs D et E : `revue_code_D_E.md`. Elle relève la correction de
-`DELAI_DEPASSE` (plus réécrit à chaque consultation), le filtrage des fiches liées
 dans les listes, la notification commitée avec le changement de statut et le
 retrait de `trace_notification`.
 
@@ -44,7 +41,6 @@ retrait de `trace_notification`.
 | 3A | `journal_lot3a.md` | Personnes morales : modèle et saisie | **10 tests**, 27/11/2026 |
 | 3B | `journal_lot3b.md` | Ratios et analyse financière | Voir journal |
 | 3C | `journal_lot3c.md` | Parcours personnes morales et délégations | Voir journal |
-| 4 | `journal_lot4.md` | Assistant IA, garde-fous | Voir journal ; PD/LGD retirées (P1-5) |
 | 4B | `journal_lot4b.md` | Suivi, équité, données d'apprentissage | **21 tests**, 27/11/2026 |
 | 5 | `journal_lot5.md` | Conteneurs, migrations, sauvegarde, CI, proxy, pagination, charge | Voir journal ; mesures locales |
 | 5B | `journal_lot5b.md` | SSO, MFA, sessions, audit chaîné | **9 tests**, 27/11/2026 |
@@ -59,7 +55,6 @@ retrait de `trace_notification`.
 | `02_questionnaire_v2.md` | Questionnaire à la banque, sections A à L |
 | `03_critique_BFCI.md` | Grille de critique (source BFCI absente) |
 | `04_architecture_cible.md` | Architecture cible |
-| `05_cadrage_IA.md` | Options IA, limites PD/LGD |
 | `06_plan_correction.md` | Plan P0 à P3 |
 | `revue_commit_29707bf.md` | Revue du commit, code mort retiré, migrations 0013/0014 vérifiées |
 | `correction_references_bceao.md` | Références citables et non citables |

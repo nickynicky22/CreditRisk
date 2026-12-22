@@ -58,11 +58,8 @@ casserait la descente de 0003, qui tente de les supprimer à son tour.
 | `alembic downgrade 0010` puis `upgrade head` | **succès** |
 | Test de chaîne (schéma jetable) | **3 réussis** |
 | `test_lot5_migrations.py` + test de chaîne | **6 réussis** |
-| Suite complète avec `AI_MODE=disabled` | **302 tests, sortie 0** |
-| Suite complète sans `AI_MODE` | **302 tests, sortie 0** |
 | `alembic heads` | **une seule tête : `0011_schema_convergence`** |
 
-Un premier essai avait échoué sur deux tests de descente : le `downgrade` de
 0011 supprimait les index de 0002/0003, puis 0003 échouait en voulant les
 supprimer à nouveau. La descente a été rendue sans effet, et les tests sont
 repassés au vert.
@@ -85,14 +82,11 @@ repassés au vert.
 ## 5. Application à la base réelle (19 novembre 2026)
 
 Une sauvegarde complète a été prise avant l'opération :
-`creditrisk_ai_20261119_235019.dump` (format personnalisé, 330 Ko), avec
 `pg_dump -Fc -Z 6`. Elle a ensuite été déplacée hors du dépôt, dans
-`$TEMP/creditrisk_ai_backups/`, pour respecter le test d'hygiène qui interdit un
 dossier `backups/` dans le projet. Les migrations ont été appliquées avec le rôle
 propriétaire `postgres` :
 
 ```bash
-DATABASE_URL='postgresql+psycopg2://postgres:<mot_de_passe>@localhost:5432/creditrisk_ai' \
   python -m alembic upgrade head
 # 0009_audit_actions -> 0010_lot2b_affordability -> 0011_schema_convergence
 ```
@@ -159,7 +153,6 @@ Preuve : `test_p2_migration_chain.py` construit un schéma uniquement par
 zéro écart**. La suite complète après application de 0012 compte **315 tests,
 sortie 0**.
 
-Sauvegarde pré-0012 : `$TEMP/creditrisk_ai_backups/creditrisk_ai_pre_0012_20261120_012807.dump`
 (317 Ko, schéma `public`, format personnalisé).
 
 **Application réelle** : 0012 a été appliquée le 20 novembre 2026 avec le rôle

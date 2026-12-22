@@ -30,10 +30,8 @@ export async function getDemoConfig(): Promise<DemoConfig> {
   return data
 }
 
-export async function startDemo(mode: DemoMode = 'guest'): Promise<DemoSessionInfo> {
-  const { data } = await apiClient.post<DemoSessionInfo>('/demo/session', null, {
-    params: { mode },
-  })
+export async function startDemo(): Promise<DemoSessionInfo> {
+  const { data } = await apiClient.post<DemoSessionInfo>('/demo/session')
   return data
 }
 

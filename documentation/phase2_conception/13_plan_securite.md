@@ -45,7 +45,6 @@ qualification doit être écrite dans le contrat.
 |---|---|---|---|
 | **Usurpation** | Vol de session, bourrage d'identifiants | Cookie HttpOnly, SameSite strict, verrouillage 5 échecs, MFA | Pas de détection d'anomalie de connexion |
 | **Falsification** | Modification d'une décision ou d'un journal | Journal chaîné, privilèges PostgreSQL, audit | Pas de scellement externe |
-| **Répudiation** | « Ce n'est pas moi qui ai décidé » | Auteur, rôle, horodatage, `request_id` | Pas de signature électronique |
 | **Divulgation** | Lecture hors périmètre, export sauvage | Cloisonnement, 403, journal des refus | Pas de chiffrement au repos applicatif |
 | **Déni de service** | Remplissage de pièces, requêtes massives | Limite 5 Mo, validation de format | Pas de limitation de débit générale |
 | **Élévation de privilèges** | Admin qui décide, analyste qui approuve | Séparation des tâches, tests dédiés | Rôles français non harmonisés |
@@ -151,7 +150,6 @@ réécrite.
 | Responsable de traitement identifié | À formaliser | Clause contractuelle |
 | Registre des traitements | Modèle fourni (`documentation/exploitation/registre_traitements.md`) | À compléter par la banque |
 | Récépissé / autorisation ARTCI | À obtenir | Blocant avant données réelles |
-| Transfert hors Côte d'Ivoire | Aucun par défaut | Aucun LLM externe en production |
 | Durées de conservation | Non définies | Politique + purge outillée |
 | Droits des personnes | Export DSAR | Procédure à écrire |
 | Violation de données | Non outillée | Procédure de notification |

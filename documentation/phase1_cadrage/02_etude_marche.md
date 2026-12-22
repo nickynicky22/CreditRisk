@@ -81,7 +81,6 @@ preuve**, entre le BIC et le core banking.
 | Sujet | État | Effet sur le marché |
 |---|---|---|
 | Plafond d'usure | **14 % l'an pour les banques, 24 % pour les SFD** (Décision n°19 du 29/12/2025 ; entrée en vigueur au 1er juin 2026 **[À confirmer]**) | Oblige à contrôler le **TAEG** avec frais et assurance |
-| Protection des données | Loi **n°2013-450** du 19 juin 2013, autorité **ARTCI** ; transfert à l'étranger soumis à un niveau de protection suffisant (art. 26) | Favorise l'hébergement local, défavorise les LLM étrangers |
 | Dispositif prudentiel | **Décision n°013/24/06/2016/CM/UMOA**, applicable depuis 2018 | Impose maîtrise du risque et contrôle interne, pas un modèle particulier |
 | Contrôle interne | Attentes de piste d'audit, de séparation des tâches et de rejouabilité | Cœur de la proposition de valeur |
 
@@ -96,7 +95,6 @@ argument plus solide qu'un argument « conformité » générique.
 | Segment | Nombre (UEMOA) | Besoin dominant | Attractivité |
 |---|---|---|---|
 | Grandes banques et groupes | 35 groupes, 81 % des actifs | Intégration au core banking, gouvernance groupe | **Faible** au démarrage : cycles longs, achats centralisés |
-| Banques moyennes | ~60–80 établissements | Homogénéité, délai, preuve | **Forte** : décision locale, douleur réelle |
 | Établissements financiers | 25 | Crédit conso, leasing, traçabilité | **Moyenne** : volumes plus faibles, produits spécifiques |
 | IMF / SFD | 97 déclarant au BIC | Discipline de crédit, reporting bailleurs | **Moyenne** : budget limité, besoin de simplicité |
 | Fintechs de crédit | Non chiffré | Vitesse, API | **Faible** : construisent souvent leur propre outil |
@@ -116,8 +114,6 @@ consommation et aux PME sans moteur de décision industrialisé.
 | **Workflow de crédit spécialisé** | **EDANE SA / CREDITFLOW** (Abidjan) | Workflow de crédit, scoring, origination, connecté à Temenos T24, Sopra Amplitude, Flexcube ; 8 institutions équipées, UEMOA et CEMAC | Références, intégration core banking, ~30 ingénieurs | Positionnement orienté scoring et automatisation ; la preuve réglementaire et la rejouabilité ne sont pas mises en avant |
 | **Scoring PME / données alternatives** | **SCORE360** (Abidjan) | Score PME en marque blanche, flux transactionnels, PI-SPI, fédéré, hébergement local | Discours « zéro donnée partagée », 8+ institutions, 8 pays | Dépend de la qualité des flux ; ne couvre pas l'instruction complète ni la décision humaine |
 | **Bureau de crédit et données** | **Creditinfo West Africa** (BIC) | Rapports de solvabilité, scoring, logiciels de gestion de prêt | Infrastructure de place, 248 établissements, 19,7 M de clients | N'est pas l'outil d'instruction de la banque ; conflit d'intérêt si la banque veut sa propre politique |
-| **Suites de gestion du crédit** | **Neovar ICM**, **Oze Originate**, modules des core banking (Temenos, Sopra, Oracle) | Cycle de vie complet, no-code, IA | Fonctionnalités larges, éditeurs établis | Coût et complexité de mise en œuvre ; l'IA est au centre, donc difficile à défendre devant un risque |
-| **Le vrai concurrent** | **Excel, e-mail, papier** | Saisie manuelle, calculs locaux | Gratuit, connu, flexible | Aucune trace, aucun versionnement, erreurs de calcul |
 
 ### 4.2 Tableau comparatif sur les critères qui comptent pour la cible
 
@@ -148,7 +144,6 @@ commerciale contraire doit être vérifiée avant d'être écrite dans une offre
 - **Creditinfo** : incontournable sur la donnée ; vend des briques, pas une
   politique de crédit propre à la banque.
 - **Neovar / Oze / core banking** : couvrent large, mais imposent une suite,
-  un budget et souvent une IA difficile à valider.
 - **Excel** : le plus utilisé et le plus dangereux. C'est lui qu'il faut
   remplacer, pas les éditeurs.
 
@@ -177,7 +172,6 @@ promesse.
 | Nouveau plafond d'usure (14 %) | Les banques doivent recalculer le TAEG correctement ; beaucoup d'outils ne le font pas |
 | Maturité du BIC | Les données existent ; il reste à les intégrer dans un dossier traçable |
 | Pression du contrôle interne | Les superviseurs demandent des preuves, pas des scores |
-| Rejet croissant des modèles opaques | Un outil sans IA décisionnelle devient un argument |
 | Bancarisation en hausse (37,1 %) | Plus de dossiers à instruire, donc plus de coût unitaire à réduire |
 
 | Facteur défavorable | Effet |
@@ -220,7 +214,6 @@ trois pays et un panier moyen supérieur, ou une offre complémentaire
 | Segment | Banques moyennes et établissements financiers UEMOA | Décision locale, douleur réelle, accès possible |
 | Produit | Instruction PP + PM, règles versionnées, audit | Là où les concurrents sont les plus faibles |
 | Technologie | Installation chez la banque, stack maîtrisée | Exigence ARTCI et RSSI, argument de confiance |
-| IA | Hors décision, optionnelle, désactivée par défaut | Différenciation par la sobriété |
 | Prix | Licence annuelle + mise en œuvre | Adapté aux achats bancaires |
 | Preuve | Démonstration de rejeu d'une décision | Ce que les autres montrent rarement |
 
@@ -240,7 +233,6 @@ trois pays et un panier moyen supérieur, ou une offre complémentaire
 10. EDANE SA — https://edane.org
 11. SCORE360 — https://score360.africa/fr
 12. Creditinfo West Africa — https://creditinfo-uemoa.com
-13. Neovar ICM — https://neovar.ai/fr/pages/icm
 14. Oze Originate — https://getoze.com/fr/oze-originate
 
 Les informations sur les concurrents sont datées de leur consultation

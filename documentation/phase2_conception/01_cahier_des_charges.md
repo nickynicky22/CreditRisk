@@ -160,7 +160,6 @@ Détail des droits : livrable 3.
 | Politique de crédit non fournie | Métier | Seuils marqués `draft`, non utilisables en production |
 | Installation chez la banque | Technique | Pas de multi-tenant, pas de SaaS imposé |
 | Équipe réduite | Ressources | Priorisation stricte, pas de développement inutile |
-| Délai de pilote | Projet | 6 à 8 mois, dépendances bancaires incluses |
 
 ---
 

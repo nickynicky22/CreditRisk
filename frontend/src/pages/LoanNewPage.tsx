@@ -230,7 +230,7 @@ export function LoanNewPage() {
           <h2 className="font-display text-lg mb-4">Explication issue des règles</h2>
           <p className="text-sm leading-relaxed">{result.explanation}</p>
           <p className="text-xs text-[var(--color-mineral)] mt-2">
-            L'explication assistée, séparée du résultat des règles, est disponible dans le dossier.
+
           </p>
         </div>
 

@@ -2,8 +2,8 @@
 #   cp deploy/staging.env.example deploy/staging.env   (puis remplacer les valeurs)
 #   docker compose --env-file deploy/staging.env -f docker-compose.staging.yml up -d --build
 #
-# Le staging reproduit la production (APP_ENV=production, docs fermées, IA
-# désactivée) avec une base et des ports distincts. Seul le proxy publie des
+# Le staging reproduit la production (APP_ENV=production, docs fermées)
+# avec une base et des ports distincts. Seul le proxy publie des
 # ports ; la base et l'API restent sur le réseau interne.
 name: creditrisk-staging
 

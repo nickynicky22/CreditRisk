@@ -293,7 +293,6 @@ cd frontend && npm run build   # succès
    vérifiées localement (images, migrations, sauvegarde/restauration, proxy,
    sondes), pas sur l'infrastructure cible.
 2. **Une seule instance.** Pas de haute disponibilité, pas de répartition de
-   charge, limite de débit de l'assistant IA en mémoire du processus.
 3. **Pas de WAF ni de limitation de débit au proxy.**
 4. **Pas d'archivage WAL** : le RPO est l'intervalle entre deux sauvegardes, pas
    une restauration à la seconde.

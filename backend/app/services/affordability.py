@@ -1,4 +1,4 @@
-"""Capacité de remboursement — moteur déterministe, sans IA.
+"""Capacité de remboursement — moteur déterministe.
 
 Tous les seuils viennent du référentiel versionné (``BusinessReferential``) :
 endettement maximal du segment, taux de retenue des revenus variables et des

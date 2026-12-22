@@ -14,7 +14,6 @@
 | 3.1.2 | Configuration du projet | **Fait** (`.env.example` complets, garde-fous au démarrage) |
 | 3.1.3 | Structure du projet | **Fait** (backend, frontend, deploy, documentation, scripts) |
 | 3.1.4 | Git | **Fait** (`.gitignore`, `.gitattributes`, `.editorconfig`, `main`) |
-| 3.1.5 | Dépôt GitHub | **Fait** : https://github.com/nickynicky22/creditrisk-ai (privé) |
 | 3.1.6 | Règles de code | **Fait** : ruff (backend), oxlint (frontend), CI de lint |
 | 3.1.7 | Environnements local, test, staging | **Fait** : dev, test, staging, production |
 
@@ -74,7 +73,7 @@ s'exécutent avec un compte propriétaire.
 | Fichier | Portée | Versionné |
 |---|---|---|
 | `.env.example` (racine) | Rappel : chaque application lit son propre `.env` | Oui (modèle) |
-| `backend/.env.example` | Base, session, rôles, MFA, IA, audit, SSO | Oui (modèle) |
+| `backend/.env.example` | Base, session, rôles, MFA, audit, SSO | Oui (modèle) |
 | `frontend/.env.example` | `VITE_API_BASE_URL` | Oui (modèle) |
 | `deploy/prod.env.example` | Compose de production | Oui (modèle) |
 | `deploy/staging.env.example` | Compose de staging | Oui (modèle) |
@@ -97,7 +96,6 @@ s'exécutent avec un compte propriétaire.
 | `API_DOCS_ENABLED` | `false` | Interdit en production |
 | `DECISION_ROLES` | `supervisor,credit_committee` | Rôles décisionnaires |
 | `MFA_REQUIRED_ROLES` | 5 rôles | Double authentification |
-| `AI_MODE` | `disabled` | IA hors décision |
 | `AUDIT_EXPORT_MODE` | `json` | Export du journal |
 
 ### 3.2.3 Garde-fous
@@ -153,7 +151,7 @@ CreditRisk/
 | Élément | Valeur |
 |---|---|
 | Branche courante | `main` |
-| Remote | `origin` → `nickynicky22/creditrisk-ai` |
+| Remote | `origin` → `nickynicky22/CreditRisk` |
 | Fichiers suivis | ~275 avant la phase 3 |
 | Fins de ligne | normalisées par `.gitattributes` |
 | Secrets | aucun `.env` suivi |
@@ -196,7 +194,7 @@ changement de sécurité doit être signalé dans le message.
 
 | Élément | Valeur |
 |---|---|
-| URL | https://github.com/nickynicky22/creditrisk-ai |
+| URL | https://github.com/nickynicky22/CreditRisk |
 | Visibilité | **Privé** |
 | Remote | `origin` |
 | Branche suivie | `main` |
@@ -205,8 +203,8 @@ changement de sécurité doit être signalé dans le message.
 Cloner :
 
 ```bash
-git clone https://github.com/nickynicky22/creditrisk-ai.git
-cd creditrisk-ai
+git clone https://github.com/nickynicky22/CreditRisk.git
+cd CreditRisk
 ```
 
 Le dépôt est privé : un accès doit être accordé nominativement. Aucun secret
@@ -277,7 +275,7 @@ le découpage n'apporte pas de valeur ici.
 | Job | Contenu |
 |---|---|
 | `lint-backend` | ruff (installé en 0.17.6) |
-| `tests-backend` | migrations, descente/remontée, tests (AI_MODE avec et sans) |
+| `tests-backend` | migrations, descente/remontée, tests |
 | `frontend` | oxlint puis build TypeScript/Vite |
 | `audit-dependances` | pip-audit, npm audit |
 | `detection-secrets` | gitleaks sur l'historique et l'arbre |
@@ -293,7 +291,7 @@ le découpage n'apporte pas de valeur ici.
 | **Local** | `docker-compose.yml` | PostgreSQL locale | Développement quotidien |
 | **Test** | `docker-compose.test.yml` | `creditrisk_test` éphémère | CI et recette automatisée |
 | **Staging** | `docker-compose.staging.yml` | `creditrisk_staging` | Préproduction, validation |
-| **Production** | `docker-compose.prod.yml` | `creditrisk_ai` | Exploitation |
+| **Production** | `docker-compose.prod.yml` | `creditrisk` | Exploitation |
 
 ### 8.1 Local
 
@@ -345,7 +343,6 @@ Seul le proxy publie des ports. La base et l'API restent sur le réseau interne.
 | `APP_ENV` | development | test | production | production |
 | `API_DOCS_ENABLED` | true possible | false | false | false (forcé) |
 | `SESSION_COOKIE_SECURE` | false | false | true | true |
-| `AI_MODE` | disabled | disabled | disabled | disabled |
 | Secrets | locaux | jetables | coffre | coffre |
 
 ---

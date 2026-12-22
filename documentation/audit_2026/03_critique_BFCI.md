@@ -4,7 +4,6 @@
 
 **Les réponses BFCI ne m'ont pas été transmises.** Le dossier de travail ne contient que trois fichiers de documentation (un document de lancement, un dictionnaire de données, un script de droits PostgreSQL) et le code. Aucun fichier ne mentionne BFCI. Le questionnaire v1 n'est connu que par les sections G, H, I et 12–13 citées dans votre demande ; les sections A à F ne sont pas disponibles.
 
-Je ne vais donc **pas inventer une critique de réponses que je n'ai pas lues** : ce serait exactement le défaut que vous me demandez de corriger. Ce document fournit :
 
 1. la **grille d'examen** qui sera appliquée aux réponses, famille par famille (§2) ;
 2. les **signaux d'alerte** à rechercher, avec, quand c'est possible, un ordre de grandeur sourcé et, sinon, une **hypothèse explicitement étiquetée** (§3) ;
@@ -76,7 +75,6 @@ Les valeurs ci-dessous servent **uniquement** à repérer une réponse aberrante
 | Durée maximale | Durée de consommation > 60 mois sans garantie ; durée « illimitée » | **[Hypothèse]** |
 | Frais de dossier | Frais > 5 % du capital sans mention dans le TEG | **[Hypothèse]** |
 | Défaut | Défaut défini à 30 jours, ou à 180 jours, sans justification écrite | **[À confirmer]** : la définition UMOA (souvent 90 jours) n'a pas été vérifiée sur texte primaire dans cette mission |
-| Délai d'instruction | « Instantané » pour un crédit aux entreprises ; « 3 semaines » pour une consommation | **[Hypothèse]** |
 | Taux de défaut du portefeuille | 0 % (invraisemblable), ou > 20 % sur une consommation saine | **[Hypothèse]** |
 | Nombre de dossiers | Volume annoncé incompatible avec le nombre d'agences ou d'analystes annoncé | contrôle arithmétique |
 | MFA / annuaire | « Pas nécessaire pour un outil interne » | signal de maturité sécurité |
@@ -125,7 +123,6 @@ Une fois les réponses disponibles, chaque ligne doit être remplie. Le tableau 
 Trois conclusions seulement sont possibles pour chaque réponse, et elles doivent être écrites telles quelles :
 
 - **Exploitable** : chiffrée, datée, attribuée, cohérente. Elle peut devenir une exigence de paramétrage.
-- **À relancer** : plausible mais incomplète ou ambiguë. Question de relance nommée, délai fixé.
 - **Non exploitable** : contradictoire, invraisemblable ou vide. Elle est consignée comme **lacune bloquante** et remonte au comité de pilotage — elle ne se comble pas par une hypothèse du fournisseur.
 
 **Ce qu'il ne faut jamais faire** : remplacer une réponse manquante par une valeur « standard du marché ». C'est ainsi qu'un outil de démonstration devient, en production, un outil qui refuse des clients solvables ou accepte des dossiers perdants — sans que personne ne sache pourquoi.

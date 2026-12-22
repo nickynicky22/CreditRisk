@@ -30,7 +30,6 @@ sur le chemin critique et ne dépendent pas de l'équipe de développement.
 | 3A | Personnes morales | Livré |
 | 3B | Ratios PM | Livré |
 | 3C | Parcours PM, délégation, rapport | Livré |
-| 4 | IA hors décision, désactivation par défaut | Livré |
 | 4B | Résultats observés, équité, rejeu de recette | Livré |
 | 5 | Exploitation, Docker, sauvegardes, CI | Livré |
 | 5B | Sessions, MFA, audit chaîné | Livré |
@@ -104,7 +103,6 @@ jours ouvrés par sprint, capacité utile 8 j par personne et par sprint.
 
 ## 5. Dépendances externes
 
-| Dépendance | Responsable | Impact si absente | Délai |
 |---|---|---|---|
 | Politique de crédit datée | Banque | Seuils `draft`, pas de production | 2–4 sem. |
 | Grille de délégation | Banque | B08 bloqué | 2–4 sem. |

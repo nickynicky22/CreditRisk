@@ -44,7 +44,6 @@ population, et les tests recalculent à la main au moins un d'entre eux.
 
 ```bash
 cd backend
-AI_MODE=disabled ./venv/Scripts/python.exe -m pytest tests/test_lot5c_reporting.py
 # 4 passed, 1 warning
 ```
 

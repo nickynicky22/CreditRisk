@@ -1,7 +1,6 @@
 # Checklist de pilote
 
 Date : 27 novembre 2026.
-Objet : ce qui doit être vrai **avant** de faire tourner l'outil sur des dossiers
 réels, en environnement bancaire. Chaque ligne indique un état vérifiable, pas une
 intention.
 
@@ -47,7 +46,6 @@ incomplet), **À faire** (n'existe pas).
 | Information du client et consentement | **Partiel** | Champs présents et exportables ; aucun canal de recueil probant. |
 | Notification de décision sous 48 h | **Partiel** | Trace du déclenchement écrite et chaînée ; aucun envoi réel. |
 | Droit d'accès / export de dossier | **Fait** | `GET /customers/{id}/export`, réservé à la conformité et à l'audit, journalisé. |
-| Transfert hors Côte d'Ivoire (modèle externe) | **À faire** | `AI_ENABLED=false` par défaut ; autorisation préalable non obtenue. |
 | Politique de conservation validée | **À faire** | Durées 10/5/3 ans codées, non vérifiées. |
 
 ## 4. Métier et gouvernance

@@ -1,7 +1,6 @@
 # CreditRisk — Revue de passage à l'échelle
 
 **Date** : 28 octobre 2026
-**Périmètre** : vérification réglementaire, questionnaire, critique des réponses simulées, architecture cible, cadrage IA, plan de correction, corrections P0 dans le code.
 
 ---
 
@@ -36,7 +35,6 @@
 
 | Blocage | Qui doit agir | Pourquoi je ne peux pas le faire |
 |---|---|---|
-| ~~**Migration non appliquée** à `creditrisk_ai`~~ | — | **Résolu le 30 octobre 2026** : 0002a → 0001 → 0002 → 0003 appliquées par le propriétaire (`postgres`) via PgAdmin, sauvegarde préalable dans `backup_lot2_20261030`, doublon d'identité tranché et tracé. Voir `journal_lot2.md` §5. |
 | **Réponses BFCI absentes** du dossier | vous | Aucun fichier BFCI dans le projet. Une critique sérieuse exige la source ; la grille est prête (mission 3). |
 | **Historique de crédit** pour un modèle | la banque | Sans dossiers réels et résultats observés, aucun modèle n'est calibrable. |
 | **Politique de crédit, délégations, définition du défaut** | la banque | Ce sont des décisions, pas des paramètres techniques. |
@@ -46,7 +44,6 @@
 
 ## Les trois erreurs de l'audit à corriger dans le document lui-même
 
-1. **Le rôle « superviseur » n'existe pas.** Les rôles sont `admin`, `analyst`, `credit_committee`, `compliance_officer`, `auditor` — et chacun a un effet. Le vrai défaut était le contrôle par dossier.
 2. **Les personnes morales sont partiellement couvertes** : les champs existent, l'analyse financière non. « Rien n'est fait » est faux, et se tromper dans ce sens fait perdre du temps.
 3. **Les seuils décrits ne sont pas ceux du code** : le code applique DTI ≤ 0,33, PD ≤ 0,20, âge 18–70, incidents ≤ 3 — pas « 35 %, 65 000 + 30 000, 20 fois le revenu ». Ces valeurs sont peut-être votre cible ; elles ne sont pas votre présent.
 

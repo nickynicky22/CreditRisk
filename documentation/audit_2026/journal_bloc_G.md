@@ -42,7 +42,6 @@ soit d'un module lu dans le dépôt, soit d'un document existant
 
 | Commande | Résultat réel |
 |---|---|
-| `cd backend && AI_MODE=disabled ./venv/Scripts/python.exe -m pytest` | **315 passed, 8 warnings, 97,67 s**, sortie 0 |
 | `pytest tests/test_lot2b_affordability.py` | 23 passed |
 | `pytest tests/test_lot2d_features.py` | 10 passed |
 | `pytest tests/test_lot3a_personnes_morales.py` | 10 passed |

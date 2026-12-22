@@ -56,7 +56,6 @@ Commit : `f6ac9b1 — feat(lot2b): appliquer les seuils du référentiel à la c
 
 ```bash
 cd backend
-AI_MODE=disabled ./venv/Scripts/python.exe -m pytest tests/test_lot2b_affordability.py
 # 23 passed, 1 warning
 ```
 

@@ -76,7 +76,6 @@ direct par URL est refusé côté API (403), pas seulement masqué.
 ### 3.2 Tableau de bord (`/`)
 
 - En-tête : nom du produit, rôle, déconnexion.
-- 4 indicateurs : dossiers en cours, décisions du mois, délai médian, taux
   d'accord.
 - Répartition par statut.
 - Derniers dossiers.
@@ -135,7 +134,6 @@ Formulaire en sections repliables, adapté au type :
 
 - Définitions : DTI, PTI, reste à vivre, TEG, DSCR.
 - Formules et sources.
-- Ce que l'outil ne fait pas (PD non calibrée, pas d'IA décisionnelle).
 
 ### 3.10 Comptes (`/admin/users`)
 

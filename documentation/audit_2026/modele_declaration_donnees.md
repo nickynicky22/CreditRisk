@@ -70,7 +70,6 @@ autorisation) et le récépissé correspondant sont **à produire par la banque*
 
 | Question | Réponse |
 |---|---|
-| Un transfert existe-t-il ? | `[…]` (oui si `AI_MODE=gemini` ou hébergement hors Côte d'Ivoire) |
 | Pays de destination | `[…]` |
 | Niveau de protection | `[…]` (loi n°2013-450, art. 26) |
 | Autorisation ARTCI | `[…]` (numéro, date) |

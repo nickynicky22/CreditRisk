@@ -106,19 +106,15 @@ Aucune de ces deux corrections ne modifie un calcul.
 
 - **L'en-tête `Authorization` prime sur le cookie** : un client scripté peut épingler une identité ; le navigateur n'envoie que le cookie. Les deux chemins sont authentifiés.
 - **Expiration absolue de 30 minutes** (valeur par défaut du code), pas d'expiration d'inactivité côté serveur : celle-ci exigerait une table de sessions et une purge. Assumé et documenté ci-dessous.
-  - **À savoir** : le fichier `.env` de cette installation fixe `JWT_ACCESS_TOKEN_EXPIRE_MINUTES` à 60, ce qui **prime sur la valeur par défaut du code** — le cookie observé porte `Max-Age=3600`. La variable d'environnement reste prioritaire (c'est le comportement attendu) ; pour appliquer les 30 minutes décidées, mettre `JWT_ACCESS_TOKEN_EXPIRE_MINUTES=30` dans `.env`. Je n'ai pas modifié ce fichier : il contient des secrets que je ne dois pas lire.
 - **`SameSite=Strict`** : suffisant tant que le front et l'API sont sur le même site (localhost en développement, domaine unique en production).
 
 ---
 
-## 6. Ce que je n'ai pas pu vérifier
 
-1. **Flux navigateur réel** : je n'ai pas ouvert de navigateur. Vérifié par les en-têtes HTTP (`Set-Cookie`, `HttpOnly`, `SameSite`), les tests d'authentification par cookie seul et le build TypeScript. Un test manuel de connexion/déconnexion/rafraîchissement reste à faire.
 2. **Immuabilité de la table d'audit** : `REVOKE UPDATE, DELETE ON audit_logs` exige d'être propriétaire de la table (`postgres`). SQL à exécuter par toi :
    ```sql
    REVOKE UPDATE, DELETE ON audit_logs FROM creditrisk_app;
    ```
-3. ~~**Migration `0001` non appliquée** sur `creditrisk_ai`~~ — **résolu le 30 octobre 2026** : `login_attempts`, `fees_fcfa`, `insurance_fcfa` sont présentes, et les droits du rôle applicatif sur `login_attempts` ont été ajoutés (défaut détecté à l'essai réel). Voir `journal_lot2.md` §5.
 4. **Révocation de jeton à la déconnexion** : non implémentée. Le cookie est effacé, mais un jeton copié reste valable jusqu'à son expiration (30 min). Une révocation réelle demande une liste de jetons révoqués ou une table de sessions.
 5. **CSRF** : l'authentification par cookie introduit ce risque. `SameSite=Strict` le réduit fortement, mais un jeton anti-CSRF explicite reste la pratique attendue par un RSSI. À traiter au lot suivant.
 6. **Durée de session effective** : 30 minutes dans le code, **60 minutes sur cette installation** à cause de `.env` (voir §5). À trancher avec la politique de sécurité de la banque, puis à fixer dans `.env`.

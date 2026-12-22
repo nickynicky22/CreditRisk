@@ -5,9 +5,9 @@ personnes morales : collecte du dossier, KYC, capacité de remboursement,
 scoring par règles, décision humaine tracée, suivi des résultats observés et
 gouvernance des règles.
 
-**Essayez la démonstration sans compte** : sur la page de connexion, cliquez
-sur « Accès rapide à la démo » ou « Tester sans compte ». Aucun identifiant,
-aucune donnée personnelle. Les données affichées sont fictives et isolées.
+**Essayez la démonstration** : sur la page de connexion, cliquez sur
+« Accès rapide à la démo ». Aucun identifiant, aucune donnée personnelle.
+Les données affichées sont fictives et isolées.
 
 ![Page de connexion avec les trois accès](documentation/captures/01_connexion.png)
 
@@ -16,17 +16,15 @@ aucune donnée personnelle. Les données affichées sont fictives et isolées.
 | Accès | Pour qui | Fonctionnement |
 | --- | --- | --- |
 | **Se connecter** | Utilisateurs réels | Email, mot de passe, MFA pour les rôles privilégiés, sessions serveur |
-| **Accès rapide à la démo** | Visiteurs pressés | Un clic, compte de démonstration dédié, tableau de bord immédiat |
-| **Tester sans compte** | Visiteurs qui veulent tester | Un clic, session temporaire sans authentification classique |
+| **Accès rapide à la démo** | Visiteurs | Un clic, compte de démonstration dédié, tableau de bord immédiat |
 
 Les deux modes de démo reposent sur un schéma PostgreSQL propre au visiteur,
 supprimé à la sortie ou à l'expiration (30 min d'inactivité, 120 min au total).
-Les actions sensibles (comptes, mots de passe, IA, pièces jointes, emails) sont
+Les actions sensibles (comptes, mots de passe, pièces jointes, emails) sont
 refusées côté serveur. Voir [`documentation/mode_demo.md`](documentation/mode_demo.md).
 
 ![Tableau de bord en compte démo](documentation/captures/02_compte_demo.png)
 ![Liste des clients fictifs](documentation/captures/03_clients.png)
-![Tableau de bord en mode démo libre](documentation/captures/04_demo_libre.png)
 
 ## Fonctionnalités
 
@@ -145,7 +143,7 @@ Guide complet : [`documentation/deploiement.md`](documentation/deploiement.md)
 - **4B** — résultats observés, concordance analyste/outil, rapport d'équité,
   rejeu du jeu de recette.
 - **6** — documentation réécrite à partir du code et des tests.
-- **Démo** — deux modes de démonstration isolés et sécurisés.
+- **Démo** — un mode de démonstration isolé et sécurisé.
 
 ## Limites connues
 
@@ -154,7 +152,7 @@ Guide complet : [`documentation/deploiement.md`](documentation/deploiement.md)
   sont pas présentées comme des probabilités bancaires.
 - Le rejeu du jeu de recette contrôle la cohérence des attendus et la version du
   référentiel ; il ne reconstitue pas un dossier complet pour chaque entrée.
-- L'IA cloud est désactivée par défaut et interdite sur des données réelles.
+
 - La démo utilise un seul rôle (`analyst`) et n'offre pas de suppression de
   clients ou de dossiers (l'application n'expose aucune route de suppression).
 - La démo a besoin du privilège PostgreSQL `CREATE` sur la base ; il peut être

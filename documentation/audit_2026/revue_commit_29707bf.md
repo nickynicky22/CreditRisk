@@ -16,7 +16,6 @@ Quatre fichiers ajoutés par le commit n'étaient référencés nulle part :
 | `app/models/alert.py` | Modèle `Alert` absent de `app/models/__init__.py` (seulement cité dans `__all__`), donc non enregistré dans les métadonnées et absent des migrations ; la table `alerts` n'existe pas. |
 | `app/models/treatment_log.py` | Même situation ; la table `treatment_logs` n'existe pas. |
 | `app/services/notification.py` | `send_decision_notification` n'a aucun appelant ; doublonne `client_notifications.py`, avec un `commit` interne et un `datetime.utcnow()` naïf sur une colonne timezone. |
-| `app/services/deadline_checker.py` | `check_overdue_decisions` n'a aucun appelant et importe `Alert` dans la fonction ; l'alerte de délai réellement livrée est `_audit_deadline_if_exceeded` dans `routers/loans.py`. |
 
 Les deux entrées `Alert` et `TreatmentLog` de `__all__` ont été retirées : elles
 pointaient vers des noms non importés, ce qui rendait `from app.models import *`

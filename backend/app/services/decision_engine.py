@@ -272,7 +272,7 @@ def run_decision_engine(db: Session, application: LoanApplication, current_user_
     dti_threshold = segment_rules.dti_max if segment_rules is not None else None
     all_factors = pd_result.factors + lgd_result.factors
     # La PD interne n'est pas une fréquence de défaut observée : elle n'est ni citée
-    # ici ni exposée à l'interface (cf. documentation/audit_2026/05_cadrage_IA.md).
+    # ici ni exposée à l'interface.
     explanation = (
         f"Indice de risque {risk_index}/{referential.score_max} issu de règles "
         f"déterministes (rule_based_v1), sans probabilité de défaut calibrée. "

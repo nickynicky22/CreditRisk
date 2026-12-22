@@ -98,11 +98,9 @@
 
 | | |
 |---|---|
-| **Problème** | La migration `0001_p0_correctifs.sql` n'a **pas** été appliquée à `creditrisk_ai`. Le compte applicatif n'a pas — volontairement — le droit de créer des objets dans `public`. |
 | **Preuve** | `login_attempts` absent, `fees_fcfa`/`insurance_fcfa` absents sur la base réelle ; erreur `InsufficientPrivilege` lors de la tentative. |
 | **Risque** | En l'état, la connexion échoue et la création de dossier échoue : l'application n'est pas utilisable. |
 | **Solution** | Exécuter la migration avec le propriétaire de la base. |
-| **Commande** | `psql -U postgres -d creditrisk_ai -f backend/scripts/migrations/0001_p0_correctifs.sql` |
 | **Critère d'acceptation** | `login_attempts` existe et `fees_fcfa`, `insurance_fcfa`, `proposed_taeg_percent` sont présentes ; une connexion aboutit. |
 | **Tests** | `TestMigration0001` prouve que le SQL est correct et rejouable (schéma jetable). |
 | **Effort** | 0,1 j — **à faire par le propriétaire de la base**. |
@@ -138,15 +136,12 @@
 | **Effort** | 2–3 j |
 | **Validation humaine** | Aucune. |
 
-### P1-3 — Palier gratuit IA interdit en production · **FAIT**
 
-> **État** : `AI_ENABLED` (défaut `false`) et `AI_PROVIDER_TIER` (`free` par défaut) ajoutés. `validate_ai_configuration()` refuse le démarrage en production si l'IA est activée avec un palier gratuit, ou sans clé d'API. 5 tests (`TestGardeFouIaProduction`).
 
 | | |
 |---|---|
 | **Problème** | La configuration ne distingue pas un palier gratuit d'un palier payant. |
 | **Risque** | Envoi de données de clients à un fournisseur qui se réserve le droit de les réutiliser. Non-conformité directe. |
-| **Solution** | Variable explicite (`AI_PROVIDER_TIER=paid` requis en production) ; démarrage refusé sinon ; aucun appel IA si `AI_ENABLED=false` (défaut). |
 | **Critère d'acceptation** | `APP_ENV=production` + palier gratuit → refus de démarrer, message explicite. |
 | **Tests** | Test de démarrage avec configuration interdite. |
 | **Effort** | 0,5 j |
@@ -159,9 +154,7 @@
 | **Problème** | Deux sources de vérité : le prompt et la base. |
 | **Solution** | Le prompt ne contient plus aucun seuil ; ils sont injectés depuis le snapshot de règles, ou le prompt disparaît (recommandé, cf. mission 5). |
 | **Critère d'acceptation** | Aucune valeur numérique réglementaire dans le code du prompt ; modification d'un seuil en base → changement de comportement sans redéploiement. |
-| **Tests** | Recherche automatique de constantes interdites dans le module IA. |
 | **Effort** | 1 j |
-| **Validation humaine** | Risque : accord sur le retrait de l'avis IA du chemin de décision. |
 
 ### P1-5 — PD, LGD et perte attendue affichées sans calibration · **FAIT**
 
@@ -229,7 +222,6 @@
 
 | | |
 |---|---|
-| **Problème** | Hors appels IA, peu de trace ; pas de `request_id`, pas d'avant/après. |
 | **Solution** | Journal structuré, `request_id` propagé, avant/après sur les tables sensibles, table d'audit append-only. |
 | **Critère d'acceptation** | Une décision peut être reconstituée intégralement (qui, quand, quoi, avec quelles règles). |
 | **Tests** | Test d'intégration : décision → lignes d'audit attendues. |
@@ -264,7 +256,6 @@
 | **P3-4** | Accessibilité et internationalisation | 3 j | — |
 | **P3-5** | Documentation utilisateur et formation | 3–5 j | condition d'adoption réelle |
 | **P3-6** | Tests de charge | 2 j | avant montée en volume |
-| **P3-7** | Analyse de risque de réidentification (si IA externe) | 3 j | prérequis à l'option D |
 
 ---
 

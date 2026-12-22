@@ -54,7 +54,6 @@ droits, ancrage externe) reste une **proposition non appliquée** : voir
 
 ```bash
 cd backend
-AI_MODE=disabled ./venv/Scripts/python.exe -m pytest tests/test_lot5b_auth_audit.py
 # 9 passed, 1 warning
 ```
 
@@ -71,7 +70,6 @@ AI_MODE=disabled ./venv/Scripts/python.exe -m pytest tests/test_lot5b_auth_audit
 
 ## 5. Limites
 
-- Aucun test ne couvre un vrai fournisseur d'identité (pas d'annuaire disponible).
 - Les déclencheurs PostgreSQL interdisant `UPDATE`/`DELETE` sur `audit_logs` ne sont
   pas appliqués ; le rôle applicatif conserve aujourd'hui ses droits d'écriture.
 - L'ancrage périodique hors base n'existe pas : une réécriture complète et cohérente

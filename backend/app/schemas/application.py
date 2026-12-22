@@ -100,9 +100,9 @@ class DecisionEngineResult(BaseModel):
     """Résultat d'instruction exposé à l'interface.
 
     La PD, la LGD et la perte attendue sont volontairement ABSENTES de ce contrat :
-    aucune d'elles n'est calibrée sur des résultats observés (cf. documentation/
-    audit_2026/05_cadrage_IA.md). Les exposer laisserait croire à une mesure
-    bancaire alors qu'il s'agit d'une sortie de règles. Elles restent calculées et
+    aucune d'elles n'est calibrée sur des résultats observés. Les exposer
+    laisserait croire à une mesure bancaire alors qu'il s'agit d'une sortie de
+    règles. Elles restent calculées et
     stockées en base pour un usage interne de suivi, jamais présentées comme un
     résultat.
     """
@@ -119,7 +119,7 @@ class DecisionEngineResult(BaseModel):
     explanation: str
     factors: List[str]
     # Version et seuils du référentiel effectivement utilisés pour ce dossier.
-    # La réponse de l'IA reprend cette même version.
+    # Le référentiel utilisé est conservé avec la décision.
     referential: dict = Field(default_factory=dict)
     # LOT 2.E — un dossier incomplet ou non vérifié ne doit jamais être présenté
     # comme analysé de façon fiable, même si le moteur a produit un score.

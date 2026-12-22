@@ -13,7 +13,6 @@
 | Tests backend | **317**, sortie 0 |
 | Durée | 196,34 s |
 | Fichiers de test | 31 |
-| Mode IA | `AI_MODE=disabled` |
 | Schéma de test | `creditrisk_test`, isolé de `public` |
 | Dernière exécution | 6 décembre 2026 |
 
@@ -73,7 +72,6 @@ défaut bloquant.
 | `test_lot3a_personnes_morales.py` | PM | Création, champs, parcours |
 | `test_lot3b_ratios.py` | Ratios | DSCR, levier, autonomie, BFR |
 | `test_lot3c_parcours.py` | Parcours PM | Délégation, rapport |
-| `test_lot4_ia.py` | IA | Désactivation, absence de décision |
 | `test_lot4b_features.py` | Suivi | Résultats, équité, rejeu |
 | `test_lot5_exploitation.py` | Exploitation | Santé, configuration, sauvegarde |
 | `test_lot5_migrations.py` | Migrations | Alignement |
@@ -197,7 +195,6 @@ développement.
 
 ## 8. Gestion des anomalies
 
-| Sévérité | Définition | Délai |
 |---|---|---|
 | Critique | Décision fausse, fuite de données, indisponibilité | Immédiat |
 | Majeure | Fonction inutilisable, contrôle contourné | 5 jours |

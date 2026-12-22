@@ -30,7 +30,6 @@ Version courte pour un entretien :
 | Refus motivé par une phrase libre | Refus non défendable, pas de statistique exploitable |
 | Journal applicatif modifiable | Aucune preuve en audit |
 | Suivi de remboursement saisi par l'analyste | Données de résultat non fiables, futur modèle impossible |
-| IA générative testée sur des données réelles | Transfert non autorisé, risque ARTCI |
 
 ---
 
@@ -46,7 +45,6 @@ pas à une intention.
 | 3 | **Calcul déterministe, TEG actuariel** | Le contrôle d'usure porte sur le coût réel, frais et assurance inclus | `pricing.py`, refus 422, blocage 409 |
 | 4 | **Décision humaine attribuée** | Nul ne tranche son propre dossier, chaque décision a un auteur et un motif | Contrôle d'accès par dossier, séparation des tâches, codes R01–R14 |
 | 5 | **Journal chaîné non modifiable** | L'auditeur ne dépend pas de la bonne foi de l'exploitant | Chaînage `previous_hash`/`hash`, privilèges PostgreSQL minimaux |
-| 6 | **Aucune IA dans la décision** | L'outil ne peut pas inventer un chiffre ni un motif | `AI_MODE=disabled` par défaut, IA hors chemin de décision, variables interdites contrôlées |
 
 **Ce que ces six points ont en commun** : ils ne rendent pas la décision
 meilleure, ils la rendent **défendable**. C'est ce qu'un responsable du
@@ -77,8 +75,6 @@ risque achète.
 | Comité | Dossiers comparables, décision historisée | Une recommandation automatique à suivre |
 | Conformité | KYC bloquant, preuves conservées | Un contrôle LBC-FT complet (hors périmètre) |
 | Audit | Rejeu, journal chaîné, lecture seule | Un audit de modèle statistique |
-| DSI / RSSI | Installation maîtrisée, MFA, SSO, pas de LLM par défaut | Une certification ISO clé en main |
-| Direction | Indicateurs, équité, délai | Une prédiction du défaut |
 
 ---
 
@@ -89,7 +85,6 @@ commerciale qui les contredirait.
 
 | Promesse refusée | Pourquoi |
 |---|---|
-| « Notre IA prédit les défauts » | Aucun historique exploitable, aucun modèle calibré |
 | « Score bancaire calibré » | Il n'existe pas de données de marché accessibles |
 | « Conformité ARTCI garantie » | La base légale et le récépissé relèvent de la banque |
 | « Anonymisé, donc hors périmètre » | Pseudonymisation ≠ anonymisation |
@@ -111,11 +106,9 @@ revue de risque.
 | EDANE / CREDITFLOW | Besoin d'intégration core banking immédiate | Priorité à la gouvernance des règles et à la rejouabilité |
 | SCORE360 | Besoin d'un score PME sur flux transactionnels | L'outil ne vend pas de score, il instruit et prouve |
 | Creditinfo | Besoin d'un rapport de solvabilité | Creditinfo reste complémentaire : on peut consommer ses données |
-| Neovar / Oze | Besoin d'une plateforme de bout en bout avec IA | Pas d'IA décisionnelle, installation locale, coût maîtrisé |
 
 ---
 
-## 8. Ce qui doit être vrai pour tenir la promesse
 
 | Condition | Si elle est fausse |
 |---|---|
@@ -132,7 +125,6 @@ revue de risque.
 > « Aujourd'hui, quand un auditeur vous demande pourquoi ce dossier a été
 > refusé en mars, vous reconstruisez. Nous, on garde la règle, sa version,
 > son approbateur, le calcul et l'auteur de la décision — et on les rejoue.
-> Pas d'IA qui décide, pas de données qui sortent. C'est un outil que votre
 > risque peut regarder. »
 
 ---
@@ -146,7 +138,6 @@ revue de risque.
 | Homogénéité | Écart de décision entre analystes sur 10 dossiers tests | < 10 % |
 | Temps de reconstitution | Minutes pour reconstituer une décision | < 10 min |
 | Adoption | Analystes actifs / formés | ≥ 80 % à 3 mois |
-| Délai | Délai médian dépôt → décision | −30 % |
 
 Sans mesure avant/après, la proposition de valeur reste une opinion. Le
 protocole de mesure doit être posé **avant** le pilote.

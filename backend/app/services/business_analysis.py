@@ -10,7 +10,7 @@ Principes tenus par ce module :
 * aucun score unique, aucune note et aucune probabilité de défaut ne sont
   produits : l'analyse rend des ratios, des règles, des alertes, les données
   manquantes et les limites. La décision reste humaine ;
-* aucune IA n'intervient pour une personne morale dans ce lot.
+* aucune analyse automatique ne remplace la décision humaine dans ce lot.
 """
 from __future__ import annotations
 
@@ -170,7 +170,7 @@ def compute_business_analysis(
     analysis_date: date,
     referential: BusinessReferential,
 ) -> dict:
-    """Analyse financière d'une personne morale, sans IA et sans score unique."""
+    """Analyse financière d'une personne morale, sans score unique."""
     if getattr(customer, "client_type", None) != "personne_morale":
         raise ValueError("L'analyse financière ne s'applique qu'aux personnes morales.")
 
@@ -981,7 +981,7 @@ def compute_business_analysis(
     # Limites (méthode et périmètre)
     # ----------------------------------------------------------------
     static_limits = [
-        "Analyse déterministe en Decimal, sans IA pour les personnes morales.",
+        "Analyse déterministe en Decimal pour les personnes morales.",
         "Le flux et l'annuité ne portent pas nécessairement sur la même période : flux du dernier "
         "exercice clos, annuité des engagements en cours et de la nouvelle demande.",
         "Les échéances des engagements existants sont supposées mensuelles et annualisées × 12.",

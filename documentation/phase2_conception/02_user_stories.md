@@ -61,7 +61,6 @@ une limite ; `À faire`.
 | US-D5 | En tant que superviseur, je veux approuver ou refuser une dérogation, afin d'en assumer la responsabilité. | Must | Demandeur ≠ approbateur, usure revérifiée | Livré |
 | US-D6 | En tant que comité, je veux un code de refus obligatoire, afin que les refus soient exploitables. | Must | R01–R14 obligatoire | Livré |
 | US-D7 | En tant que superviseur, je veux que la délégation par montant soit contrôlée, afin de ne pas décider hors périmètre. | Must | Refus si montant hors délégation | Partiel |
-| US-D8 | En tant que superviseur, je veux ne pas pouvoir décider un dossier que j'ai saisi ou instruit, afin de respecter la séparation des tâches. | Must | 403 motivé | Livré |
 
 ## Épopée E — Décision et suivi
 

@@ -141,7 +141,6 @@ en production.
 | Nginx | Traefik, Caddy | Standard, maîtrisé, configuration lisible |
 | Docker Compose | Kubernetes | Trois services, une instance par banque |
 | Stockage local | S3/MinIO | Pas de dépendance cloud, contrainte ARTCI |
-| IA désactivée | LLM en décision | Indéfendable sans validation ; transfert de données |
 
 **Versions** : voir `backend/requirements.txt` et `frontend/package.json`.
 Aucune dépendance payante.
@@ -257,7 +256,6 @@ Détail : livrable 13.
 |---|---|---|
 | ADR-01 | Une seule API monolithique, pas de microservices | Acceptée |
 | ADR-02 | Règles en base versionnée, pas dans le code | Acceptée |
-| ADR-03 | Aucune IA dans le chemin de décision | Acceptée |
 | ADR-04 | Cookie HttpOnly plutôt que jeton en localStorage | Acceptée, mise en œuvre |
 | ADR-05 | Installation chez la banque plutôt que SaaS | Acceptée |
 | ADR-06 | PostgreSQL plutôt qu'un moteur propriétaire | Acceptée |

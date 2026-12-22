@@ -192,10 +192,10 @@ jobs:
       - name: Construire et contrôler l'archive
         run: |
           python scripts/build_clean_archive.py \
-            --output dist/creditrisk-ai-clean.zip --check
+            --output dist/creditrisk-clean.zip --check
 
       - name: Rejouer le contrôle sur l'archive produite
-        run: python scripts/build_clean_archive.py --check-only dist/creditrisk-ai-clean.zip
+        run: python scripts/build_clean_archive.py --check-only dist/creditrisk-clean.zip
 
   build-images:
     name: Build des images Docker

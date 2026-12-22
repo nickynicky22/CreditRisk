@@ -4997,11 +4997,11 @@
     "/ai/loans/{application_id}/summary": {
       "post": {
         "tags": [
-          "Assistant IA (hors décision)"
+          "Explication hors décision"
         ],
         "summary": "Summarize Loan Application",
         "description": "Explication d'un dossier, sans identifiant client et sans pouvoir décider.",
-        "operationId": "summarize_loan_application_ai_loans__application_id__summary_post",
+        "operationId": "summarize_loan_application_loans__application_id__summary_post",
         "security": [
           {
             "OAuth2PasswordBearer": []

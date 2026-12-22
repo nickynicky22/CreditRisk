@@ -32,7 +32,6 @@ depuis l'application (72 chemins, 58 schémas).
 | `X-Total-Count` | Nombre total d'éléments paginés |
 | `X-Total-Pages` | Nombre de pages |
 | `X-Page` / `X-Page-Size` | Page courante et taille |
-| `Retry-After` | Délai après un verrouillage (429) |
 
 ### 1.2 Codes d'erreur
 
@@ -153,11 +152,9 @@ depuis l'application (72 chemins, 58 schémas).
 | PATCH | `/users/{id}` | admin | Rôle, agence, état |
 | GET | `/health`, `/health/live`, `/health/ready` | public | Santé |
 
-### 2.8 IA (hors décision)
 
 | Méthode | Chemin | Rôle | Description |
 |---|---|---|---|
-| POST | `/ai/loans/{id}/summary` | authentifié | Synthèse, désactivée par défaut |
 
 ---
 

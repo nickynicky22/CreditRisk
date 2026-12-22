@@ -17,8 +17,7 @@ TRAITEMENTS = (
         "duree": "Durée du prêt + 10 ans pour un dossier accordé ; 5 ans pour un refus (hypothèse à valider).",
         "destinataires": "Analystes, superviseurs, comité de crédit, conformité et audit interne.",
         "transferts": (
-            "Aucun transfert par défaut ; voir le traitement d'explication IA "
-            "pour le mode gemini, désactivé par défaut."
+            "Aucun transfert par défaut."
         ),
     },
     {
@@ -47,23 +46,6 @@ TRAITEMENTS = (
         "duree": "5 ans par défaut (paramètre AUDIT_RETENTION_YEARS, hypothèse).",
         "destinataires": "Audit interne, RSSI, supervision SIEM.",
         "transferts": "Export SIEM interne ; aucun transfert hors établissement identifié.",
-    },
-    {
-        "nom": "Explication assistée par IA (hors décision)",
-        "finalite": "Produire une explication en langage naturel de la recommandation, sans modifier la décision.",
-        "base_legale": "Intérêt légitime (hypothèse), désactivé par défaut.",
-        "donnees": (
-            "Éléments du dossier strictement nécessaires à l'explication ; "
-            "aucune donnée réelle en mode cloud."
-        ),
-        "duree": "Journal d'audit, 5 ans par défaut (hypothèse).",
-        "destinataires": "Fournisseur local ou cloud selon AI_MODE.",
-        "transferts": (
-            "Aucun transfert en mode disabled ou local. En mode gemini, réservé "
-            "aux données synthétiques, des éléments peuvent être transmis au "
-            "fournisseur cloud ; ce mode est désactivé par défaut et interdit "
-            "sur des données réelles."
-        ),
     },
 )
 

@@ -1,4 +1,4 @@
-# CreditRisk AI — Frontend
+# CreditRisk — Frontend
 
 Interface React pour la plateforme d'analyse de risque de crédit, alignée sur
 le backend v2 (77 tables, moteur de décision en 9 étapes).

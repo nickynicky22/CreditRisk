@@ -1,6 +1,6 @@
 # Livrable 4 — Parcours utilisateurs
 
-**Projet** : CreditRisk AI.
+**Projet** : CreditRisk.
 **Date** : 6 décembre 2026.
 **Étape couverte** : 2.5.
 

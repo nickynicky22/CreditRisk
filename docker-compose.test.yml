@@ -27,7 +27,6 @@ services:
       APP_ENV: test
       API_DOCS_ENABLED: "false"
       JWT_SECRET_KEY: test-only-secret-0123456789-abcdefghijklmnop
-      AI_MODE: disabled
     command:
       - sh
       - -c

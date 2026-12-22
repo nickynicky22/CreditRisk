@@ -10,7 +10,7 @@ services:
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-creditrisk}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Definir POSTGRES_PASSWORD dans deploy/dev.env}
-      POSTGRES_DB: ${POSTGRES_DB:-creditrisk_ai}
+      POSTGRES_DB: ${POSTGRES_DB:-creditrisk}
     ports:
       - "${POSTGRES_PORT:-5433}:5432"
     volumes:
@@ -25,12 +25,11 @@ services:
     build:
       context: ./backend
     environment:
-      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-creditrisk}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-creditrisk_ai}
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-creditrisk}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-creditrisk}
       APP_ENV: development
       JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Definir JWT_SECRET_KEY dans deploy/dev.env}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
       SESSION_COOKIE_SECURE: "false"
-      AI_MODE: disabled
       API_DOCS_ENABLED: "true"
     command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload", "--no-access-log"]
     volumes:

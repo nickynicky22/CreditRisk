@@ -126,7 +126,6 @@ class TestExpositionHttp:
             app_env="production",
             jwt_secret_key=STRONG_JWT,
             database_url=STRONG_DB_URL,
-            ai_enabled=False,
             api_docs_enabled=False,
         )
         base.update(overrides)
@@ -199,7 +198,6 @@ class TestConfigurationDemarrage:
         entries = _env_example_entries()
         assert weak_secret_reason(entries["JWT_SECRET_KEY"]), "Le secret d'exemple doit être refusé"
         assert "REMPLACER" in entries["DATABASE_URL"]
-        assert entries["GEMINI_API_KEY"] == ""
         assert "devpassword_change_me" not in ENV_EXAMPLE.read_text(encoding="utf-8")
 
     def test_secret_identique_a_l_exemple_refuse_en_production(self):
@@ -211,7 +209,6 @@ class TestConfigurationDemarrage:
             app_env="production",
             jwt_secret_key=entries["JWT_SECRET_KEY"],
             database_url=entries["DATABASE_URL"],
-            ai_enabled=False,
             api_docs_enabled=False,
         )
         with pytest.raises(RuntimeError) as exc:
@@ -226,7 +223,6 @@ class TestConfigurationDemarrage:
             app_env="production",
             jwt_secret_key="x" * 48,
             database_url=STRONG_DB_URL,
-            ai_enabled=False,
             api_docs_enabled=False,
         )
         with pytest.raises(RuntimeError) as exc:
@@ -241,7 +237,6 @@ class TestConfigurationDemarrage:
             app_env="production",
             jwt_secret_key=STRONG_JWT,
             database_url="postgresql+psycopg2://u:p@localhost:5432/x",
-            ai_enabled=False,
             api_docs_enabled=False,
         )
         with pytest.raises(RuntimeError) as exc:
@@ -256,7 +251,6 @@ class TestConfigurationDemarrage:
             app_env="production",
             jwt_secret_key=STRONG_JWT,
             database_url=STRONG_DB_URL,
-            ai_enabled=False,
             api_docs_enabled=False,
             jwt_access_token_expire_minutes=30,
         ))

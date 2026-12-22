@@ -1,6 +1,6 @@
 # Livrable 3 — Analyse des utilisateurs
 
-**Projet** : CreditRisk AI.
+**Projet** : CreditRisk.
 **Date** : 6 décembre 2026.
 **Étapes couvertes** : 1.2 définir la cible, 1.3 étudier le besoin,
 1.12 valider l'idée.

@@ -1,6 +1,6 @@
 # Livrable 1 — Document de présentation de l'idée
 
-**Projet** : CreditRisk AI — instruction du risque de crédit, traçable et
+**Projet** : CreditRisk — instruction du risque de crédit, traçable et
 rejouable, pour les banques et établissements financiers de l'UEMOA.
 **Version** : 1.0 — 6 décembre 2026.
 **Étapes couvertes** : 1.1 problème, 1.2 cible, 1.5 proposition de valeur,
@@ -12,7 +12,7 @@ rejouable, pour les banques et établissements financiers de l'UEMOA.
 
 | Élément | Réponse |
 |---|---|
-| **Nom** | CreditRisk AI |
+| **Nom** | CreditRisk |
 | **Nature** | Logiciel d'instruction et d'aide à la décision de crédit, installable chez la banque |
 | **Clients** | Banques commerciales, établissements financiers à caractère bancaire, IMF structurées de l'UEMOA |
 | **Utilisateurs** | Analystes crédit, comité de crédit, conformité, audit interne, direction des engagements |
@@ -158,7 +158,7 @@ des limites cachées.
 ## 5. Étape 1.5 — Proposition de valeur (résumé)
 
 > **Pour une banque de l'UEMOA qui doit prouver ses décisions de crédit,
-> CreditRisk AI est un poste d'instruction qui transforme un dossier en
+> CreditRisk est un poste d'instruction qui transforme un dossier en
 > décision explicable, versionnée et rejouable — sans modèle opaque et sans
 > sortie de données.**
 

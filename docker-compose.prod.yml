@@ -12,7 +12,7 @@ services:
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-creditrisk}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Definir POSTGRES_PASSWORD dans deploy/prod.env}
-      POSTGRES_DB: ${POSTGRES_DB:-creditrisk_ai}
+      POSTGRES_DB: ${POSTGRES_DB:-creditrisk}
     volumes:
       - db_data:/var/lib/postgresql/data
     healthcheck:
@@ -26,13 +26,12 @@ services:
     build:
       context: ./backend
     environment:
-      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-creditrisk}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-creditrisk_ai}
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-creditrisk}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-creditrisk}
       APP_ENV: production
       JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Definir JWT_SECRET_KEY dans deploy/prod.env}
       SESSION_COOKIE_SECURE: "true"
       CORS_ORIGINS: https://${SERVER_NAME:?Definir SERVER_NAME dans deploy/prod.env}
       API_DOCS_ENABLED: "false"
-      AI_MODE: disabled
     depends_on:
       db:
         condition: service_healthy

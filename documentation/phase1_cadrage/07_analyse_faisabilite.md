@@ -1,6 +1,6 @@
 # Livrable 7 — Analyse de faisabilité
 
-**Projet** : CreditRisk AI.
+**Projet** : CreditRisk.
 **Date** : 6 décembre 2026.
 **Étapes couvertes** : 1.8 contraintes, 1.9 faisabilité technique,
 économique et opérationnelle.

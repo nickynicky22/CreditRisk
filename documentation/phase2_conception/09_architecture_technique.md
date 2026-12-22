@@ -1,6 +1,6 @@
 # Livrable 9 — Architecture technique
 
-**Projet** : CreditRisk AI.
+**Projet** : CreditRisk.
 **Date** : 6 décembre 2026.
 **Étapes couvertes** : 2.10 architecture, 2.11 choix technologiques.
 

@@ -1,6 +1,6 @@
 # Phase 2 — Conception
 
-Ce dossier contient les livrables de conception de **CreditRisk AI** :
+Ce dossier contient les livrables de conception de **CreditRisk** :
 le cahier des charges, les user stories, les rôles et permissions, les
 parcours, l'arborescence, les wireframes, les maquettes, le prototype,
 l'architecture, le schéma de base de données, la documentation API, les

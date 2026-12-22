@@ -94,7 +94,7 @@ def _footer(canvas, doc) -> None:
     canvas.saveState()
     canvas.setFont("Helvetica", 8)
     canvas.setFillColor(MINERAL)
-    canvas.drawString(18 * mm, 12 * mm, "Rapport d'entreprise — CreditRisk AI")
+    canvas.drawString(18 * mm, 12 * mm, "Rapport d'entreprise — CreditRisk")
     canvas.drawRightString(192 * mm, 12 * mm, f"Page {doc.page}")
     canvas.restoreState()
 
@@ -117,7 +117,7 @@ def build_company_report(
         topMargin=18 * mm,
         bottomMargin=20 * mm,
         title=f"Rapport d'entreprise — dossier {application.id}",
-        author="CreditRisk AI",
+        author="CreditRisk",
     )
 
     base = getSampleStyleSheet()
@@ -359,7 +359,7 @@ def build_company_report(
 
     elements.append(Spacer(1, 10))
     elements.append(Paragraph(
-        "Document généré par CreditRisk AI. Aucun score unique ni probabilité de défaut "
+        "Document généré par CreditRisk. Aucun score unique ni probabilité de défaut "
         "n'est calculé pour une personne morale : les ratios et règles sont présentés "
         "séparément et la décision reste humaine.",
         small_style,

@@ -1,4 +1,4 @@
-# Backend CreditRisk AI
+# Backend CreditRisk
 
 API FastAPI d'instruction du crédit, adossée à PostgreSQL.
 

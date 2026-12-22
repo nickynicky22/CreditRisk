@@ -277,7 +277,6 @@ def test_forbidden_actions_are_blocked_server_side(demo_client):
         }}),
         ("patch", "/auth/me", {"json": {"full_name": "Nom modifié"}}),
         ("post", "/auth/sessions/revoke", {"json": {}}),
-        ("post", f"/ai/loans/{draft_loan_id}/summary", {}),
         ("get", f"/customers/{customer_id}/documents/{uuid.uuid4()}/download", {}),
     ]
 
@@ -435,7 +434,6 @@ def test_quick_access_account_mode_uses_dedicated_demo_account(demo_client):
     assert demo_client.post("/auth/password", json={
         "current_password": "x", "new_password": "NouveauMotDePasse123!",
     }).status_code == 403
-    assert demo_client.post(f"/ai/loans/{uuid.uuid4()}/summary").status_code == 403
 
     # La sortie révoque la session.
     assert demo_client.delete("/demo/session").status_code == 200

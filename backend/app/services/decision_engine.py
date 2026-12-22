@@ -294,7 +294,7 @@ def run_decision_engine(db: Session, application: LoanApplication, current_user_
         fraud_score_label="RAS" if fraud_result.fraud_score_impact == 0 else f"{fraud_result.fraud_score_impact} points d'alerte",
         collateral_coverage_percent=(available_collateral / application.requested_amount_fcfa * 100) if application.requested_amount_fcfa > 0 else Decimal(0),
         overall_risk_label=risk_level,
-        explanation=explanation, ai_model_used="rule_based_v1",
+        explanation=explanation,
     )
     db.add(credit_score_row)
 

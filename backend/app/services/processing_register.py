@@ -71,7 +71,7 @@ TRAITEMENTS = (
 def build_processing_register() -> str:
     """Retourne le registre en Markdown, prêt à être relu et validé."""
     lines = [
-        "# Registre des traitements — CreditRisk AI",
+        "# Registre des traitements — CreditRisk",
         "",
         "Document généré depuis le code de l'application. Les durées, bases légales,",
         "destinataires et transferts sont des **hypothèses à valider par la banque** ;",

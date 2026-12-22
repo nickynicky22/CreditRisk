@@ -1,6 +1,6 @@
 # Mise en ligne (production)
 
-Ce guide décrit le déploiement de CreditRisk AI sur un serveur Linux avec
+Ce guide décrit le déploiement de CreditRisk sur un serveur Linux avec
 Docker. La pile de production contient trois services : PostgreSQL, l'API
 FastAPI et un proxy nginx (HTTPS + fichiers statiques React).
 

@@ -147,7 +147,7 @@ export function Layout() {
       <header className="border-b border-[var(--color-line)] bg-[var(--color-ivory-raised)]">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6 md:px-10 md:py-5">
           <div className="min-w-0">
-            <p className="font-display text-lg leading-tight">CreditRisk AI</p>
+            <p className="font-display text-lg leading-tight">CreditRisk</p>
             <p className="text-[0.7rem] font-mono-num uppercase tracking-widest text-[var(--color-mineral)]">
               Analyse de risque de crédit
             </p>

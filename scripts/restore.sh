@@ -22,7 +22,7 @@ if [ "${RESTORE_CONFIRM:-no}" != "yes" ]; then
   exit 3
 fi
 
-DB_NAME="${DB_NAME:-creditrisk_ai}"
+DB_NAME="${DB_NAME:-creditrisk}"
 DB_USER="${DB_USER:-creditrisk}"
 DB_CONTAINER="${DB_CONTAINER:-}"
 DB_COMPOSE_FILE="${DB_COMPOSE_FILE:-docker-compose.prod.yml}"

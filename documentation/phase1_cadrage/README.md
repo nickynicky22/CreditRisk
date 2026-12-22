@@ -1,6 +1,6 @@
 # Phase 1 — Idée et validation
 
-Ce dossier contient les livrables de la phase 1 du projet **CreditRisk AI** :
+Ce dossier contient les livrables de la phase 1 du projet **CreditRisk** :
 savoir quoi construire, pour qui, pourquoi, à quel coût, et si le projet est
 viable avant d'engager la suite.
 

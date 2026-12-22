@@ -1,7 +1,7 @@
 # Phase 3 — Développement
 
 Ce dossier documente la mise en place et l'exploitation de l'environnement de
-développement de **CreditRisk AI** (étape 3.1).
+développement de **CreditRisk** (étape 3.1).
 
 **Date** : 6 décembre 2026.
 

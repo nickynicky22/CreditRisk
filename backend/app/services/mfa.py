@@ -27,7 +27,7 @@ def generate_totp_secret() -> str:
 
 
 def provisioning_uri(email: str, secret: str) -> str:
-    issuer = getattr(settings, "mfa_issuer_name", "CreditRisk AI") or "CreditRisk AI"
+    issuer = getattr(settings, "mfa_issuer_name", "CreditRisk") or "CreditRisk"
     label = quote(f"{issuer}:{email}")
     issuer_q = quote(issuer)
     return f"otpauth://totp/{label}?secret={secret}&issuer={issuer_q}&algorithm=SHA1&digits=6&period=30"

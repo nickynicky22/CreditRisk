@@ -1,6 +1,6 @@
 # Livrable 5 — Liste des fonctionnalités et priorisation
 
-**Projet** : CreditRisk AI.
+**Projet** : CreditRisk.
 **Date** : 6 décembre 2026.
 **Étapes couvertes** : 1.7 définir le MVP, 1.11 prioriser les fonctionnalités.
 

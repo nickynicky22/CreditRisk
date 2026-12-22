@@ -1,6 +1,6 @@
 # Livrable 2 — Étude de marché
 
-**Projet** : CreditRisk AI.
+**Projet** : CreditRisk.
 **Date** : 6 décembre 2026.
 **Étape couverte** : 1.4 — identifier les concurrents, leurs forces et
 faiblesses, et situer le produit.
@@ -72,7 +72,7 @@ leurs outils.
 | Produits du BIC | Rapports de solvabilité, **modèles de scoring**, logiciels de gestion automatisée des prêts, détection de fraude | BCEAO, FAQ BIC |
 
 **Conséquence produit** : le BIC vend déjà du scoring et des logiciels de
-prêt. CreditRisk AI ne doit donc **pas** se positionner comme un bureau de
+prêt. CreditRisk ne doit donc **pas** se positionner comme un bureau de
 crédit ni comme un simple moteur de score. Sa place est **l'instruction et la
 preuve**, entre le BIC et le core banking.
 
@@ -121,7 +121,7 @@ consommation et aux PME sans moteur de décision industrialisé.
 
 ### 4.2 Tableau comparatif sur les critères qui comptent pour la cible
 
-| Critère | CreditRisk AI | EDANE / CREDITFLOW | SCORE360 | Creditinfo | Core banking |
+| Critère | CreditRisk | EDANE / CREDITFLOW | SCORE360 | Creditinfo | Core banking |
 |---|---|---|---|---|---|
 | Instruction PP + PM dans un même dossier | **Oui** | Oui (workflow) | PM surtout | Non | Variable |
 | Règles versionnées et approuvées | **Oui, natif** | Non documenté publiquement | Modèle, pas règles | Non | Non |
@@ -212,7 +212,7 @@ trois pays et un panier moyen supérieur, ou une offre complémentaire
 
 ## 8. Positionnement retenu
 
-> **CreditRisk AI est le poste d'instruction qui prouve la décision de crédit
+> **CreditRisk est le poste d'instruction qui prouve la décision de crédit
 > — pas celui qui la prédit.**
 
 | Axe | Choix | Pourquoi |

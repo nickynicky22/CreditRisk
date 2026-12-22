@@ -33,7 +33,6 @@ services:
       SESSION_COOKIE_SECURE: "true"
       CORS_ORIGINS: https://${SERVER_NAME:?Definir SERVER_NAME dans deploy/staging.env}
       API_DOCS_ENABLED: "false"
-      AI_MODE: disabled
     depends_on:
       db:
         condition: service_healthy

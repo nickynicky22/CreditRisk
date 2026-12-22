@@ -1,5 +1,5 @@
 -- ============================================================
--- CreditRisk AI — Création du rôle applicatif
+-- CreditRisk — Création du rôle applicatif
 -- À exécuter dans pgAdmin (Query Tool, base creditrisk_ai) APRÈS schema.sql
 -- Bonne pratique bancaire : l'API ne se connecte jamais avec le compte
 -- superuser "postgres". Elle utilise un rôle dédié aux droits limités.

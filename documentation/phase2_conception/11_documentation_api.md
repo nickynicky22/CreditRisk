@@ -1,6 +1,6 @@
 # Livrable 11 — Documentation API
 
-**Projet** : CreditRisk AI.
+**Projet** : CreditRisk.
 **Date** : 6 décembre 2026.
 **Étape couverte** : 2.13.
 

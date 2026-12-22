@@ -13,7 +13,7 @@ from app.demo import service as demo_service
 from app.errors import register_error_handlers
 from app.observability import configure_logging, request_id_var, set_request_id
 from app.routers import (
-    ai, auth, customers, loans, loan_types, dashboard, users, lot2c_governance, reporting,
+    auth, customers, loans, loan_types, dashboard, users, lot2c_governance, reporting,
     lot4b_completion, participants, documents_upload, notifications, demo,
 )
 
@@ -46,7 +46,7 @@ def parse_cors_origins(config=settings) -> list[str]:
 _docs = api_documentation_urls()
 
 app = FastAPI(
-    title="CreditRisk AI",
+    title="CreditRisk",
     description="Plateforme d'analyse du risque de crédit — référentiel complet",
     version="2.0.0",
     docs_url=_docs["docs_url"],
@@ -57,54 +57,6 @@ app = FastAPI(
 _origins = parse_cors_origins()
 if settings.app_env == "production" and "*" in _origins:
     raise RuntimeError("CORS_ORIGINS ne peut pas valoir « * » en production")
-
-
-def validate_ai_configuration(config=settings) -> None:
-    """LOT 4 — garde-fous de démarrage des trois modes d'explication.
-
-    * ``disabled`` : aucun appel réseau, aucune clé requise.
-    * ``local`` : fournisseur local, autorisé même sur des données réelles.
-    * ``gemini`` : cloud, réservé aux données explicitement synthétiques ; en
-      production, le palier doit en outre être payant et une clé est requise.
-
-    Le mode cloud est refusé dès que ``AI_DATA_CLASSIFICATION`` vaut ``real``,
-    quel que soit l'environnement : un mode cloud ne doit jamais recevoir des
-    données de clients. Le contrôle est aussi répété dans le service
-    d'explication (défense en profondeur).
-    """
-    from app.services.ai_assistant import effective_ai_mode
-
-    mode = effective_ai_mode(config)
-    if mode == "disabled":
-        return
-    if mode == "local":
-        if not config.ai_local_base_url.strip():
-            raise RuntimeError(
-                "Démarrage refusé : AI_MODE=local mais AI_LOCAL_BASE_URL est vide."
-            )
-        return
-    if mode == "gemini":
-        if config.app_env == "production" and config.ai_provider_tier.strip().lower() != "paid":
-            raise RuntimeError(
-                "Démarrage refusé : mode Gemini avec AI_PROVIDER_TIER="
-                f"« {config.ai_provider_tier} » en production. Le palier gratuit autorise le "
-                "fournisseur à réutiliser les données envoyées, ce qui est incompatible avec "
-                "des données de clients. Configurer un palier payant assorti d'une garantie "
-                "de non-réutilisation, ou désactiver l'IA (AI_MODE=disabled)."
-            )
-        if not config.gemini_api_key.strip():
-            raise RuntimeError(
-                "Démarrage refusé : AI_MODE=gemini sans GEMINI_API_KEY. "
-                "Configurer la clé ou choisir AI_MODE=disabled/local."
-            )
-        if config.ai_data_classification.strip().lower() != "synthetic":
-            raise RuntimeError(
-                "Démarrage refusé : AI_MODE=gemini est réservé aux données synthétiques. "
-                "AI_DATA_CLASSIFICATION doit valoir « synthetic » ; un mode cloud ne peut "
-                "jamais recevoir des données réelles."
-            )
-        return
-    raise RuntimeError(f"Démarrage refusé : AI_MODE inconnu « {mode} ».")
 
 
 # Marqueurs présents dans .env.example et les valeurs de démonstration : un
@@ -187,7 +139,6 @@ def validate_security_configuration(config=settings) -> None:
         )
 
 
-validate_ai_configuration()
 validate_security_configuration()
 
 from app.services.notifications import validate_notification_configuration  # noqa: E402
@@ -355,7 +306,6 @@ app.include_router(participants.router)
 app.include_router(documents_upload.router)
 app.include_router(reporting.router)
 app.include_router(users.router)
-app.include_router(ai.router)
 app.include_router(demo.router)
 app.include_router(notifications.router)
 

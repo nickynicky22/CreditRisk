@@ -2,7 +2,7 @@ import { apiClient, API_BASE_URL } from './client'
 import { readPage, type Paged } from './pagination'
 import type {
   LoanType, LoanApplicationCreate, DecisionEngineResult, CommitteeDecisionIn,
-  LoanApplicationListItem, BusinessAnalysis, LoanHistory, AiLoanSummary,
+  LoanApplicationListItem, BusinessAnalysis, LoanHistory,
 } from '../types'
 
 export async function listLoanTypes(): Promise<LoanType[]> {
@@ -54,11 +54,6 @@ export async function getLoanHistory(id: string): Promise<LoanHistory> {
   return data
 }
 
-// LOT 4 — explication assistée : le résultat des règles est renvoyé séparément.
-export async function getAiLoanSummary(id: string): Promise<AiLoanSummary> {
-  const { data } = await apiClient.post<AiLoanSummary>(`/ai/loans/${id}/summary`)
-  return data
-}
 
 /** LOT 3C — le rapport d'entreprise est un PDF distinct, protégé par le cookie de session. */
 export function getCompanyReportUrl(id: string): string {

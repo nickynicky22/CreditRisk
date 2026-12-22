@@ -38,7 +38,7 @@ def _config() -> Config:
 @pytest.mark.skipif(not POSTGRES, reason="PostgreSQL requis pour vérifier la chaîne")
 def test_alembic_a_une_seule_tete():
     heads = ScriptDirectory.from_config(_config()).get_heads()
-    assert heads == ["0016_drop_legacy_role_check"], f"têtes multiples : {heads}"
+    assert heads == ["0017_remove_ai_columns"], f"têtes multiples : {heads}"
 
 
 @pytest.mark.skipif(not POSTGRES, reason="PostgreSQL requis pour vérifier la chaîne")

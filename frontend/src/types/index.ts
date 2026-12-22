@@ -641,41 +641,6 @@ export interface DashboardStats {
   company_without_score: number
 }
 
-export interface AiStructuredExplanation {
-  constat: string
-  points_appui: string[]
-  points_vigilance: string[]
-  prochaine_etape: string
-  position: 'suit_les_regles' | 'conteste_les_regles' | 'incertain'
-}
-
-export interface AiLoanSummary {
-  application_id: string
-  mode: 'disabled' | 'local' | 'gemini'
-  provider: string
-  model: string
-  referential_version: string
-  summary: string
-  structured: AiStructuredExplanation
-  rules: {
-    suggested_decision: DecisionStatus
-    risk_index: number
-    risk_level: RiskLevel
-    blocking_rule_codes: string[]
-    referential_version: string
-  }
-  alignment: 'aligned' | 'contradicts' | 'unclear'
-  conflict: {
-    detected: boolean
-    message: string
-    rule_codes: string[]
-    ai_position: string
-    effective_decision: DecisionStatus
-  } | null
-  fallback: { used: boolean; reason: string | null } | null
-  usage: Record<string, number>
-}
-
 export interface ApiError {
   detail:
     | string

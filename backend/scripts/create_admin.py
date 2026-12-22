@@ -11,7 +11,7 @@ from app.auth.security import hash_password
 
 
 def main():
-    print("=== Création du premier compte administrateur CreditRisk AI ===")
+    print("=== Création du premier compte administrateur CreditRisk ===")
     email = input("Email admin : ").strip()
     full_name = input("Nom complet : ").strip()
     password = getpass.getpass("Mot de passe (min 8 caractères) : ")

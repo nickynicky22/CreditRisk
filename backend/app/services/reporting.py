@@ -674,7 +674,7 @@ def build_monthly_state_xlsx(state: dict[str, Any]) -> bytes:
     ws.title = "Etat mensuel"
     mention = state.get("export_mention") or ""
     rows = [
-        ["État mensuel CreditRisk AI", state.get("month", "")],
+        ["État mensuel CreditRisk", state.get("month", "")],
         ["Mention", mention or "(production)"],
         ["Période", state.get("period", "")],
         ["Données synthétiques", "oui" if state.get("synthetic_data") else "non"],
@@ -722,7 +722,7 @@ def build_monthly_state_pdf(state: dict[str, Any]) -> bytes:
     styles = getSampleStyleSheet()
     story = []
     mention = state.get("export_mention") or ""
-    story.append(Paragraph(f"État mensuel CreditRisk AI — {state.get('month','')}", styles["Title"]))
+    story.append(Paragraph(f"État mensuel CreditRisk — {state.get('month','')}", styles["Title"]))
     if mention:
         story.append(Paragraph(f"<b>Mention :</b> {mention}", styles["Heading3"]))
     story.append(Paragraph(f"Période : {state.get('period','')}", styles["Normal"]))

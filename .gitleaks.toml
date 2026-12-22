@@ -3,7 +3,7 @@
 # modèle et les identifiants de test jetables sont exemptés. Un secret qui
 # apparaîtrait dans un fichier de code reste donc bloquant.
 
-title = "CreditRisk AI — détection de secrets"
+title = "CreditRisk — détection de secrets"
 
 [extend]
 useDefault = true

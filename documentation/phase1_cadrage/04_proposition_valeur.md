@@ -1,6 +1,6 @@
 # Livrable 4 — Proposition de valeur
 
-**Projet** : CreditRisk AI.
+**Projet** : CreditRisk.
 **Date** : 6 décembre 2026.
 **Étape couverte** : 1.5 — ce qui rend l'application utile et différente.
 
@@ -9,7 +9,7 @@
 ## 1. La proposition, en une phrase
 
 > **Pour une banque de l'UEMOA qui doit prouver ses décisions de crédit,
-> CreditRisk AI est un poste d'instruction qui transforme un dossier en
+> CreditRisk est un poste d'instruction qui transforme un dossier en
 > décision explicable, versionnée et rejouable — sans modèle opaque et sans
 > sortie de données.**
 
@@ -104,7 +104,7 @@ revue de risque.
 
 ## 7. Positionnement face aux alternatives
 
-| Alternative | Quand elle est préférable | Pourquoi choisir CreditRisk AI |
+| Alternative | Quand elle est préférable | Pourquoi choisir CreditRisk |
 |---|---|---|
 | Excel | Très petit volume, aucune exigence d'audit | Dès qu'il faut prouver ou homogénéiser |
 | Module du core banking | La banque veut une seule suite, budget élevé | Décision plus rapide, pas de changement de core banking |

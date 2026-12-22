@@ -47,27 +47,11 @@ export function MethodPage() {
       </section>
 
       <section className="editorial-rule pt-8 mb-8">
-        <h2 className="font-display text-lg mb-3">Explication assistée</h2>
-        <p className="text-sm leading-relaxed">
-          L'IA ne produit qu'un texte d'explication. Elle reçoit des faits structurés,
-          sans nom, sans coordonnées et sans identifiant de dossier. Sa réponse est
-          validée par un schéma strict ; une réponse invalide, un délai dépassé, une
-          erreur réseau ou un quota dépassé déclenchent une explication locale.
-        </p>
-        <p className="text-sm leading-relaxed mt-3">
-          Si le texte contredit le résultat des règles, les règles l'emportent. L'écart
-          est signalé à l'analyste et journalisé. Le mode par défaut est désactivé ;
-          le mode cloud est refusé sur des données déclarées réelles.
-        </p>
-      </section>
-
-      <section className="editorial-rule pt-8 mb-8">
         <h2 className="font-display text-lg mb-3">Limites connues</h2>
         <ul className="space-y-2 text-sm text-[var(--color-mineral)]">
           <li>— La qualité de l'indice dépend de la qualité et de la complétude des données saisies.</li>
           <li>— Les pondérations du moteur de règles ne sont pas encore validées sur un portefeuille historique.</li>
           <li>— La performance et la calibration du dispositif doivent être suivies avant tout usage élargi.</li>
-          <li>— Une explication assistée peut être incomplète : elle ne remplace pas l'examen du dossier.</li>
         </ul>
       </section>
     </div>

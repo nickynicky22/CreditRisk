@@ -114,7 +114,7 @@ export function LoginPage() {
     return (
       <main className="flex min-h-screen items-center justify-center bg-[var(--color-charcoal)] px-4 py-10">
         <div className="w-full max-w-sm rounded-sm bg-[var(--color-ivory-raised)] p-6 shadow-xl sm:p-8">
-          <h1 className="font-display text-2xl text-[var(--color-charcoal)] text-center">CreditRisk AI</h1>
+          <h1 className="font-display text-2xl text-[var(--color-charcoal)] text-center">CreditRisk</h1>
           <p className="text-xs text-center text-[var(--color-mineral)] mt-1 mb-6 tracking-wide uppercase">
             Double authentification
           </p>
@@ -158,7 +158,7 @@ export function LoginPage() {
     <main className="flex min-h-screen items-center justify-center bg-[var(--color-charcoal)] px-4 py-10">
       <div className="w-full max-w-4xl rounded-sm bg-[var(--color-ivory-raised)] p-6 shadow-xl sm:p-8">
         <div className="text-center">
-          <h1 className="font-display text-2xl text-[var(--color-charcoal)]">CreditRisk AI</h1>
+          <h1 className="font-display text-2xl text-[var(--color-charcoal)]">CreditRisk</h1>
           <p className="text-xs text-center text-[var(--color-mineral)] mt-1 tracking-wide uppercase">
             Analyse de risque de crédit
           </p>
@@ -179,7 +179,7 @@ export function LoginPage() {
             <span className="h-px flex-1 bg-[var(--color-line)]" />
           </div>
           <h2 id="decouvrir-titre" className="mt-4 text-center font-display text-lg text-[var(--color-charcoal)]">
-            Trois façons d’accéder à CreditRisk AI
+            Trois façons d’accéder à CreditRisk
           </h2>
           <p className="mt-1 text-center text-xs text-[var(--color-mineral)]">
             Les deux modes de démonstration utilisent uniquement des données fictives et isolées.

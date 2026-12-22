@@ -115,9 +115,7 @@ class CreditScore(Base):
     overall_risk_label = Column(String(30), nullable=False)
 
     explanation = Column(Text, nullable=False)
-    ai_model_used = Column(String(50), nullable=False)
     model_version_id = Column(UUID(as_uuid=True), ForeignKey("model_versions.id"))
-    raw_ai_response = Column(JSONB)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     __table_args__ = (

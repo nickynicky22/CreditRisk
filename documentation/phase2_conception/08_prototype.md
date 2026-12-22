@@ -1,6 +1,6 @@
 # Livrable 8 — Prototype
 
-**Projet** : CreditRisk AI.
+**Projet** : CreditRisk.
 **Date** : 6 décembre 2026.
 **Étape couverte** : 2.9.
 

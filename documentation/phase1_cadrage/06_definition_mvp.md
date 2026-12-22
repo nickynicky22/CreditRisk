@@ -1,6 +1,6 @@
 # Livrable 6 — Définition du MVP
 
-**Projet** : CreditRisk AI.
+**Projet** : CreditRisk.
 **Date** : 6 décembre 2026.
 **Étape couverte** : 1.7 — fonctionnalités indispensables à la première version.
 

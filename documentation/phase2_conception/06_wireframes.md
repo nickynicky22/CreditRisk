@@ -1,6 +1,6 @@
 # Livrable 6 — Wireframes
 
-**Projet** : CreditRisk AI.
+**Projet** : CreditRisk.
 **Date** : 6 décembre 2026.
 **Étape couverte** : 2.7.
 
@@ -18,7 +18,7 @@ Convention : `[ ]` bouton, `( )` champ, `▸` navigation, `▤` tableau,
 ```
 ┌──────────────────────────────────────────────────────────────┐
 │                                                              │
-│   CreditRisk AI                                              │
+│   CreditRisk                                              │
 │   ANALYSE DE RISQUE DE CRÉDIT                                │
 │                                                              │
 │   ┌────────────────────────────────────────────────────┐     │
@@ -44,7 +44,7 @@ Convention : `[ ]` bouton, `( )` champ, `▸` navigation, `▤` tableau,
 
 ```
 ┌────────────────────────────────────────────────────────────────────┐
-│ CreditRisk AI      ▸Tableau de bord  Clients  Demandes  Rapports   │
+│ CreditRisk      ▸Tableau de bord  Clients  Demandes  Rapports   │
 │                    Méthode                        analyste  [sortie]│
 ├────────────────────────────────────────────────────────────────────┤
 │                                                                    │

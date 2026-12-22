@@ -11,7 +11,7 @@
 # où l'authentification locale est déjà configurée.
 set -euo pipefail
 
-DB_NAME="${DB_NAME:-creditrisk_ai}"
+DB_NAME="${DB_NAME:-creditrisk}"
 DB_USER="${DB_USER:-creditrisk}"
 BACKUP_DIR="${BACKUP_DIR:-backups}"
 RETENTION_DAYS="${RETENTION_DAYS:-14}"

@@ -1,6 +1,6 @@
 # Livrable 14 — Plan de tests
 
-**Projet** : CreditRisk AI.
+**Projet** : CreditRisk.
 **Date** : 6 décembre 2026.
 **Étape couverte** : 2.16.
 

@@ -1,6 +1,6 @@
 # Livrable 1 — Environnement de développement
 
-**Projet** : CreditRisk AI.
+**Projet** : CreditRisk.
 **Date** : 6 décembre 2026.
 **Étapes couvertes** : 3.1.1 à 3.1.7.
 
@@ -117,7 +117,7 @@ Ces contrôles sont dans `app/config.py` et `app/main.py`, et sont testés.
 ## 4. 3.1.3 — Structure du projet
 
 ```
-CreditRisk_AI/
+CreditRisk/
 ├── backend/               API FastAPI
 │   ├── app/
 │   │   ├── auth/          authentification et contrôle d'accès

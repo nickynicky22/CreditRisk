@@ -237,7 +237,6 @@ class TestGardeFousDemarrage:
         base = dict(
             app_env="production",
             jwt_secret_key="CHANGE_ME_IN_PRODUCTION",
-            ai_enabled=False,
             # Mot de passe de base volontairement robuste : le LOT 1.F contrôle
             # aussi le secret de DATABASE_URL en production.
             database_url="postgresql+psycopg2://u:Q7mVb2Lx9Rt4Kd8Z@localhost:5432/x",

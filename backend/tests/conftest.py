@@ -1,5 +1,5 @@
 """
-Harness de tests CreditRisk AI.
+Harness de tests CreditRisk.
 
 Les tests tournent contre le PostgreSQL local, mais dans un schema isolé
 « creditrisk_test » (et non dans le schema public) pour ne jamais toucher aux

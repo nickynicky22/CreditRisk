@@ -1,6 +1,6 @@
 # Livrable 12 — Règles métier
 
-**Projet** : CreditRisk AI.
+**Projet** : CreditRisk.
 **Date** : 6 décembre 2026.
 **Étape couverte** : 2.14.
 

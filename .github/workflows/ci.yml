@@ -75,7 +75,6 @@ jobs:
       APP_ENV: test
       API_DOCS_ENABLED: "false"
       JWT_SECRET_KEY: ci-only-secret-0123456789-abcdefghijklmnop
-      # AI_MODE n'est pas fixé ici : la suite doit passer avec et sans.
     defaults:
       run:
         working-directory: backend
@@ -106,15 +105,8 @@ jobs:
       - name: Vérifier la cohérence schéma / modèles
         run: python -m alembic check
 
-      # LOT C — la suite ne dépend d'aucune variable d'IA externe. Les deux
-      # exécutions doivent donner le même résultat.
-      - name: Tests (AI_MODE défini)
-        env:
-          AI_MODE: disabled
+      - name: Tests
         run: python -m pytest -q
-
-      - name: Tests (AI_MODE non défini)
-        run: env -u AI_MODE python -m pytest -q
 
 
   frontend:

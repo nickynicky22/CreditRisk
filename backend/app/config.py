@@ -3,7 +3,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    database_url: str = "postgresql+psycopg2://creditrisk_app:devpassword_change_me@localhost:5432/creditrisk_ai"
+    database_url: str = "postgresql+psycopg2://creditrisk_app:devpassword_change_me@localhost:5432/creditrisk"
 
     jwt_secret_key: str = "CHANGE_ME_IN_PRODUCTION"
     jwt_algorithm: str = "HS256"
@@ -15,31 +15,6 @@ class Settings(BaseSettings):
     session_cookie_name: str = "creditrisk_session"
     session_cookie_secure: bool = False
 
-    # IA hors décision. Désactivée par défaut : le socle de décision est un moteur
-    # de règles déterministe. Trois modes : disabled | local | gemini.
-    # `ai_mode` vide conserve l'ancien commutateur `ai_enabled` (compatibilité).
-    ai_mode: str = ""
-    ai_enabled: bool = False
-    # Un mode cloud n'est autorisé que sur des données explicitement synthétiques.
-    # La valeur par défaut est volontairement « real » : il faut déclarer
-    # `synthetic` pour activer Gemini.
-    ai_data_classification: str = "real"
-    ai_timeout_seconds: float = 8.0
-    ai_rate_limit_per_minute: int = 6
-    ai_rate_limit_per_day: int = 100
-    ai_local_base_url: str = "http://127.0.0.1:11434/v1"
-    ai_local_model: str = "qwen2.5:7b"
-    ai_local_api_key: str = ""
-    ai_provider: str = "gemini"
-    # "free" | "paid" — conservé pour le garde-fou de production.
-    ai_provider_tier: str = "free"
-    gemini_api_key: str = ""
-    gemini_model: str = "gemini-flash-latest"
-    # Ancien transport Respan : conservé uniquement pour ne pas casser une
-    # configuration existante. Les nouveaux déploiements utilisent AI_MODE.
-    respan_api_key: str = ""
-    respan_base_url: str = "https://api.respan.ai/api"
-    respan_model: str = "gpt-5.5"
 
     cors_origins: str = "http://localhost:5173"
     # "development" | "recette" | "production". ENVIRONMENT est accepté comme
@@ -83,7 +58,7 @@ class Settings(BaseSettings):
 
     # Double authentification (TOTP) obligatoire pour ces rôles.
     mfa_required_roles: str = "admin,supervisor,pme_director,credit_committee,compliance_officer"
-    mfa_issuer_name: str = "CreditRisk AI"
+    mfa_issuer_name: str = "CreditRisk"
     # Jeton intermédiaire de défi MFA (courte durée).
     mfa_challenge_minutes: int = 5
 

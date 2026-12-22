@@ -1,1 +1,1 @@
-0 3 * * * cd /c/Users/LENOVO\ THINKBOOK\ 14/Desktop/CreditRisk_AI/backend && python -m app.management.commands.anonymize_purge >> /var/log/creditrisk_anonymize.log 2>&1
+0 3 * * * cd /c/Users/LENOVO\ THINKBOOK\ 14/Desktop/CreditRisk/backend && python -m app.management.commands.anonymize_purge >> /var/log/creditrisk_anonymize.log 2>&1

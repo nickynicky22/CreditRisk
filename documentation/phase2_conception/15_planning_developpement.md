@@ -1,6 +1,6 @@
 # Livrable 15 — Planning de développement
 
-**Projet** : CreditRisk AI.
+**Projet** : CreditRisk.
 **Date** : 6 décembre 2026.
 **Étape couverte** : 2.17.
 

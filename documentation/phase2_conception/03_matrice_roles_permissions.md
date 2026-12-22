@@ -1,6 +1,6 @@
 # Livrable 3 — Matrice des rôles et permissions
 
-**Projet** : CreditRisk AI.
+**Projet** : CreditRisk.
 **Date** : 6 décembre 2026.
 **Étapes couvertes** : 2.3 définir les rôles, 2.4 définir les permissions.
 

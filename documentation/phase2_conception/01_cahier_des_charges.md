@@ -1,6 +1,6 @@
 # Livrable 1 — Cahier des charges
 
-**Projet** : CreditRisk AI.
+**Projet** : CreditRisk.
 **Version** : 1.0 — 6 décembre 2026.
 **Étape couverte** : 2.1.
 
@@ -8,7 +8,7 @@
 
 ## 1. Objet
 
-Le présent cahier des charges décrit l'application **CreditRisk AI**, destinée
+Le présent cahier des charges décrit l'application **CreditRisk**, destinée
 à l'instruction du risque de crédit des personnes physiques et morales dans
 une banque ou un établissement financier de l'UEMOA.
 

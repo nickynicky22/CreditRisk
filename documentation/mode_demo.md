@@ -1,6 +1,6 @@
 # Modes de démonstration
 
-Deux modes permettent à un visiteur de découvrir CreditRisk AI sans aucun
+Deux modes permettent à un visiteur de découvrir CreditRisk sans aucun
 identifiant, sans email et sans mot de passe. Ils sont indépendants de
 l'authentification classique et isolés des données réelles.
 

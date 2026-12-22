@@ -2,10 +2,9 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import {
   getLoanApplication, submitCommitteeDecision, getLoanHistory, getCompanyReportUrl,
-  getAiLoanSummary,
 } from '../api/loans'
 import type {
-  AiLoanSummary, BusinessAnalysis, BusinessRatioValue, DecisionEngineResult, LoanHistory,
+  BusinessAnalysis, BusinessRatioValue, DecisionEngineResult, LoanHistory,
 } from '../types'
 import { RiskIndex } from '../components/RiskIndex'
 import { StressScenarios } from '../components/StressScenarios'
@@ -190,29 +189,11 @@ export function LoanDetailPage() {
   const [submitting, setSubmitting] = useState(false)
   const [decisionMade, setDecisionMade] = useState(false)
   const [decisionNote, setDecisionNote] = useState<string | null>(null)
-  const [aiSummary, setAiSummary] = useState<AiLoanSummary | null>(null)
-  const [aiLoading, setAiLoading] = useState(false)
-  const [aiError, setAiError] = useState<string | null>(null)
-
   useEffect(() => {
     if (!id) return
-    // Une explication générée pour un autre dossier ne doit jamais rester affichée.
-    setAiSummary(null); setAiError(null); setAiLoading(false)
     getLoanApplication(id).then(setData).catch((err) => setError(extractErrorMessage(err)))
     getLoanHistory(id).then(setHistory).catch(() => setHistory(null))
   }, [id])
-
-  async function handleExplain() {
-    if (!id) return
-    setAiLoading(true); setAiError(null)
-    try {
-      setAiSummary(await getAiLoanSummary(id))
-    } catch (err) {
-      setAiError(extractErrorMessage(err))
-    } finally {
-      setAiLoading(false)
-    }
-  }
 
   async function handleDecision(e: FormEvent) {
     e.preventDefault()
@@ -443,45 +424,6 @@ export function LoanDetailPage() {
               <p className="text-xs text-[var(--color-mineral)] mt-2">
                 Référentiel {data.referential.code} — les seuils sont lus dans cette version.
               </p>
-            )}
-          </div>
-
-          <div className="editorial-rule pt-8 mb-8">
-            <div className="flex items-start justify-between gap-4 mb-3">
-              <div>
-                <h2 className="font-display text-lg mb-1">Explication assistée</h2>
-                <p className="text-xs text-[var(--color-mineral)]">
-                  L'IA ne décide pas. Le résultat des règles reste la référence ; toute
-                  contradiction est signalée et la recommandation des règles est conservée.
-                </p>
-              </div>
-              <button
-                onClick={handleExplain}
-                disabled={aiLoading}
-                className="shrink-0 border border-[var(--color-charcoal)] px-4 py-2 rounded-sm text-sm disabled:opacity-40"
-              >
-                {aiLoading ? 'Génération...' : aiSummary ? 'Régénérer' : 'Générer l\'explication'}
-              </button>
-            </div>
-            {aiError && <p className="text-sm mb-3" style={{ color: 'var(--color-risk-tres-eleve)' }}>{aiError}</p>}
-            {aiSummary && (
-              <div className="border border-[var(--color-line)] rounded-sm p-4">
-                {aiSummary.conflict?.detected && (
-                  <p className="text-sm mb-3 border-l-2 pl-3" style={{ borderColor: 'var(--color-terracotta)', color: 'var(--color-terracotta)' }}>
-                    {aiSummary.conflict.message}
-                  </p>
-                )}
-                {aiSummary.fallback?.used && (
-                  <p className="text-xs mb-3 text-[var(--color-mineral)]">
-                    Explication locale utilisée ({aiSummary.fallback.reason ?? 'repli'}).
-                    {aiSummary.mode === 'disabled' ? ' Le mode IA est désactivé.' : ''}
-                  </p>
-                )}
-                <p className="text-sm leading-relaxed whitespace-pre-line">{aiSummary.summary}</p>
-                <p className="text-[11px] text-[var(--color-mineral)] mt-3">
-                  Mode {aiSummary.mode} · fournisseur {aiSummary.provider} · référentiel {aiSummary.referential_version}
-                </p>
-              </div>
             )}
           </div>
 

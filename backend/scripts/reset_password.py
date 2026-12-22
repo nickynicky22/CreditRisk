@@ -11,7 +11,7 @@ from app.auth.security import hash_password
 
 
 def main():
-    print("=== Réinitialisation de mot de passe — CreditRisk AI ===")
+    print("=== Réinitialisation de mot de passe — CreditRisk ===")
     db = SessionLocal()
     try:
         users = db.query(User).order_by(User.email).all()

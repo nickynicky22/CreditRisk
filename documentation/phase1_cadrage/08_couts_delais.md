@@ -1,6 +1,6 @@
 # Livrable 8 — Première estimation des coûts et délais
 
-**Projet** : CreditRisk AI.
+**Projet** : CreditRisk.
 **Date** : 6 décembre 2026.
 **Étapes couvertes** : 1.8 contraintes budgétaires, 1.10 modèle économique.
 

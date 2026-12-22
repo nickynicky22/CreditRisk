@@ -1,4 +1,4 @@
-# CreditRisk AI
+# CreditRisk
 
 Application web d'instruction du risque de crédit pour personnes physiques et
 personnes morales : collecte du dossier, KYC, capacité de remboursement,

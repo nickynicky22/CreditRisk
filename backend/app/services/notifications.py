@@ -21,7 +21,7 @@ from app.config import settings
 
 logger = logging.getLogger("creditrisk.notifications")
 
-SUBJECT = "CreditRisk AI — suivi de votre demande de crédit"
+SUBJECT = "CreditRisk — suivi de votre demande de crédit"
 SIGNATURE = (
     "\n\nCe message est envoyé automatiquement, merci de ne pas y répondre.\n"
     "Pour toute question, contactez votre chargé de clientèle."

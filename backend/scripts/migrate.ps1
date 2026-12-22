@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Applique les migrations CreditRisk AI à la base, après une sauvegarde complète.
+    Applique les migrations CreditRisk à la base, après une sauvegarde complète.
 
 .DESCRIPTION
     Le compte applicatif n'a aucun droit DDL : les migrations doivent être
@@ -36,7 +36,7 @@
 #>
 [CmdletBinding()]
 param(
-    [string]$Database = "creditrisk_ai",
+    [string]$Database = "creditrisk",
     [string]$DbUser = "postgres",
     [string]$DbHostName = "localhost",
     [int]$Port = 5432,

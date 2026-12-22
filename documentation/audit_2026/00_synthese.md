@@ -1,4 +1,4 @@
-# CreditRisk AI — Revue de passage à l'échelle
+# CreditRisk — Revue de passage à l'échelle
 
 **Date** : 28 octobre 2026
 **Périmètre** : vérification réglementaire, questionnaire, critique des réponses simulées, architecture cible, cadrage IA, plan de correction, corrections P0 dans le code.

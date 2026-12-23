@@ -28,7 +28,7 @@ services:
       DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-creditrisk}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-creditrisk}
       APP_ENV: development
       JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Definir JWT_SECRET_KEY dans deploy/dev.env}
-      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5174}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5174,http://127.0.0.1:5174}
       SESSION_COOKIE_SECURE: "false"
       API_DOCS_ENABLED: "true"
     command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload", "--no-access-log"]

@@ -77,6 +77,18 @@ npm run dev
 
 Ouvrir <http://localhost:5174>, puis cliquer sur « Accès rapide à la démo ».
 
+### Démarrage en une commande (Windows)
+
+Après avoir installé les dépendances (venv backend et `npm install` frontend) :
+
+```bat
+start-dev.cmd
+```
+
+Le script lance le backend sur le port 8000, le frontend sur le port 5174 et
+ouvre <http://localhost:5174>. Utiliser `localhost` (et non `127.0.0.1`) pour
+que le cookie de session de démonstration soit bien envoyé.
+
 ### Docker (optionnel)
 
 ```bash

@@ -13,7 +13,7 @@ cp .env.example .env
 npm run dev
 ```
 
-Ouvre http://localhost:5173 — le backend (voir `backend/README.md`) doit tourner en parallèle.
+Ouvre http://localhost:5174 — le backend (voir `backend/README.md`) doit tourner en parallèle.
 
 ## Structure
 

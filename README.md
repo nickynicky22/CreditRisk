@@ -75,7 +75,7 @@ npm install
 npm run dev
 ```
 
-Ouvrir <http://localhost:5173>, puis cliquer sur « Accès rapide à la démo ».
+Ouvrir <http://localhost:5174>, puis cliquer sur « Accès rapide à la démo ».
 
 ### Docker (optionnel)
 

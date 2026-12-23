@@ -92,7 +92,7 @@ s'exécutent avec un compte propriétaire.
 | `DATABASE_URL` | base locale | Connexion PostgreSQL |
 | `JWT_SECRET_KEY` | — | Signature des sessions (≥ 32 caractères) |
 | `SESSION_COOKIE_SECURE` | `false` | `true` en HTTPS |
-| `CORS_ORIGINS` | `http://localhost:5173` | Origines autorisées, jamais `*` en production |
+| `CORS_ORIGINS` | `http://localhost:5174` | Origines autorisées, jamais `*` en production |
 | `API_DOCS_ENABLED` | `false` | Interdit en production |
 | `DECISION_ROLES` | `supervisor,credit_committee` | Rôles décisionnaires |
 | `MFA_REQUIRED_ROLES` | 5 rôles | Double authentification |
@@ -302,7 +302,7 @@ cd frontend && npm run dev
 ```
 
 - API : http://localhost:8000
-- Interface : http://localhost:5173
+- Interface : http://localhost:5174
 
 ### 8.2 Test
 

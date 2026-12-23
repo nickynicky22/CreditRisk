@@ -100,7 +100,7 @@ npm install
 npm run dev
 ```
 
-Interface : `http://localhost:5173`. API : `http://localhost:8000`.
+Interface : `http://localhost:5174`. API : `http://localhost:8000`.
 
 ### 4.2 Comptes de démonstration
 

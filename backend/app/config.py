@@ -16,7 +16,7 @@ class Settings(BaseSettings):
     session_cookie_secure: bool = False
 
 
-    cors_origins: str = "http://localhost:5173"
+    cors_origins: str = "http://localhost:5174"
     # "development" | "recette" | "production". ENVIRONMENT est accepté comme
     # synonyme (vocabulaire d'exploitation) ; APP_ENV reste le nom historique.
     app_env: str = Field(

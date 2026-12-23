@@ -84,7 +84,7 @@ npm run lint    # oxlint → LINT_EXIT=0, 1 warning
 ## 6. Vérification navigateur — 6 décembre 2026
 
 Environnement local : API `uvicorn` sur `127.0.0.1:8000`, frontend Vite sur
-`localhost:5173` (seule origine admise par `CORS_ORIGINS`), PostgreSQL local.
+`localhost:5174` (seule origine admise par `CORS_ORIGINS`), PostgreSQL local.
 Deux comptes synthétiques ont été créés pour la session, puis **désactivés et
 leurs sessions révoquées** à la fin : `verif.auditor@local.test` (auditeur,
 sans MFA) et `verif.admin@local.test` (administrateur, MFA TOTP).

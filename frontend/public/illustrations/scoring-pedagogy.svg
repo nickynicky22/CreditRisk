@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Pédagogie du scoring">
+  <rect width="400" height="300" fill="#F7F3EC"/>
+  <g font-family="Inter, sans-serif" font-size="12" fill="#1C1B18">
+    <rect x="30" y="120" width="90" height="50" rx="6" fill="#FFFFFF" stroke="#D9D3C5"/>
+    <text x="75" y="150" text-anchor="middle">Données</text>
+    <rect x="155" y="120" width="90" height="50" rx="6" fill="#FFFFFF" stroke="#D9D3C5"/>
+    <text x="200" y="150" text-anchor="middle">Règles</text>
+    <rect x="280" y="120" width="90" height="50" rx="6" fill="#0E4F4F" stroke="#0E4F4F"/>
+    <text x="325" y="150" text-anchor="middle" fill="#FFFFFF">Décision</text>
+  </g>
+  <g stroke="#B8860B" stroke-width="2" fill="none" marker-end="url(#a)">
+    <line x1="120" y1="145" x2="155" y2="145"/>
+    <line x1="245" y1="145" x2="280" y2="145"/>
+  </g>
+  <defs>
+    <marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#B8860B"/>
+    </marker>
+  </defs>
+</svg>

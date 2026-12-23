@@ -1,28 +1,28 @@
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
 @import "tailwindcss";
 
 @theme {
-  /* Palette — "empreinte financière" : ivoire, charbon, minéral, vert de confiance, terre cuite */
-  --color-ivory: #F4F1EA;
-  --color-ivory-raised: #FBFAF6;
-  --color-charcoal: #1A1A18;
-  /* minéral assombri : contraste ≥ 4,5:1 sur l'ivoire pour le petit texte */
-  --color-mineral: #6F6E66;
-  --color-mineral-light: #C9C7BC;
-  --color-trust-green: #24493A;
-  --color-trust-green-light: #3A6B54;
-  --color-terracotta: #C1652F;
-  --color-line: #DEDBCF;
+  /* Palette — "atelier financier" : ivoire chaud, ardoise, teal profond, or doux */
+  --color-ivory: #F7F3EC;
+  --color-ivory-raised: #FFFFFF;
+  --color-charcoal: #1C1B18;
+  --color-mineral: #6B6558;
+  --color-mineral-light: #D9D3C5;
+  --color-trust-green: #0E4F4F;
+  --color-trust-green-light: #1A6B6B;
+  --color-terracotta: #A63D2F;
+  --color-line: #D9D3C5;
+  --color-gold: #B8860B;
 
-  /* Couleurs fonctionnelles de risque (mappées sur la palette, pas de bleu/rouge criard) */
-  --color-risk-faible: #24493A;
+  /* Couleurs fonctionnelles de risque */
+  --color-risk-faible: #2F5D46;
   --color-risk-modere: #A8862F;
-  --color-risk-eleve: #C1652F;
-  --color-risk-tres-eleve: #8C3A2E;
+  --color-risk-eleve: #A63D2F;
+  --color-risk-tres-eleve: #7A2E2A;
 
-  --font-display: 'Space Grotesk', sans-serif;
-  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
-  --font-mono: 'IBM Plex Mono', monospace;
+  --font-display: 'Fraunces', serif;
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
 }
 
 /* Lien d'évitement : visible seulement au clavier. */
@@ -51,13 +51,13 @@ body {
   background-color: var(--color-ivory);
   color: var(--color-charcoal);
   font-family: var(--font-sans);
-  /* Grain très léger — texture papier discrète, pas décorative */
-  background-image: radial-gradient(var(--color-mineral-light) 0.5px, transparent 0.5px);
-  background-size: 22px 22px;
+  /* Texture papier plus subtile */
+  background-image: radial-gradient(var(--color-mineral-light) 0.4px, transparent 0.4px);
+  background-size: 28px 28px;
   background-attachment: fixed;
 }
 
-.font-display { font-family: var(--font-display); }
+.font-display { font-family: var(--font-display); font-weight: 600; }
 .font-mono-num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 
 /* Annotation — étiquette fine façon document technique, remplace l'ancien tampon encreur */

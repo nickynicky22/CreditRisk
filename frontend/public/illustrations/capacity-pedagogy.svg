@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Capacité de remboursement">
+  <rect width="400" height="300" fill="#F7F3EC"/>
+  <g font-family="Inter, sans-serif" font-size="12" fill="#1C1B18">
+    <text x="40" y="60">Revenus</text>
+    <rect x="40" y="70" width="200" height="30" rx="4" fill="#2F5D46"/>
+    <text x="40" y="130">Charges</text>
+    <rect x="40" y="140" width="120" height="30" rx="4" fill="#A63D2F"/>
+    <text x="40" y="200">Reste à vivre</text>
+    <rect x="40" y="210" width="80" height="30" rx="4" fill="#0E4F4F"/>
+  </g>
+</svg>

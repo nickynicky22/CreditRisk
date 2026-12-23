@@ -112,7 +112,7 @@ export function LoginPage() {
 
   if (challenge) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[var(--color-charcoal)] px-4 py-10">
+      <main className="flex min-h-screen items-center justify-center bg-[var(--color-trust-green)] px-4 py-10">
         <div className="w-full max-w-sm rounded-sm bg-[var(--color-ivory-raised)] p-6 shadow-xl sm:p-8">
           <h1 className="font-display text-2xl text-[var(--color-charcoal)] text-center">CreditRisk</h1>
           <p className="text-xs text-center text-[var(--color-mineral)] mt-1 mb-6 tracking-wide uppercase">
@@ -155,7 +155,7 @@ export function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[var(--color-charcoal)] px-4 py-10">
+    <main className="flex min-h-screen items-center justify-center bg-[var(--color-trust-green)] px-4 py-10">
       <div className="w-full max-w-4xl rounded-sm bg-[var(--color-ivory-raised)] p-6 shadow-xl sm:p-8">
         <div className="text-center">
           <h1 className="font-display text-2xl text-[var(--color-charcoal)]">CreditRisk</h1>
@@ -223,7 +223,7 @@ export function LoginPage() {
             </div>
 
             {/* OPTION B — accès rapide avec compte démo */}
-            <div className="flex flex-col rounded-sm border-2 border-[var(--color-terracotta)] bg-[var(--color-ivory)] p-5 shadow-sm">
+            <div className="flex flex-col rounded-sm border-2 border-[var(--color-gold)] bg-[var(--color-ivory)] p-5 shadow-sm">
               <p className="font-mono-num text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-[var(--color-terracotta)]">
                 Option B
               </p>

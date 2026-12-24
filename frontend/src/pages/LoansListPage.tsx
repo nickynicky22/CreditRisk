@@ -7,6 +7,7 @@ import { formatFcfa, formatDate, STATUS_LABELS, CLIENT_TYPE_LABELS } from '../li
 import { extractErrorMessage } from '../api/client'
 import { Alert } from '../components/ui/Alert'
 import { TableShell } from '../components/ui/TableShell'
+import { Illustration } from '../components/ui/Illustration'
 
 // LOT 2.E — filtres alignés sur le vocabulaire canonique des statuts.
 const STATUS_FILTERS = ['', 'en_revue', 'en_attente_validation', 'incomplet', 'suspendu', 'approuve', 'refuse', 'annule']
@@ -63,12 +64,12 @@ export function LoansListPage() {
         <Link to="/loans/new" className="bg-[var(--color-charcoal)] text-[var(--color-ivory)] px-4 py-2 rounded-sm text-sm font-medium">Nouvelle demande</Link>
       </div>
 
-      <form onSubmit={handleSearch} className="mb-4 flex gap-2">
+      <form onSubmit={handleSearch} className="mb-4 flex flex-wrap gap-2">
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Rechercher un client, une entreprise ou un numéro..."
-          className="flex-1 border border-[var(--color-line)] rounded-sm px-3 py-2 bg-white text-sm focus:outline-none focus:ring-1 focus:ring-[var(--color-charcoal)]"
+          className="min-w-0 flex-1 basis-48 border border-[var(--color-line)] rounded-sm px-3 py-2 bg-white text-sm focus:outline-none focus:ring-1 focus:ring-[var(--color-charcoal)]"
         />
         <button type="submit" className="border border-[var(--color-charcoal)] px-4 py-2 rounded-sm text-sm">Rechercher</button>
         {appliedQuery && (
@@ -105,6 +106,18 @@ export function LoansListPage() {
 
       {error && <Alert>{error}</Alert>}
 
+      {!loading && applications.length === 0 ? (
+        <div className="rounded-sm border border-[var(--color-line)] bg-[var(--color-ivory-raised)] px-4 py-10 text-center text-[var(--color-mineral)]">
+          <Illustration
+            name="etat-vide-demandes"
+            alt=""
+            decorative
+            className="mx-auto mb-3 h-36 w-36 max-w-full object-contain"
+            loading="lazy"
+          />
+          <p>Aucune demande trouvée.</p>
+        </div>
+      ) : (
       <TableShell label="Liste des demandes de crédit">
           <thead className="bg-[var(--color-charcoal)] text-[var(--color-ivory)] text-left">
             <tr>
@@ -119,7 +132,6 @@ export function LoansListPage() {
           </thead>
           <tbody>
             {loading && <tr><td colSpan={7} className="px-4 py-6 text-center text-[var(--color-mineral)]">Chargement...</td></tr>}
-            {!loading && applications.length === 0 && <tr><td colSpan={7} className="px-4 py-6 text-center text-[var(--color-mineral)]">Aucune demande trouvée.</td></tr>}
             {applications.map((a) => (
               <tr key={a.id} className="border-t border-[var(--color-line)] hover:bg-[var(--color-ivory)]">
                 <td className="px-4 py-2">
@@ -136,6 +148,7 @@ export function LoansListPage() {
             ))}
           </tbody>
       </TableShell>
+      )}
 
       <div className="flex flex-wrap items-center justify-between gap-3 mt-4">
         <p className="text-xs text-[var(--color-mineral)] font-mono-num">

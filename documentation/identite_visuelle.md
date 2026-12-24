@@ -40,19 +40,49 @@
 
 ## 3. Images et illustrations
 
-| # | Image | Rôle | Style / composition / couleurs / format | Production |
-|---|---|---|---|---|
-| 1 | `hero-connexion.svg` | En-tête de la page de connexion | Composition géométrique abstraite (arcs, grille fine) en teal et or sur ivoire ; format 16:9 | SVG par l'agent |
-| 2 | `empty-clients.svg` | État vide liste clients | Illustration linéaire d'un dossier ouvert, tons taupe et sable ; format carré | SVG par l'agent |
-| 3 | `empty-loans.svg` | État vide liste demandes | Illustration linéaire d'une courbe de risque, tons taupe ; format carré | SVG par l'agent |
-| 4 | `error-404.svg` | Page d'erreur | Composition minimale avec un chiffre et une ligne brisée ; format carré | SVG par l'agent |
-| 5 | `scoring-pedagogy.svg` | Aide contextuelle scoring | Schéma linéaire des étapes du scoring (données → règles → décision) ; format 4:3 | SVG par l'agent |
-| 6 | `capacity-pedagogy.svg` | Aide capacité de remboursement | Schéma revenus / charges / reste à vivre ; format 4:3 | SVG par l'agent |
-| 7 | `dashboard-header.svg` | En-tête tableau de bord | Bandeau abstrait avec grille et accents teal/or ; format 21:9 | SVG par l'agent |
-| 8 | `onboarding-illustration.png` | Aide contextuelle / onboarding | Illustration plus riche (scène de bureau, tons chauds) ; format 4:3 | À générer plus tard |
+Les visuels définitifs sont livrés en PNG sources retravaillés et optimisés
+dans `frontend/public/images/` : WebP prioritaire et PNG de repli, servis via
+le composant `Illustration` (`<picture>` + `<img>`). Les anciens SVG
+placeholders de `frontend/public/illustrations/` et l'ancien favicon violet
+ont été supprimés.
 
-Images à produire en SVG : 1 à 7. Image 8 à générer plus tard.
+| # | Fichier | Rôle | Dimensions / poids WebP | Emplacement dans l'interface |
+|---|---|---|---|---|
+| 1 | `logo-creditrisk.webp/.png` | Logo principal (monogramme CR teal/or + « CreditRisk » + sous-titre), marges blanches recadrées | 602 × 454, ~14 Ko | En-tête (`Layout.tsx`), page de connexion et MFA (`LoginPage.tsx`) |
+| 2 | `bandeau-tableau-de-bord.webp/.png` | Bandeau abstrait « CREDITRISK // TABLEAU DE BORD », décoratif | 1280 × 549, ~49 Ko | Haut du tableau de bord (`DashboardPage.tsx`), vues profil et legacy |
+| 3 | `schema-capacite-remboursement.webp/.png` | Schéma revenus / charges / reste à vivre | 960 × 710, ~45 Ko | Section capacité de remboursement d'une demande (`LoanDetailPage.tsx`) |
+| 4 | `schema-methodologie-scoring.webp/.png` | Schéma données → règles → décision | 960 × 578, ~40 Ko | Page « Fiche de la méthode » (`MethodPage.tsx`) |
+| 5 | `erreur-404.webp/.png` | Illustration 404 | 600 × 593, ~19 Ko | Page introuvable (`NotFoundPage.tsx`, route `*`) |
+| 6 | `etat-vide-demandes.webp/.png` | Presse-papier avec courbe et loupe, état vide des demandes | 600 × 547, ~22 Ko | Tableau vide de la liste des demandes (`LoansListPage.tsx`) |
+| 7 | `etat-vide-clients.webp/.png` | Pochette de documents ouverte, état vide « clients » | 600 × 600, ~18 Ko | Tableau vide de la liste clients (`CustomersListPage.tsx`) et pièces justificatives vides (`CustomerDetailPage.tsx`) |
+| 8 | `favicon-32.png` / `icone-creditrisk-180.png` | Monogramme CR seul, recadré en carré | 32 × 32 (1,5 Ko) / 180 × 180 (16 Ko) | Favicon et icône Apple dans `frontend/index.html` |
+| 9 | `onboarding-illustration.png` | Aide contextuelle / onboarding (scène de bureau) | — | À générer plus tard, aucune utilisation prévue pour l'instant |
+
+### Accessibilité et responsive
+
+- Le logo porte un `alt` explicite (« CreditRisk — analyse de risque de crédit »)
+et sert de titre de page sur la connexion.
+- Le bandeau du tableau de bord et l'illustration d'état vide des demandes sont
+décoratifs (`alt=""`, `aria-hidden="true"`), car le texte environnant porte
+l'information.
+- Les schémas pédagogiques ont un `alt` qui résume leur contenu ; la 404 a un
+`alt` descriptif.
+- Chargement : `loading="eager"` pour le logo, le bandeau et les schémas
+au-dessus de la ligne de flottaison ; `loading="lazy"` pour les schémas plus
+bas et les états vides.
+- Cadrage : `object-contain` pour les logos et schémas (aucune déformation),
+`object-cover` pour le bandeau (recadrage centré), conteneurs `rounded-sm`,
+bordure sable et ombre douce (`shadow-sm`), largeur maximale bornée pour
+éviter tout débordement sur mobile.
 
 ## 4. Application de la refonte
 
-Refonte appliquée dans l'interface React/Tailwind : nouvelle page de connexion, navigation, tableau de bord, listes, fiches, décision, rapports. Priorité à la lisibilité, aux contrastes (WCAG AA), au responsive et à la cohérence avec les composants existants. Aucune fonctionnalité supprimée.
+Refonte appliquée dans l'interface React/Tailwind : nouvelle page de connexion,
+navigation, tableau de bord, listes, fiches, décision, rapports. Priorité à la
+lisibilité, aux contrastes (WCAG AA), au responsive et à la cohérence avec les
+composants existants. Aucune fonctionnalité supprimée.
+
+### Ce qui reste à intégrer
+
+- Image 9 (`onboarding-illustration`) : à générer plus tard si un écran
+d'onboarding ou d'aide contextuelle est ajouté.

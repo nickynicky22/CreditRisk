@@ -7,6 +7,7 @@ import type { CustomerDetail, DocumentAttachment } from '../types'
 import { CLIENT_TYPE_LABELS, SEGMENT_LABELS, formatDate } from '../lib/formatters'
 import { Alert } from '../components/ui/Alert'
 import { TableShell } from '../components/ui/TableShell'
+import { Illustration } from '../components/ui/Illustration'
 
 const DOCUMENT_TYPES = [
   'cni', 'passeport', 'titre_sejour', 'justificatif_domicile', 'bulletin_salaire',
@@ -197,6 +198,18 @@ export function CustomerDetailPage() {
 
       <section className="mb-10">
         <h2 className="font-display text-lg mb-4">Pièces justificatives</h2>
+        {documents.length === 0 ? (
+          <div className="rounded-sm border border-[var(--color-line)] bg-[var(--color-ivory-raised)] px-4 py-8 text-center text-[var(--color-mineral)]">
+            <Illustration
+              name="etat-vide-clients"
+              alt=""
+              decorative
+              className="mx-auto mb-3 h-32 w-32 max-w-full object-contain"
+              loading="lazy"
+            />
+            <p>Aucune pièce déposée.</p>
+          </div>
+        ) : (
         <TableShell label="Pièces justificatives du client" minWidth="32rem">
             <thead className="bg-[var(--color-charcoal)] text-[var(--color-ivory)] text-left">
               <tr>
@@ -208,9 +221,6 @@ export function CustomerDetailPage() {
               </tr>
             </thead>
             <tbody>
-              {documents.length === 0 && (
-                <tr><td colSpan={5} className="px-4 py-5 text-center text-[var(--color-mineral)]">Aucune pièce déposée.</td></tr>
-              )}
               {documents.map((doc) => (
                 <tr key={doc.id} className="border-t border-[var(--color-line)]">
                   <td className="px-4 py-2">{doc.document_type}</td>
@@ -232,6 +242,7 @@ export function CustomerDetailPage() {
               ))}
             </tbody>
         </TableShell>
+        )}
         <p className="text-xs text-[var(--color-mineral)] mt-2">
           Le téléchargement est contrôlé par l'API : seuls les rôles autorisés sur la fiche peuvent ouvrir la pièce.
         </p>

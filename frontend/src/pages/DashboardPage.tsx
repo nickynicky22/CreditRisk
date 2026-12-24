@@ -10,6 +10,7 @@ import { SEGMENT_LABELS, STATUS_LABELS } from '../lib/formatters'
 import { useAuth } from '../context/AuthContext'
 import { Alert } from '../components/ui/Alert'
 import { TableShell } from '../components/ui/TableShell'
+import { Illustration } from '../components/ui/Illustration'
 
 function profileForRole(role: Role | null): string | null {
   if (!role) return null
@@ -65,6 +66,20 @@ function IndicatorTable({ indicators }: { indicators: Record<string, ReportingIn
   )
 }
 
+function DashboardBanner() {
+  return (
+    <figure className="mb-6 overflow-hidden rounded-sm border border-[var(--color-line)] bg-white shadow-sm">
+      <Illustration
+        name="bandeau-tableau-de-bord"
+        alt=""
+        decorative
+        className="h-28 w-full object-cover object-center sm:h-40 md:h-48"
+        loading="eager"
+      />
+    </figure>
+  )
+}
+
 export function DashboardPage() {
   const { role } = useAuth()
   const profile = useMemo(() => profileForRole(role), [role])
@@ -94,6 +109,7 @@ export function DashboardPage() {
   if (profile) {
     return (
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 md:px-10 md:py-12">
+        <DashboardBanner />
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <h1 className="font-display text-2xl">Tableau de bord — {report?.label || profile}</h1>
           {role === 'analyst' && (
@@ -170,6 +186,7 @@ export function DashboardPage() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 md:px-10 md:py-12">
+      <DashboardBanner />
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="font-display text-2xl">Tableau de bord</h1>
         <Link to="/loans/new" className="self-start rounded-sm bg-[var(--color-charcoal)] px-4 py-2 text-sm font-medium text-[var(--color-ivory)] sm:self-auto">

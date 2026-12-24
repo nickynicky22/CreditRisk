@@ -7,6 +7,7 @@ import { extractErrorMessage } from '../api/client'
 import { Alert } from '../components/ui/Alert'
 import { Button } from '../components/ui/Button'
 import { TextField } from '../components/ui/TextField'
+import { Illustration } from '../components/ui/Illustration'
 
 export function LoginPage() {
   const { login, verifyMfa, startDemo } = useAuth()
@@ -114,8 +115,15 @@ export function LoginPage() {
     return (
       <main className="flex min-h-screen items-center justify-center bg-[var(--color-trust-green)] px-4 py-10">
         <div className="w-full max-w-sm rounded-sm bg-[var(--color-ivory-raised)] p-6 shadow-xl sm:p-8">
-          <h1 className="font-display text-2xl text-[var(--color-charcoal)] text-center">CreditRisk</h1>
-          <p className="text-xs text-center text-[var(--color-mineral)] mt-1 mb-6 tracking-wide uppercase">
+          <h1 className="mb-3 text-center">
+            <Illustration
+              name="logo-creditrisk"
+              alt="CreditRisk — analyse de risque de crédit"
+              className="mx-auto h-16 w-auto max-w-full object-contain"
+              loading="eager"
+            />
+          </h1>
+          <p className="text-xs text-center text-[var(--color-mineral)] mb-6 tracking-wide uppercase">
             Double authentification
           </p>
           <form onSubmit={handleMfa} className="space-y-4">
@@ -158,10 +166,14 @@ export function LoginPage() {
     <main className="flex min-h-screen items-center justify-center bg-[var(--color-trust-green)] px-4 py-10">
       <div className="w-full max-w-4xl rounded-sm bg-[var(--color-ivory-raised)] p-6 shadow-xl sm:p-8">
         <div className="text-center">
-          <h1 className="font-display text-2xl text-[var(--color-charcoal)]">CreditRisk</h1>
-          <p className="text-xs text-center text-[var(--color-mineral)] mt-1 tracking-wide uppercase">
-            Analyse de risque de crédit
-          </p>
+          <h1 className="inline-block">
+            <Illustration
+              name="logo-creditrisk"
+              alt="CreditRisk — analyse de risque de crédit"
+              className="mx-auto h-24 w-auto max-w-full object-contain sm:h-28"
+              loading="eager"
+            />
+          </h1>
         </div>
 
         {demoExpired && (

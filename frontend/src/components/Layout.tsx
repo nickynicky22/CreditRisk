@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { Illustration } from './ui/Illustration'
 import { getUnreadCount } from '../api/notifications'
 import { extractErrorMessage } from '../api/client'
 
@@ -146,12 +147,14 @@ export function Layout() {
 
       <header className="border-b border-[var(--color-line)] bg-[var(--color-ivory-raised)]">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6 md:px-10 md:py-5">
-          <div className="min-w-0">
-            <p className="font-display text-xl leading-tight tracking-tight">CreditRisk</p>
-            <p className="text-[0.7rem] font-mono-num uppercase tracking-widest text-[var(--color-mineral)]">
-              Analyse de risque de crédit
-            </p>
-          </div>
+          <Link to="/" className="min-w-0 shrink-0" aria-label="CreditRisk — retour au tableau de bord">
+            <Illustration
+              name="logo-creditrisk"
+              alt="CreditRisk — analyse de risque de crédit"
+              className="h-14 w-auto max-w-[9.5rem] object-contain sm:h-16 sm:max-w-[11rem]"
+              loading="eager"
+            />
+          </Link>
 
           <nav aria-label="Navigation principale" className="hidden items-center gap-6 md:flex">
             {navItems.map((item) => (

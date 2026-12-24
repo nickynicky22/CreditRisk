@@ -1,3 +1,5 @@
+import { Illustration } from '../components/ui/Illustration'
+
 export function MethodPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 md:px-10 md:py-12">
@@ -5,6 +7,15 @@ export function MethodPage() {
         Transparence
       </p>
       <h1 className="font-display text-3xl mb-6">Fiche de la méthode</h1>
+
+      <figure className="mb-10 overflow-hidden rounded-sm border border-[var(--color-line)] bg-white shadow-sm">
+        <Illustration
+          name="schema-methodologie-scoring"
+          alt="Méthodologie de scoring en trois étapes : collecte des données et KYC, application des règles, décision et validation."
+          className="mx-auto w-full max-w-2xl object-contain p-2 sm:p-4"
+          loading="eager"
+        />
+      </figure>
 
       <section className="editorial-rule pt-8 mb-8">
         <h2 className="font-display text-lg mb-3">Nature de l'indice</h2>

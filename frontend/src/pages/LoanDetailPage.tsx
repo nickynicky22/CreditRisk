@@ -17,6 +17,7 @@ import {
 import { extractErrorMessage } from '../api/client'
 import { Alert } from '../components/ui/Alert'
 import { useAuth } from '../context/AuthContext'
+import { Illustration } from '../components/ui/Illustration'
 
 const RATIO_KEYS = [
   'dscr',
@@ -428,19 +429,29 @@ export function LoanDetailPage() {
           </div>
 
           {a && (
-            <div className="editorial-rule pt-8 mb-10 grid grid-cols-1 gap-6 sm:grid-cols-2">
-              <div><p className="text-xs font-mono-num uppercase tracking-wide text-[var(--color-mineral)] mb-1">DTI</p><p className="font-mono-num text-lg">{formatPercent(a.dti_ratio)}</p></div>
-              <div><p className="text-xs font-mono-num uppercase tracking-wide text-[var(--color-mineral)] mb-1">Reste à vivre</p><p className="font-mono-num text-lg">{formatFcfa(a.remaining_living_amount_fcfa)}</p></div>
-              <div><p className="text-xs font-mono-num uppercase tracking-wide text-[var(--color-mineral)] mb-1">Mensualité</p><p className="font-mono-num text-lg">{formatFcfa(a.new_installment_fcfa)}</p></div>
-              {a.segment && (
-                <div><p className="text-xs font-mono-num uppercase tracking-wide text-[var(--color-mineral)] mb-1">Profil de revenu</p><p className="text-lg">{a.segment}</p></div>
-              )}
-              {a.minimum_living_fcfa != null && (
-                <div><p className="text-xs font-mono-num uppercase tracking-wide text-[var(--color-mineral)] mb-1">Reste à vivre minimum</p><p className="font-mono-num text-lg">{formatFcfa(a.minimum_living_fcfa)}</p></div>
-              )}
-              {a.dependents_count != null && (
-                <div><p className="text-xs font-mono-num uppercase tracking-wide text-[var(--color-mineral)] mb-1">Personnes à charge</p><p className="font-mono-num text-lg">{a.dependents_count}</p></div>
-              )}
+            <div className="editorial-rule pt-8 mb-10">
+              <figure className="mb-6 overflow-hidden rounded-sm border border-[var(--color-line)] bg-white shadow-sm">
+                <Illustration
+                  name="schema-capacite-remboursement"
+                  alt="Schéma de la capacité de remboursement : revenus moins charges, puis reste à vivre."
+                  className="mx-auto w-full max-w-xl object-contain p-2 sm:p-4"
+                  loading="lazy"
+                />
+              </figure>
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                <div><p className="text-xs font-mono-num uppercase tracking-wide text-[var(--color-mineral)] mb-1">DTI</p><p className="font-mono-num text-lg">{formatPercent(a.dti_ratio)}</p></div>
+                <div><p className="text-xs font-mono-num uppercase tracking-wide text-[var(--color-mineral)] mb-1">Reste à vivre</p><p className="font-mono-num text-lg">{formatFcfa(a.remaining_living_amount_fcfa)}</p></div>
+                <div><p className="text-xs font-mono-num uppercase tracking-wide text-[var(--color-mineral)] mb-1">Mensualité</p><p className="font-mono-num text-lg">{formatFcfa(a.new_installment_fcfa)}</p></div>
+                {a.segment && (
+                  <div><p className="text-xs font-mono-num uppercase tracking-wide text-[var(--color-mineral)] mb-1">Profil de revenu</p><p className="text-lg">{a.segment}</p></div>
+                )}
+                {a.minimum_living_fcfa != null && (
+                  <div><p className="text-xs font-mono-num uppercase tracking-wide text-[var(--color-mineral)] mb-1">Reste à vivre minimum</p><p className="font-mono-num text-lg">{formatFcfa(a.minimum_living_fcfa)}</p></div>
+                )}
+                {a.dependents_count != null && (
+                  <div><p className="text-xs font-mono-num uppercase tracking-wide text-[var(--color-mineral)] mb-1">Personnes à charge</p><p className="font-mono-num text-lg">{a.dependents_count}</p></div>
+                )}
+              </div>
             </div>
           )}
 

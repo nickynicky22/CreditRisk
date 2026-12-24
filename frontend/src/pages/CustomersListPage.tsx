@@ -8,6 +8,7 @@ import { extractErrorMessage } from '../api/client'
 import { useAuth } from '../context/AuthContext'
 import { Alert } from '../components/ui/Alert'
 import { TableShell } from '../components/ui/TableShell'
+import { Illustration } from '../components/ui/Illustration'
 
 const CLIENT_FILTERS: { value: '' | ClientType; label: string }[] = [
   { value: '', label: 'Tous' },
@@ -95,6 +96,18 @@ export function CustomersListPage() {
 
       {error && <Alert>{error}</Alert>}
 
+      {!loading && customers.length === 0 ? (
+        <div className="rounded-sm border border-[var(--color-line)] bg-[var(--color-ivory-raised)] px-4 py-10 text-center text-[var(--color-mineral)]">
+          <Illustration
+            name="etat-vide-clients"
+            alt=""
+            decorative
+            className="mx-auto mb-3 h-36 w-36 max-w-full object-contain"
+            loading="lazy"
+          />
+          <p>Aucun client trouvé.</p>
+        </div>
+      ) : (
       <TableShell label="Liste des clients">
           <thead className="bg-[var(--color-charcoal)] text-[var(--color-ivory)] text-left">
             <tr>
@@ -108,9 +121,6 @@ export function CustomersListPage() {
           </thead>
           <tbody>
             {loading && <tr><td colSpan={6} className="px-4 py-6 text-center text-[var(--color-mineral)]">Chargement...</td></tr>}
-            {!loading && customers.length === 0 && (
-              <tr><td colSpan={6} className="px-4 py-6 text-center text-[var(--color-mineral)]">Aucun client trouvé.</td></tr>
-            )}
             {customers.map((c) => (
               <tr key={c.id} className="border-t border-[var(--color-line)] hover:bg-[var(--color-ivory)]">
                 <td className="px-4 py-2 font-mono-num">
@@ -125,6 +135,7 @@ export function CustomersListPage() {
             ))}
           </tbody>
       </TableShell>
+      )}
 
       <div className="flex flex-wrap items-center justify-between gap-3 mt-4">
         <p className="text-xs text-[var(--color-mineral)] font-mono-num">

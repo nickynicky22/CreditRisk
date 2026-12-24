@@ -73,7 +73,9 @@ class Settings(BaseSettings):
     # variables OIDC ci-dessous.
     sso_enabled: bool = False
     sso_protocol: str = "oidc"  # oidc | saml (démonstration OIDC fournie)
-    sso_demo_enabled: bool = True
+    # Le SSO de démonstration est désactivé par défaut et n'est jamais actif en
+    # production : il doit être activé explicitement avec SSO_ENABLED=true.
+    sso_demo_enabled: bool = False
     oidc_issuer: str = ""
     oidc_client_id: str = ""
     oidc_client_secret: str = ""

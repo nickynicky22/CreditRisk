@@ -174,7 +174,26 @@ def error_body(
 
 
 def register_error_handlers(app: FastAPI) -> None:
-    """Branche les trois gestionnaires : validation, HTTP, erreur imprévue."""
+    """Branche les gestionnaires : validation, HTTP, identifiant invalide, erreur imprévue."""
+
+    from sqlalchemy.exc import DataError
+
+    @app.exception_handler(DataError)
+    async def _data_error(request: Request, exc: DataError) -> JSONResponse:
+        # Un identifiant mal formé (UUID invalide) ne doit jamais produire un 500
+        # ni exposer le message SQL : réponse 400 générique et trace courte.
+        logger.warning(
+            "invalid_data",
+            extra={
+                "event": "invalid_data",
+                "request_id": _request_id(request),
+                "path": getattr(getattr(request, "url", None), "path", None),
+            },
+        )
+        return JSONResponse(
+            status_code=400,
+            content=error_body("bad_request", "Identifiant ou valeur invalide.", request),
+        )
 
     @app.exception_handler(RequestValidationError)
     async def _validation_error(request: Request, exc: RequestValidationError) -> JSONResponse:

@@ -26,9 +26,17 @@ from app.schemas.user import (
     UserOut,
     UserRegister,
 )
-from app.services import login_protection, sso
+from app.services import login_protection, rate_limit, sso
 from app.services.audit import write_audit_log
-from app.services.mfa import generate_totp_secret, is_privileged_role, provisioning_uri, verify_totp
+from app.services.mfa import (
+    check_mfa_throttle,
+    generate_totp_secret,
+    is_privileged_role,
+    provisioning_uri,
+    record_mfa_failure,
+    reset_mfa_failures,
+    verify_totp,
+)
 from app.services.password_policy import validate_password_strength
 from app.services.sessions import (
     clear_session_cookie,
@@ -37,6 +45,7 @@ from app.services.sessions import (
     revoke_all_user_sessions,
     revoke_session,
     set_session_cookie,
+    validate_session,
 )
 
 logger = logging.getLogger("creditrisk.auth")
@@ -116,27 +125,31 @@ def _require_mfa_challenge_or_session(
     return _complete_login(db, response, user, request, method)
 
 
-@router.post("/register", response_model=UserOut, status_code=status.HTTP_201_CREATED)
-def register(payload: UserRegister, db: Session = Depends(get_db)):
+@router.post("/register", status_code=status.HTTP_202_ACCEPTED)
+def register(request: Request, payload: UserRegister, db: Session = Depends(get_db)):
+    """Inscription publique. La réponse est identique que l'email existe déjà ou
+    non, pour ne pas permettre d'énumérer les comptes."""
+    rate_limit.enforce(request, "auth_register", limit=5, window_seconds=60)
     if not _local_login_allowed():
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="La création de compte local est désactivée.",
         )
-    existing = db.query(User).filter(func.lower(User.email) == payload.email.lower()).first()
-    if existing:
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Cet email est déjà enregistré")
     validate_password_strength(payload.password)
-    user = User(
-        email=payload.email.lower(),
-        password_hash=hash_password(payload.password),
-        full_name=payload.full_name,
-        role="analyst",
-    )
-    db.add(user)
-    db.commit()
-    db.refresh(user)
-    return user
+    existing = db.query(User).filter(func.lower(User.email) == payload.email.lower()).first()
+    if existing is None:
+        user = User(
+            email=payload.email.lower(),
+            password_hash=hash_password(payload.password),
+            full_name=payload.full_name,
+            role="analyst",
+        )
+        db.add(user)
+        db.commit()
+    else:
+        # Même coût de calcul pour ne pas révéler l'existence du compte.
+        hash_password(payload.password)
+    return {"status": "accepted", "message": "Demande d'inscription prise en compte."}
 
 
 @router.post("/login", response_model=Token)
@@ -145,6 +158,7 @@ async def login(
     response: Response,
     db: Session = Depends(get_db),
 ) -> Token:
+    rate_limit.enforce(request, "auth_login", limit=30, window_seconds=60)
     if not _local_login_allowed():
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
@@ -202,35 +216,6 @@ async def login(
         )
     return _require_mfa_challenge_or_session(db, response, user, request, "password")
 
-    locked, retry_after = login_protection.lock_state(db, email)
-    if locked:
-        logger.warning("LOGIN_LOCKOUT account_ref=%s retry_after=%s", account_ref(email), retry_after)
-        raise HTTPException(
-            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-            detail="Trop de tentatives de connexion échouées. Compte temporairement verrouillé.",
-            headers={"Retry-After": str(retry_after)},
-        )
-
-    user = db.query(User).filter(func.lower(User.email) == email).first()
-    password_ok = verify_password(password, user.password_hash) if user else verify_password(password, _dummy_hash())
-    login_ok = bool(user and user.is_active and password_ok)
-
-    login_protection.record_attempt(db, email, client_ip, success=login_ok)
-    db.commit()
-
-    if not login_ok:
-        logger.warning("LOGIN_FAILURE account_ref=%s", account_ref(email))
-        if user is None or not password_ok:
-            now_locked, retry = login_protection.lock_state(db, email)
-            if now_locked:
-                logger.warning("LOGIN_LOCKOUT account_ref=%s retry_after=%s", account_ref(email), retry)
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail=_INVALID_CREDENTIALS,
-            headers={"WWW-Authenticate": "Bearer"},
-        )
-    return _require_mfa_challenge_or_session(db, response, user, request, "password")
-
 
 @router.post("/mfa/verify", response_model=Token)
 def verify_mfa(
@@ -239,19 +224,29 @@ def verify_mfa(
     response: Response,
     db: Session = Depends(get_db),
 ):
+    rate_limit.enforce(request, "auth_mfa", limit=20, window_seconds=60)
     claims = decode_access_token(payload.challenge)
     if not claims or claims.get("scope") != "mfa":
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Défi MFA invalide ou expiré")
     user = db.query(User).filter(User.id == UUID(claims["sub"])).first()
     if not user or not user.is_active:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Utilisateur introuvable")
+    locked, retry_after = check_mfa_throttle(user.id)
+    if locked:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Trop de codes de double authentification invalides. Réessayez dans quelques minutes.",
+            headers={"Retry-After": str(retry_after)},
+        )
     if not user.totp_secret or not user.mfa_enabled:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="Aucune double authentification active. Enrôlez un dispositif TOTP avant de vérifier.",
         )
     if not verify_totp(user.totp_secret, payload.code):
+        record_mfa_failure(user.id)
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Code de double authentification invalide")
+    reset_mfa_failures(user.id)
     return _complete_login(db, response, user, request, "mfa_totp")
 
 
@@ -262,26 +257,37 @@ def enroll_mfa(
     db: Session = Depends(get_db),
 ):
     """Enrôle un dispositif TOTP. Nécessite soit un défi MFA (rôle privilégié en cours
-    de connexion), soit une session déjà authentifiée."""
+    de connexion), soit une session authentifiée valide et non révoquée."""
+    rate_limit.enforce(request, "auth_mfa", limit=20, window_seconds=60)
     user = None
     if challenge:
         claims = decode_access_token(challenge)
-        if claims and claims.get("scope") == "mfa":
-            user = db.query(User).filter(User.id == UUID(claims["sub"])).first()
-    if user is None:
-        # tentative via session authentifiée
+        if not claims or claims.get("scope") != "mfa":
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Défi MFA invalide ou expiré")
+        user = db.query(User).filter(User.id == UUID(claims["sub"])).first()
+    else:
         token = request.cookies.get(settings.session_cookie_name)
         claims = decode_access_token(token)
-        if claims and claims.get("scope") != "mfa":
-            user = db.query(User).filter(User.id == UUID(claims.get("sub", ""))).first()
+        if not claims or claims.get("scope") == "mfa":
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Authentification requise pour l'enrôlement MFA")
+        user = db.query(User).filter(User.id == UUID(claims.get("sub", ""))).first()
+        session = get_active_session(db, claims.get("jti") or claims.get("sid"))
+        validate_session(db, session, touch=False)
+        if session is None or str(session.user_id) != str(user.id if user else ""):
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Authentification requise pour l'enrôlement MFA")
     if not user or not user.is_active:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Authentification requise pour l'enrôlement MFA")
-    if not user.totp_secret or not user.mfa_enabled:
-        user.totp_secret = generate_totp_secret()
-        user.mfa_enabled = False
-        db.add(user)
-        db.commit()
-        db.refresh(user)
+    if user.mfa_enabled and user.totp_secret:
+        # Le secret d'un dispositif déjà actif n'est jamais réémis.
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Double authentification déjà active pour ce compte.",
+        )
+    user.totp_secret = generate_totp_secret()
+    user.mfa_enabled = False
+    db.add(user)
+    db.commit()
+    db.refresh(user)
     uri = provisioning_uri(user.email, user.totp_secret)
     return MfaEnrollOut(secret=user.totp_secret, provisioning_uri=uri, issuer=settings.mfa_issuer_name)
 
@@ -293,14 +299,24 @@ def confirm_mfa(
     response: Response,
     db: Session = Depends(get_db),
 ):
+    rate_limit.enforce(request, "auth_mfa", limit=20, window_seconds=60)
     claims = decode_access_token(payload.challenge)
     if not claims or claims.get("scope") != "mfa":
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Défi MFA invalide ou expiré")
     user = db.query(User).filter(User.id == UUID(claims["sub"])).first()
     if not user or not user.is_active or not user.totp_secret:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Enrôlement MFA introuvable")
+    locked, retry_after = check_mfa_throttle(user.id)
+    if locked:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Trop de codes de double authentification invalides. Réessayez dans quelques minutes.",
+            headers={"Retry-After": str(retry_after)},
+        )
     if not verify_totp(user.totp_secret, payload.code):
+        record_mfa_failure(user.id)
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Code de confirmation invalide")
+    reset_mfa_failures(user.id)
     from datetime import datetime, timezone
 
     user.mfa_enabled = True
@@ -423,14 +439,14 @@ def sso_config():
     return {
         "enabled": sso.sso_enabled(),
         "protocol": getattr(settings, "sso_protocol", "oidc"),
-        "demo_enabled": bool(getattr(settings, "sso_demo_enabled", True)),
+        "demo_enabled": sso.demo_sso_allowed(),
         "local_login_enabled": _local_login_allowed(),
     }
 
 
 @router.get("/sso/authorize")
 def sso_authorize(state: str = "demo-state"):
-    if not sso.sso_enabled():
+    if not sso.demo_sso_allowed():
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="SSO non activé")
     # Mode démo : redirection interne vers l'interface de simulation.
     return {"authorization_url": sso.demo_authorize_url(state), "protocol": "oidc-demo"}
@@ -438,13 +454,13 @@ def sso_authorize(state: str = "demo-state"):
 
 @router.get("/sso/demo/authorize")
 def sso_demo_authorize(state: str = "demo-state", redirect_uri: str = "/auth/sso/callback"):
-    # Endpoint de découverte/démo : le client doit appeler /sso/demo/callback avec
-    # des attributs de groupe pour obtenir un code/une session.
+    if not sso.demo_sso_allowed():
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="SSO non activé")
     return {
         "mode": "oidc-demo",
         "state": state,
         "redirect_uri": redirect_uri,
-        "hint": "POST /auth/sso/demo/callback avec {email, full_name, groups, state}",
+        "hint": "POST /auth/sso/demo/callback avec un code signé émis par le fournisseur de démonstration",
     }
 
 
@@ -455,15 +471,15 @@ def sso_demo_callback(
     response: Response,
     db: Session = Depends(get_db),
 ):
-    if not sso.sso_enabled():
+    """Callback SSO de démonstration : n'accepte qu'un code signé (HMAC), jamais
+    des attributs d'identité fournis directement par l'appelant."""
+    rate_limit.enforce(request, "auth_sso", limit=20, window_seconds=60)
+    if not sso.demo_sso_allowed():
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="SSO non activé")
-    claims = {
-        "provider": "oidc-demo",
-        "sub": payload.email.lower(),
-        "email": payload.email.lower(),
-        "name": payload.full_name or payload.email,
-        "groups": payload.groups,
-    }
+    claims = sso.demo_decode_code(payload.code or "")
+    if not claims:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Code SSO invalide ou expiré")
+    claims["provider"] = "oidc-demo"
     user = sso.provision_sso_user(db, claims)
     write_audit_log(
         db,
@@ -471,9 +487,10 @@ def sso_demo_callback(
         user.id,
         "SSO_LOGIN",
         user.id,
-        new_values={"provider": "oidc-demo", "role": user.role, "groups": payload.groups},
+        new_values={"provider": "oidc-demo", "role": user.role, "groups": claims.get("groups")},
         request_id=_request_id(request),
     )
+    db.commit()
     return _require_mfa_challenge_or_session(db, response, user, request, "sso_demo")
 
 
@@ -487,6 +504,9 @@ def sso_callback(
 ):
     """Callback SSO : accepte un code de démo signé. Un fournisseur OIDC réel
     échangerait ici le code contre des jetons d'identité."""
+    rate_limit.enforce(request, "auth_sso", limit=20, window_seconds=60)
+    if not sso.demo_sso_allowed():
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="SSO non activé")
     claims = sso.demo_decode_code(code)
     if not claims:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Code SSO invalide")
@@ -501,4 +521,5 @@ def sso_callback(
         new_values={"provider": claims["provider"], "role": user.role},
         request_id=_request_id(request),
     )
+    db.commit()
     return _require_mfa_challenge_or_session(db, response, user, request, "sso_oidc")

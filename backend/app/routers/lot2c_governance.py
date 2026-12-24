@@ -6,12 +6,13 @@ Un seul routeur porte tous les endpoints 2C. Les contrats historiques
 """
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
 
+from app.auth.access import ensure_application_access
 from app.auth.dependencies import get_current_user
 from app.database import get_db
-from app.models import DecisionRule, Derogation, User
+from app.models import DecisionRule, Derogation, LoanApplication, User
 from app.schemas.lot2c import (
     DelegationCheck, DelegationOut, DerogationApproveIn, DerogationCreateIn,
     RefusCodeCheck, RefusCodeOut, RuleVersionApproveIn, RuleVersionCreateIn,
@@ -158,9 +159,14 @@ def create_derogation(
 @router.get("/derogations/{application_id}")
 def list_derogations(
     application_id: UUID,
+    request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
+    application = db.query(LoanApplication).filter(LoanApplication.id == application_id).first()
+    if application is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Demande introuvable.")
+    ensure_application_access(current_user, application, request)
     rows = (
         db.query(Derogation)
         .filter(Derogation.loan_application_id == application_id)
@@ -196,7 +202,7 @@ def approve_derogation(
 
 
 @router.post("/refus-code", response_model=RefusCodeOut)
-def validate_refus_code(payload: RefusCodeCheck):
+def validate_refus_code(payload: RefusCodeCheck, current_user: User = Depends(get_current_user)):
     """Valider qu'un code de refus est l'un des 14 codes codifiés."""
     if not RefusMotifs.validate_refus_code(payload.code):
         raise HTTPException(

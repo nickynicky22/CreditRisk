@@ -339,6 +339,26 @@ def accounts(test_session_factory):
     return {"password": PASSWORD, **{k: v[0] for k, v in users.items()}}
 
 
+def totp_secret_for(client, email: str) -> str | None:
+    """Lit le secret TOTP d'un compte dans la base de test (harnais de test
+    uniquement : l'API ne réémet jamais un secret déjà actif)."""
+    from app.database import get_db
+    from app.models import User
+
+    override = client.app.dependency_overrides.get(get_db)
+    assert override is not None, "base de test non branchée"
+    generator = override()
+    db = next(generator)
+    try:
+        row = db.query(User).filter(User.email == email).first()
+        return row.totp_secret if row else None
+    finally:
+        try:
+            next(generator)
+        except StopIteration:
+            pass
+
+
 def login(client, email: str, password: str | None = None):
     """Connecte le client de test.
 
@@ -361,14 +381,22 @@ def login(client, email: str, password: str | None = None):
 
         challenge = body["mfa_challenge"]
         enroll = client.post("/auth/mfa/enroll", json={"challenge": challenge})
-        assert enroll.status_code == 200, enroll.text
-        secret = enroll.json()["secret"]
-        code = pyotp.TOTP(secret).now()
-        confirm = client.post("/auth/mfa/confirm", json={"challenge": challenge, "code": code})
-        if confirm.status_code == 409 or confirm.status_code == 401:
-            # déjà enrôlé/conflict : tenter vérification
+        if enroll.status_code == 409:
+            # Compte déjà enrôlé : le secret n'est jamais réémis par l'API, le
+            # harnais le lit dans la base de test.
+            secret = totp_secret_for(client, email)
+            assert secret, f"Compte {email} sans secret TOTP en base"
             code = pyotp.TOTP(secret).now()
             confirm = client.post("/auth/mfa/verify", json={"challenge": challenge, "code": code})
+        else:
+            assert enroll.status_code == 200, enroll.text
+            secret = enroll.json()["secret"]
+            code = pyotp.TOTP(secret).now()
+            confirm = client.post("/auth/mfa/confirm", json={"challenge": challenge, "code": code})
+            if confirm.status_code == 409 or confirm.status_code == 401:
+                # déjà enrôlé/conflict : tenter vérification
+                code = pyotp.TOTP(secret).now()
+                confirm = client.post("/auth/mfa/verify", json={"challenge": challenge, "code": code})
         assert confirm.status_code == 200, confirm.text
 
     token = client.cookies.get(settings.session_cookie_name)

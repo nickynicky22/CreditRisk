@@ -33,6 +33,34 @@ def provisioning_uri(email: str, secret: str) -> str:
     return f"otpauth://totp/{label}?secret={secret}&issuer={issuer_q}&algorithm=SHA1&digits=6&period=30"
 
 
+MFA_MAX_FAILURES = 5
+MFA_WINDOW_SECONDS = 300
+_mfa_failures: dict[str, list[float]] = {}
+
+
+def check_mfa_throttle(user_id: str, now: float | None = None) -> tuple[bool, int]:
+    """Verrouille la vérification MFA d'un compte après 5 codes faux en 5 minutes."""
+    import time
+
+    now = time.monotonic() if now is None else now
+    cutoff = now - MFA_WINDOW_SECONDS
+    attempts = [t for t in _mfa_failures.get(str(user_id), []) if t > cutoff]
+    _mfa_failures[str(user_id)] = attempts
+    if len(attempts) >= MFA_MAX_FAILURES:
+        return True, max(1, int(MFA_WINDOW_SECONDS - (now - attempts[0])))
+    return False, 0
+
+
+def record_mfa_failure(user_id: str) -> None:
+    import time
+
+    _mfa_failures.setdefault(str(user_id), []).append(time.monotonic())
+
+
+def reset_mfa_failures(user_id: str) -> None:
+    _mfa_failures.pop(str(user_id), None)
+
+
 def verify_totp(secret: str | None, code: str | None, valid_window: int = 1) -> bool:
     if not secret or not code:
         return False

@@ -135,6 +135,7 @@ class SessionRevokeIn(BaseModel):
 
 
 class SsoGroupMappingIn(BaseModel):
+    code: str | None = Field(default=None, max_length=4096)
     groups: list[str] = Field(default_factory=list)
     subject: str | None = None
     email: str | None = None

@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from app.auth.access import ensure_application_access
 from app.auth.dependencies import get_current_user
 from app.database import get_db
 from app.models import LoanApplication, ObservedResult, User
@@ -91,9 +92,18 @@ def get_fairness(db: Session = Depends(get_db), current_user: User = Depends(get
 @router.get("/observed-results/{application_id}")
 def get_observed_results(
     application_id: UUID,
+    request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
+    application = (
+        db.query(LoanApplication)
+        .filter(LoanApplication.id == application_id)
+        .first()
+    )
+    if application is None:
+        raise HTTPException(status_code=404, detail="Demande introuvable.")
+    ensure_application_access(current_user, application, request)
     return observed_summary(db, application_id)
 
 

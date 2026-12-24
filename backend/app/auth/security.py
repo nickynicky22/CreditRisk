@@ -8,6 +8,8 @@ from passlib.context import CryptContext
 from app.config import settings
 
 pwd_context = CryptContext(schemes=["sha256_crypt"], deprecated="auto")
+# Anciens comptes hachés avec bcrypt-sha256 : vérification seule, sans rehash.
+_legacy_context = CryptContext(schemes=["bcrypt_sha256"], deprecated="auto")
 
 
 def hash_password(password: str) -> str:
@@ -15,7 +17,16 @@ def hash_password(password: str) -> str:
 
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
-    return pwd_context.verify(plain_password, hashed_password)
+    """Vérifie un mot de passe sans jamais lever d'exception sur un hash
+    inconnu ou corrompu (un hash illisible vaut un échec d'authentification)."""
+    if not plain_password or not hashed_password:
+        return False
+    for context in (pwd_context, _legacy_context):
+        try:
+            return bool(context.verify(plain_password, hashed_password))
+        except Exception:
+            continue
+    return False
 
 
 def create_access_token(

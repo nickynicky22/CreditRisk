@@ -71,8 +71,16 @@ def local_login_enabled() -> bool:
 
 
 def sso_enabled() -> bool:
-    return bool(getattr(settings, "sso_enabled", False)) or bool(
-        getattr(settings, "sso_demo_enabled", True)
+    return bool(getattr(settings, "sso_enabled", False))
+
+
+def demo_sso_allowed() -> bool:
+    """Le SSO de démonstration n'est ouvert que s'il est activé explicitement,
+    hors production, et jamais par défaut."""
+    return bool(
+        getattr(settings, "sso_enabled", False)
+        and getattr(settings, "sso_demo_enabled", False)
+        and getattr(settings, "app_env", "development") != "production"
     )
 
 

@@ -19,7 +19,7 @@ import pytest
 from sqlalchemy import text
 
 from app.config import settings
-from conftest import login
+from conftest import login, totp_secret_for
 
 SESSION_COOKIE = settings.session_cookie_name
 
@@ -32,15 +32,15 @@ class TestSsoGroupRole:
         monkeypatch.setattr(settings, "sso_demo_enabled", True)
         monkeypatch.setattr(settings, "sso_enabled", True)
         # auditor n'est pas dans les rôles privilégiés MFA par défaut ? il n'y est pas.
-        resp = client.post(
-            "/auth/sso/demo/callback",
-            json={
-                "email": f"sso-{uuid.uuid4().hex[:8]}@test.local",
-                "full_name": "Utilisateur SSO",
-                "groups": ["credit-auditors"],
-                "state": "s",
-            },
+        from app.services.sso import demo_issue_code
+
+        code = demo_issue_code(
+            f"sso-{uuid.uuid4().hex[:8]}@test.local",
+            f"sso-{uuid.uuid4().hex[:8]}@test.local",
+            "Utilisateur SSO",
+            ["credit-auditors"],
         )
+        resp = client.post("/auth/sso/demo/callback", json={"code": code})
         assert resp.status_code == 200, resp.text
         body = resp.json()
         assert body["role"] == "auditor"
@@ -53,15 +53,11 @@ class TestSsoGroupRole:
         monkeypatch.setattr(settings, "sso_group_role_mapping", "admins:admin")
         monkeypatch.setattr(settings, "sso_demo_enabled", True)
         monkeypatch.setattr(settings, "sso_enabled", True)
-        resp = client.post(
-            "/auth/sso/demo/callback",
-            json={
-                "email": f"sso-admin-{uuid.uuid4().hex[:8]}@test.local",
-                "full_name": "Admin SSO",
-                "groups": ["admins"],
-                "state": "s",
-            },
-        )
+        from app.services.sso import demo_issue_code
+
+        email = f"sso-admin-{uuid.uuid4().hex[:8]}@test.local"
+        code = demo_issue_code(email, email, "Admin SSO", ["admins"])
+        resp = client.post("/auth/sso/demo/callback", json={"code": code})
         assert resp.status_code == 200, resp.text
         body = resp.json()
         assert body["mfa_required"] is True
@@ -99,13 +95,19 @@ class TestMfaPrivileged:
         assert resp.status_code == 200
         challenge = resp.json()["mfa_challenge"]
         enroll = client.post("/auth/mfa/enroll", json={"challenge": challenge})
-        assert enroll.status_code == 200, enroll.text
-        secret = enroll.json()["secret"]
-        code = pyotp.TOTP(secret).now()
-        confirm = client.post("/auth/mfa/confirm", json={"challenge": challenge, "code": code})
-        if confirm.status_code != 200:
+        if enroll.status_code == 409:
+            secret = totp_secret_for(client, accounts["committee"])
+            assert secret
             code = pyotp.TOTP(secret).now()
             confirm = client.post("/auth/mfa/verify", json={"challenge": challenge, "code": code})
+        else:
+            assert enroll.status_code == 200, enroll.text
+            secret = enroll.json()["secret"]
+            code = pyotp.TOTP(secret).now()
+            confirm = client.post("/auth/mfa/confirm", json={"challenge": challenge, "code": code})
+            if confirm.status_code != 200:
+                code = pyotp.TOTP(secret).now()
+                confirm = client.post("/auth/mfa/verify", json={"challenge": challenge, "code": code})
         assert confirm.status_code == 200, confirm.text
         me = client.get("/auth/me")
         assert me.status_code == 200
@@ -225,14 +227,10 @@ class TestLocalLoginDisabled:
         monkeypatch.setattr(settings, "sso_demo_enabled", True)
         monkeypatch.setattr(settings, "sso_enabled", True)
         monkeypatch.setattr(settings, "sso_group_role_mapping", "analysts:analyst")
-        resp = client.post(
-            "/auth/sso/demo/callback",
-            json={
-                "email": f"sso-localoff-{uuid.uuid4().hex[:8]}@test.local",
-                "full_name": "SSO User",
-                "groups": ["analysts"],
-                "state": "s",
-            },
-        )
+        from app.services.sso import demo_issue_code
+
+        email = f"sso-localoff-{uuid.uuid4().hex[:8]}@test.local"
+        code = demo_issue_code(email, email, "SSO User", ["analysts"])
+        resp = client.post("/auth/sso/demo/callback", json={"code": code})
         assert resp.status_code == 200, resp.text
         assert resp.json()["role"] == "analyst"

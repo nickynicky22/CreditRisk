@@ -208,7 +208,7 @@ def post_check_forbidden_variables(
 
 
 @router.get("/lot4b/recipe-dataset", tags=["Lot 4B"])
-def get_recipe_dataset() -> dict:
+def get_recipe_dataset(current_user: User = Depends(get_current_user)) -> dict:
     """Jeu de recette LOT 4B — Dix dossiers fictifs (6Part, 4PME).
 
     Chaque dossier contient la décision attendue fournie par la banque.
